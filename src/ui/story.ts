@@ -103,6 +103,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
     if (l.cg) cg = l.cg;
     bgImg.src = MANIFEST['BG-' + bg] ?? '';
     cgImg.style.display = cg ? '' : 'none'; if (cg) cgImg.src = MANIFEST[cg] ?? '';
+    sprite.style.display = cg ? 'none' : ''; // CG 위에 스탠딩을 겹치지 않는다
     bgName.textContent = [bg.replace(/_/g, ' '), cg].filter(Boolean).join(' · ');
     count.textContent = `${i + 1} / ${lines.length}`;
     if (l.who !== 'narr' && l.who !== 'alex') setSprite(l); else sprite.classList.add('dim');
