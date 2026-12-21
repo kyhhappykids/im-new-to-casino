@@ -1,15 +1,17 @@
-// 자유 모드: 라스베이거스 카지노 4곳, 방마다 최소 베팅과 입장 문턱. 지갑은 따로 저장한다.
+// 자유 모드: 라스베이거스 카지노 8곳, 방마다 최소 베팅과 입장 문턱. 지갑은 따로 저장한다.
 // 니나의 40배 규칙을 켜면 "테이블 최소 × 40" (기계는 최대 베팅 한 판 × 40)이 있어야 앉는다. 끄면 한 판 베팅만 있으면 된다.
 import { LANTERN_RULES, SIX_FIVE_RULES } from '../games/blackjack';
 import { storage } from '../platform/storage';
 import { baccaratScreen } from './baccarat';
 import { blackjackScreen, BjVenue, SILVER_LANTERN_BJ } from './blackjack';
-import { crapsScreen, SILVER_LANTERN_CRAPS, GOLDEN_SPUR_CRAPS } from './craps';
+import { crapsScreen, CrapsVenue, SILVER_LANTERN_CRAPS, GOLDEN_SPUR_CRAPS } from './craps';
 import { el } from './dom';
 import { lang, money } from './i18n';
-import { AURELIAN_VP, classicSlotScreen, lanternSlotScreen, SILVER_LANTERN_VP, videoPokerScreen } from './machines';
+import { AURELIAN_VP, BIG_TOP_DW, classicSlotScreen, DESERT_STAR_DW, DESERT_STAR_JOB, lanternSlotScreen, SILVER_LANTERN_VP, videoPokerScreen } from './machines';
+import { bigSixScreen, bingoScreen, BURRO_LIVE_KENO, BURRO_VIDEO_KENO, kenoScreen, slotTournamentScreen } from './part3games';
+import { RULES_345 } from '../games/craps';
 import { pokerScreen } from './poker';
-import { rouletteScreen, RouletteVenue, SILVER_LANTERN_ROULETTE } from './roulette';
+import { BIG_TOP_STADIUM, rouletteScreen, RouletteVenue, SILVER_LANTERN_ROULETTE } from './roulette';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
 
@@ -20,6 +22,8 @@ interface Room {
   edge: number; rules: L; launch: Launch;
   /** 포커룸처럼 하우스 엣지 대신 레이크를 받는 방 */
   rake?: boolean;
+  /** 엣지가 고정이 아닌 방: 빙고(손님 수에 달림), 풀페이 듀스(완벽 플레이면 손님 쪽 +0.76%, 실수하면 하우스 쪽) */
+  variable?: boolean;
 }
 interface Casino { id: string; name: L; area: L; blurb: L; rooms: Room[]; }
 
@@ -30,6 +34,15 @@ const AUR_ROULETTE: RouletteVenue = { svg: 'roulette_triple_aurelian', wheel: 't
 const GILDED_ROULETTE: RouletteVenue = { svg: 'roulette_single_gilded', wheel: 'single', header: 'THE AURELIAN GILDED ROOM · SINGLE ZERO · $100 MIN', min: 100, maxStraight: 1000, maxOutside: 20000, ratedEdge: 0.027, compRate: 0.35, buyins: [4000, 6000, 10000] };
 
 const T = (en: string, ko: string): L => ({ en, ko });
+// 3부 카지노 (가상): 빅 톱(스트립 북쪽), 데저트 스타·러키 버로(현지인), 리버벤드(래플린)
+const BT_BJ: BjVenue = { ...AUR_PARTY, header: 'THE BIG TOP · PARTY PIT $15–$500 · 6D H17 6:5', max: 500, house: { en: 'The Big Top', ko: '빅 톱' } };
+const BT_ROULETTE: RouletteVenue = { ...AUR_ROULETTE, header: 'THE BIG TOP · ROULETTE 0/00/000 · $10 MIN', min: 10, buyins: [400, 600, 1000] };
+const BT_CRAPS: CrapsVenue = { ...SILVER_LANTERN_CRAPS, header: 'THE BIG TOP · CRAPS $10 · 2x ODDS', min: 10, rules: { ...RULES_345, maxOdds: { 4: 2, 5: 2, 6: 2, 8: 2, 9: 2, 10: 2 } }, buyins: [400, 600, 1000], oddsText: { en: 'Max 2x odds on every point.', ko: '모든 포인트 2배 오즈까지.' } };
+const DS_BJ: BjVenue = { ...SILVER_LANTERN_BJ, header: 'DESERT STAR · BLACKJACK $5–$300 · 6D S17 DAS 3:2', max: 300, house: { en: 'Desert Star', ko: '데저트 스타' } };
+const BURRO_CRAPS: CrapsVenue = { ...SILVER_LANTERN_CRAPS, header: 'LUCKY BURRO · CRAPS $3 · 3-4-5x ODDS', min: 3, buyins: [120, 200, 300] };
+const RB_BJ: BjVenue = { ...SILVER_LANTERN_BJ, header: 'RIVERBEND · BLACKJACK $5–$500 · 6D H17 DAS 3:2', rules: { ...LANTERN_RULES, hitSoft17: true }, edge: 0.0062, house: { en: 'Riverbend', ko: '리버벤드' } };
+const RB_ROULETTE: RouletteVenue = { ...SILVER_LANTERN_ROULETTE, header: 'RIVERBEND · ROULETTE 0/00 · $5 MIN' };
+
 export const CASINOS: Casino[] = [
   { id: 'silver_lantern', name: T('Silver Lantern', '실버 랜턴'), area: T('Downtown · Fremont Street', '다운타운 · 프리몬트 거리'),
     blurb: T('Nina’s place. Low minimums, honest rules.', '니나의 카지노. 낮은 최소 베팅, 정직한 규칙.'),
@@ -62,13 +75,46 @@ export const CASINOS: Casino[] = [
       { name: T('Poker room: $1/$2 No-Limit', '포커룸: $1/$2 노리밋'), min: 100, unit: 100, ruleUnit: 2.5, edge: 0, rake: true, rules: T('Rake 10% up to $5 · buy-in $100–$300', '레이크 10% 최대 $5 · 바이인 $100~$300'), launch: (s, w, b) => void pokerScreen(s, w, b) },
       { name: T('Gilded Room: roulette', '길디드 룸: 룰렛'), min: 100, unit: 100, ruleUnit: 100, edge: 0.027, rules: T('Single zero · high limit', '싱글 제로 · 하이리밋'), launch: (s, w, b) => void rouletteScreen(s, w, b, GILDED_ROULETTE) },
     ] },
+  { id: 'big_top', name: T('The Big Top', '빅 톱'), area: T('North Strip', '스트립 북쪽'),
+    blurb: T('Circus tent, party pit, cheap seats, expensive rules.', '서커스 천막, 파티 피트, 싼 자리, 비싼 규칙.'),
+    rooms: [
+      { name: T('Party pit blackjack', '파티 피트 블랙잭'), min: 15, unit: 15, ruleUnit: 15, edge: 0.0203, rules: T('6:5 · H17', '6:5 · H17'), launch: (s, w, b) => void blackjackScreen(s, w, b, BT_BJ) },
+      { name: T('Roulette 0/00/000', '룰렛 0/00/000'), min: 10, unit: 10, ruleUnit: 10, edge: 0.0769, rules: T('Triple zero', '트리플 제로'), launch: (s, w, b) => void rouletteScreen(s, w, b, BT_ROULETTE) },
+      { name: T('Craps', '크랩스'), min: 10, unit: 10, ruleUnit: 10, edge: 0.0141, rules: T('2x odds', '2배 오즈'), launch: (s, w, b) => void crapsScreen(s, w, b, BT_CRAPS) },
+      { name: T('Big Six wheel', '빅 식스'), min: 1, unit: 1, ruleUnit: 1, edge: 0.111, rules: T('$1 slot: 11.1% and up', '$1 칸 11.1%부터'), launch: (s, w, b) => void bigSixScreen(s, w, b) },
+      { name: T('Stadium roulette', '스타디움 룰렛'), min: 3, unit: 3, ruleUnit: 3, edge: 0.0526, rules: T('0/00 · $3 · ~60 spins/hr', '0/00 · $3 · 시간당 ~60스핀'), launch: (s, w, b) => void rouletteScreen(s, w, b, BIG_TOP_STADIUM) },
+      { name: T('Deuces Wild $1', '듀스 와일드 $1'), min: 5, unit: 5, ruleUnit: 5, edge: 0.0109, rules: T('25-15-9-4-4-3 · 98.91%', '25-15-9-4-4-3 · 98.91%'), launch: (s, w, b) => void videoPokerScreen(s, w, b, BIG_TOP_DW) },
+    ] },
+  { id: 'desert_star', name: T('Desert Star', '데저트 스타'), area: T('West side · locals', '서쪽 · 현지인 카지노'),
+    blurb: T('Pickup trucks, good coffee, the best video poker in town.', '픽업트럭, 좋은 커피, 동네 최고의 비디오 포커.'),
+    rooms: [
+      { name: T('Blackjack', '블랙잭'), min: 5, unit: 5, ruleUnit: 5, edge: 0.0043, rules: T('3:2 · S17 · 6 decks', '3:2 · S17 · 6덱'), launch: (s, w, b) => void blackjackScreen(s, w, b, DS_BJ) },
+      { name: T('Bar video poker', '바 비디오 포커'), min: 1.25, unit: 1.25, ruleUnit: 1.25, edge: 0.0046, rules: T('Jacks or Better 9/6 · 25¢', '잭스 오어 베터 9/6 · 25센트'), launch: (s, w, b) => void videoPokerScreen(s, w, b, DESERT_STAR_JOB) },
+      { name: T('Full-pay Deuces Wild', '풀페이 듀스 와일드'), min: 1.25, unit: 1.25, ruleUnit: 1.25, edge: -0.0076, variable: true, rules: T('25-15-9-5-3 · 100.76% with perfect play', '25-15-9-5-3 · 완벽 플레이 100.76%'), launch: (s, w, b) => void videoPokerScreen(s, w, b, DESERT_STAR_DW) },
+      { name: T('Video keno', '비디오 키노'), min: 0.25, unit: 0.25, ruleUnit: 1, edge: 0.08, rules: T('About 6–13% · fast', '약 6~13% · 빠름'), launch: (s, w, b) => void kenoScreen(s, w, b, BURRO_VIDEO_KENO) },
+    ] },
+  { id: 'lucky_burro', name: T('Lucky Burro', '러키 버로'), area: T('Boulder Highway · locals', '볼더 하이웨이 · 현지인 카지노'),
+    blurb: T('Bingo on the odd hours, live keno, $3 craps.', '홀수 시 빙고, 라이브 키노, $3 크랩스.'),
+    rooms: [
+      { name: T('Bingo hall', '빙고 홀'), min: 12, unit: 12, ruleUnit: 3, edge: 0, variable: true, rules: T('$12 pack · posted prizes · depends on the crowd', '$12 팩 · 고정 상금 · 손님 수에 달림'), launch: (s, w, b) => void bingoScreen(s, w, b, 40 + Math.floor(Math.random() * 160)) },
+      { name: T('Live keno', '라이브 키노'), min: 1, unit: 1, ruleUnit: 1, edge: 0.29, rules: T('25–30% · about 10 games/hr', '25~30% · 시간당 약 10게임'), launch: (s, w, b) => void kenoScreen(s, w, b, BURRO_LIVE_KENO) },
+      { name: T('$3 Craps', '$3 크랩스'), min: 3, unit: 3, ruleUnit: 3, edge: 0.0141, rules: T('3-4-5x odds', '3-4-5배 오즈'), launch: (s, w, b) => void crapsScreen(s, w, b, BURRO_CRAPS) },
+    ] },
+  { id: 'riverbend', name: T('Riverbend', '리버벤드'), area: T('Laughlin · 90 miles south', '래플린 · 남쪽 90마일'),
+    blurb: T('Water taxis, $5 tables, a slot tournament most afternoons.', '수상 택시, $5 테이블, 오후마다 슬롯 토너먼트.'),
+    rooms: [
+      { name: T('Blackjack', '블랙잭'), min: 5, unit: 5, ruleUnit: 5, edge: 0.0062, rules: T('3:2 · H17 · 6 decks', '3:2 · H17 · 6덱'), launch: (s, w, b) => void blackjackScreen(s, w, b, RB_BJ) },
+      { name: T('Roulette 0/00', '룰렛 0/00'), min: 5, unit: 5, ruleUnit: 5, edge: 0.0526, rules: T('Double zero', '더블 제로'), launch: (s, w, b) => void rouletteScreen(s, w, b, RB_ROULETTE) },
+      { name: T('Slot tournament', '슬롯 토너먼트'), min: 20, unit: 20, ruleUnit: 5, edge: 0.375, rules: T('$20 entry · $2,500 prizes for 200 players', '참가비 $20 · 200명에 상금 $2,500'), launch: (s, w, b) => void slotTournamentScreen(s, w, () => b()) },
+      { name: T('Lucky Lantern slot', '럭키 랜턴 슬롯'), min: 0.2, unit: 0.2, ruleUnit: 1, edge: 0.1086, rules: T('1¢ · 20 lines', '1센트 · 20라인'), launch: (s, w, b) => void lanternSlotScreen(s, w, b) },
+    ] },
 ];
 
 const UI = {
   title: T('Vegas free mode', '베이거스 자유 모드'), wallet: T('Your wallet', '지갑'), rule: T('Nina’s 40x rule', '니나의 40배 규칙'),
   on: T('on', '켬'), off: T('off', '끔'), needs: T('Needs {n}', '{n} 필요'), min: T('min {m}', '최소 {m}'), edge: T('edge {e}%', '엣지 {e}%'),
   start: T('How much are you bringing to Vegas?', '베이거스에 얼마를 가져가나요?'), startNote: T('Play money only. You can start over any time.', '가상의 돈입니다. 언제든 처음부터 다시 할 수 있습니다.'),
-  reset: T('Start over', '처음부터'), back: T('Back', '뒤로'), broke: T('Your wallet is empty. That is the trip.', '지갑이 비었습니다. 여행은 여기까지.'),
+  reset: T('Start over', '처음부터'), roomsCount: T('{n} rooms · from {m}', '방 {n}개 · {m}부터'), back: T('Back', '뒤로'), broke: T('Your wallet is empty. That is the trip.', '지갑이 비었습니다. 여행은 여기까지.'),
   ruleNote: T('On: sit only with 40× the minimum (machines: 40× one max bet). Off: one bet is enough. It is a money rule, not a casino rule.', '켜면: 최소 베팅의 40배가 있어야 앉는다(기계는 최대 베팅 한 판의 40배). 끄면: 한 판 걸 돈만 있으면 된다. 카지노 규칙이 아니라 돈 관리 규칙이다.'),
 };
 const f = (x: L, v: Record<string, string | number>) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
@@ -80,7 +126,7 @@ function save(s: FreeSave) { storage.setItem('free', JSON.stringify(s)); }
 /** 입장 문턱: 40배 규칙이 켜져 있으면 ruleUnit × 40, 꺼져 있으면 한 판 */
 export function threshold(r: { unit: number; ruleUnit: number }, rule40: boolean) { return rule40 ? r.ruleUnit * 40 : r.unit; }
 
-export function freeMode(stage: HTMLElement, onBack: () => void) {
+export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: string) {
   const st = load();
   if (!st.started) { startScreen(stage, st, onBack); return; }
   stage.innerHTML = '';
@@ -89,33 +135,47 @@ export function freeMode(stage: HTMLElement, onBack: () => void) {
   head.append(el('h2', '', tr(UI.title)));
   const w = el('div', 'freewallet'); w.append(el('span', '', tr(UI.wallet)), el('b', '', money(Math.round(st.cash * 100) / 100))); head.append(w);
   const tog = el('button', 'btn small' + (st.rule40 ? ' gold' : ''), `${tr(UI.rule)}: ${tr(st.rule40 ? UI.on : UI.off)}`);
-  tog.onclick = () => { st.rule40 = !st.rule40; save(st); sfx('ui_click'); freeMode(stage, onBack); };
+  tog.onclick = () => { st.rule40 = !st.rule40; save(st); sfx('ui_click'); freeMode(stage, onBack, casinoId); };
   head.append(tog); s.append(head);
   s.append(el('div', 'freenote', tr(UI.ruleNote)));
   if (st.cash < 0.2) s.append(el('div', 'freenote broke', tr(UI.broke)));
   const grid = el('div', 'casinogrid'); s.append(grid);
-  for (const c of CASINOS) {
+  const openCasino = CASINOS.find(c => c.id === casinoId);
+  if (!openCasino) {
+    // 1단계: 카지노 8곳 타일. 각 타일에 가장 싼 방 문턱을 보여 준다
+    for (const c of CASINOS) {
+      const card = el('button', 'casino tile') as HTMLButtonElement;
+      const cheapest = Math.min(...c.rooms.map(r => threshold(r, st.rule40)));
+      card.append(el('div', 'area', tr(c.area)), el('h3', '', tr(c.name)), el('div', 'blurb', tr(c.blurb)),
+        el('div', 'rooms', f(UI.roomsCount, { n: c.rooms.length, m: money(cheapest) })));
+      if (st.cash < cheapest) card.classList.add('locked');
+      card.onclick = () => { sfx('ui_click'); freeMode(stage, onBack, c.id); };
+      grid.append(card);
+    }
+  } else {
+    grid.classList.add('open');
     const card = el('div', 'casino');
-    card.append(el('div', 'area', tr(c.area)), el('h3', '', tr(c.name)), el('div', 'blurb', tr(c.blurb)));
-    for (const r of c.rooms) {
+    card.append(el('div', 'area', tr(openCasino.area)), el('h3', '', tr(openCasino.name)), el('div', 'blurb', tr(openCasino.blurb)));
+    const rooms = el('div', 'roomgrid'); card.append(rooms);
+    for (const r of openCasino.rooms) {
       const need = threshold(r, st.rule40);
       const ok = st.cash >= need;
       const b = el('button', 'room' + (ok ? '' : ' locked')) as HTMLButtonElement;
-      b.append(el('span', 'rn', tr(r.name)), el('span', 'rr', r.rake ? tr(r.rules) : `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })} · ${f(UI.edge, { e: (r.edge * 100).toFixed(2) })}`));
+      b.append(el('span', 'rn', tr(r.name)), el('span', 'rr', r.rake || r.variable ? `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })}` : `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })} · ${f(UI.edge, { e: (r.edge * 100).toFixed(2) })}`));
       if (!ok) b.append(el('span', 'need', f(UI.needs, { n: money(need) })));
       b.disabled = !ok;
       b.onclick = () => {
         sfx('ui_click');
         const wallet = { cash: st.cash };
-        r.launch(stage, wallet, () => { st.cash = Math.round(wallet.cash * 100) / 100; save(st); freeMode(stage, onBack); });
+        r.launch(stage, wallet, () => { st.cash = Math.round(wallet.cash * 100) / 100; save(st); freeMode(stage, onBack, openCasino.id); });
       };
-      card.append(b);
+      rooms.append(b);
     }
     grid.append(card);
   }
   const row = el('div', 'row');
   const reset = el('button', 'btn small', tr(UI.reset)); reset.onclick = () => { save({ cash: 0, rule40: st.rule40, started: false }); freeMode(stage, onBack); };
-  const back = el('button', 'btn', tr(UI.back)); back.onclick = onBack;
+  const back = el('button', 'btn', tr(UI.back)); back.onclick = () => (openCasino ? freeMode(stage, onBack) : onBack());
   row.append(reset, back); s.append(row);
   void lang;
 }

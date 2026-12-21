@@ -24,3 +24,14 @@ chip_riffle_2.ogg,chip01 | poker_chips5.wav | poker_chips2.wav | poker_chips6.wa
 ui_click_1.ogg,poker_chips2.wav,fartheststar,https://freesound.org/people/fartheststar/sounds/201806/,CC0 1.0,"클레이 칩 한 번의 짧은 접촉부만 추출 · 모노 변환, 저역 차단, 음량 보정, 끝 페이드"
 ui_click_2.ogg,chip01,SilverDubloons,https://freesound.org/people/SilverDubloons/sounds/817553/,CC0 1.0,"클레이 칩 한 번의 짧은 접촉부만 추출 · 모노 변환, 저역 차단, 음량 보정, 끝 페이드"
 cash_register.ogg,cash register old antique open close drawer with bell ring various combinations.wav,kyles,https://freesound.org/s/452572/,CC0 1.0,"실제 구형 금전등록기의 서랍과 벨 소리를 한 동작으로 발췌 · 모노 변환, 저역 차단, 음량 보정, 끝 페이드"
+bingo_ball.ogg,synth: bingo_ball,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),빙고 공이 튀어나오는 팝 소리
+slot_spin.ogg,synth: slot_spin,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),릴이 도는 기계음과 딸깍거림
+slot_win.ogg,synth: slot_win,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),당첨 차임 4음
+crowd_cheer.ogg,synth: crowd_cheer,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),여러 사람 환호를 띠 잡음으로 흉내
+water.ogg,synth: water,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),강물 찰랑임과 물방울
+car_pass.ogg,synth: car_pass,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),차가 지나가는 소리(도플러)
+door_open.ogg,synth: door_open,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),문 삐걱임과 닫히는 쿵
+lightbulb.ogg,synth: lightbulb,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),형광등이 깜빡이며 켜지는 웅웅거림
+paper_rustle.ogg,synth: paper_rustle,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),종이 바스락
+phone_buzz.ogg,synth: phone_buzz,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),휴대폰 진동 두 번
+text_ping.ogg,synth: text_ping,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),문자 알림 두 음

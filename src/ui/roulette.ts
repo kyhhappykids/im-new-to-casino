@@ -13,7 +13,14 @@ export interface RouletteVenue {
   min: number; maxStraight: number; maxOutside: number;
   /** 손님 등급에 쓰는 엣지 = 그 휠의 실제 엣지 (게임 속 정책) */
   ratedEdge: number; compRate: number; buyins: number[];
+  /** 시간당 스핀 (라이브 약 40, 스타디움 약 60) */
+  perHour?: number;
 }
+export interface RouletteHooks { status?(): string; onSpin?(info: { wagered: number; net: number }): void; }
+export const BIG_TOP_STADIUM: RouletteVenue = {
+  svg: 'roulette_double_silver_lantern', wheel: 'double', header: 'THE BIG TOP · STADIUM ROULETTE 0/00 · $3 MIN',
+  min: 3, maxStraight: 50, maxOutside: 500, ratedEdge: 0.0526, compRate: 0.2, buyins: [120, 200, 300], perHour: 60,
+};
 export const SILVER_LANTERN_ROULETTE: RouletteVenue = {
   svg: 'roulette_double_silver_lantern', wheel: 'double', header: 'SILVER LANTERN · ROULETTE 0/00 · $5 MIN',
   min: 5, maxStraight: 100, maxOutside: 1000, ratedEdge: 0.0526, compRate: 0.3, buyins: [200, 300, 500],
@@ -45,7 +52,7 @@ const S = {
 };
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 
-export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: RouletteVenue = SILVER_LANTERN_ROULETTE) {
+export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: RouletteVenue = SILVER_LANTERN_ROULETTE, H: RouletteHooks = {}) {
   const WHEEL = V.wheel, MIN = V.min, MAX_STRAIGHT = V.maxStraight, MAX_OUTSIDE = V.maxOutside, RATED_EDGE = V.ratedEdge, COMP_RATE = V.compRate;
   stage.innerHTML = '';
   const root = el('div', 'screen felt'); stage.append(root);
@@ -63,7 +70,8 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
   root.append(wheelBox, ball, hit, chips, ui);
   const hud = el('div', 'hud small'); const msg = el('div', 'msg'); const railBox = el('div', 'railchips'); const actions = el('div', 'actions low');
   const coach = el('div', 'coachbox narrow'); const history = el('div', 'history');
-  ui.append(hud, msg, railBox, actions, coach, history);
+  const missionBox = el('div', 'missionbox'); missionBox.style.display = 'none';
+  ui.append(hud, msg, railBox, actions, coach, history, missionBox);
   const say = makeSay(msg);
 
   const rng = new Xoshiro128(cryptoSeed());
@@ -131,6 +139,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
   // ---------------------------------------------------------------- 그리기
   function draw() {
     chips.innerHTML = '';
+    if (H.status) { missionBox.style.display = ''; missionBox.textContent = H.status(); }
     for (const s of spots) chipPile(chips, s.x, s.y, s.amount, { size: 34 });
     railSelector(railBox, sel, () => rail, () => !busy, draw);
     const onLayout = spots.reduce((a, s) => a + s.amount, 0);
@@ -186,6 +195,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
       if (wins.includes(result)) { net += s.amount * payout; rail += s.amount * (payout + 1); } else net -= s.amount;
     }
     stats.rounds++; stats.result += net; past.push(result);
+    H.onSpin?.({ wagered: spots.reduce((a, sp) => a + sp.amount, 0), net });
     if (spots.some(sp => sp.bet.kind === 'straight' && coverage(sp.bet).wins.includes(result))) void cutin(ui, 'roulette_hit');
     say(net > 0 ? f(S.win, { n: String(result), amt: money(net) }) : net < 0 ? f(S.lose, { n: String(result), amt: money(-net) }) : f(S.even, { n: String(result) }), 2600);
     // 돌리 표시 후 지운다
@@ -200,7 +210,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     rail += spots.reduce((a, s) => a + s.amount, 0); spots = []; draw();
     receipt(ui, {
       header: V.header,
-      rounds: stats.rounds, perHour: SPINS_PER_HOUR, roundsLabel: S.spins,
+      rounds: stats.rounds, perHour: V.perHour ?? SPINS_PER_HOUR, roundsLabel: S.spins,
       handle: stats.handle, result: stats.result, expected: stats.expected, expectedNote: tr(S.expectedNote),
       theoEdge: RATED_EDGE, compRate: COMP_RATE, theoNote: S.theoNote,
     }, () => { wallet.cash += rail; rail = 0; sfx('bill_count'); onExit(); });

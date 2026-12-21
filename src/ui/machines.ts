@@ -3,7 +3,7 @@
 import { Card, cardStr, Shoe } from '../core/cards';
 import { Xoshiro128, cryptoSeed } from '../core/rng';
 import { CLASSIC_BARS, ClassicSym, LanternSym, LINES, LUCKY_LANTERN, spinClassic, spinVideo, classicRtp, videoRtp } from '../games/slots';
-import { evalJob, JOB_85, JOB_96, Paytable, VpHand, VpOptimizer } from '../games/videopoker';
+import { DW_FULL, DW_ILLINOIS, DwHand, evalDeuces, evalJob, JOB_85, JOB_96, VpHand, VpOptimizer } from '../games/videopoker';
 import ART from '../story/art_manifest.json';
 import { el, sleep } from './dom';
 import { money } from './i18n';
@@ -88,8 +88,19 @@ const HAND_NAMES: Record<VpHand, L> = {
   fullHouse: { en: 'Full house', ko: '풀하우스' }, flush: { en: 'Flush', ko: '플러시' }, straight: { en: 'Straight', ko: '스트레이트' },
   trips: { en: 'Three of a kind', ko: '트리플' }, twoPair: { en: 'Two pair', ko: '투페어' }, jacksOrBetter: { en: 'Jacks or better', ko: '잭스 오어 베터' }, nothing: { en: '', ko: '' },
 };
-const OPTS = new Map<Paytable, VpOptimizer>();
-export interface VpVenue { title: L; note: L; header: string; paytable: Paytable; denom: number; edge: number; }
+const DW_NAMES: Record<DwHand, L> = {
+  naturalRoyal: { en: 'Natural royal', ko: '내추럴 로열' }, fourDeuces: { en: 'Four deuces', ko: '2 네 장' }, wildRoyal: { en: 'Wild royal', ko: '와일드 로열' },
+  fiveKind: { en: 'Five of a kind', ko: '파이브 카드' }, straightFlush: { en: 'Straight flush', ko: '스트레이트 플러시' }, quads: { en: 'Four of a kind', ko: '포카드' },
+  fullHouse: { en: 'Full house', ko: '풀하우스' }, flush: { en: 'Flush', ko: '플러시' }, straight: { en: 'Straight', ko: '스트레이트' }, trips: { en: 'Three of a kind', ko: '트리플' }, nothing: { en: '', ko: '' },
+};
+const GAMES = {
+  job: { evaluate: evalJob as (c: Card[]) => string, names: HAND_NAMES as Record<string, L>, royal: 'royal', order: ['royal', 'straightFlush', 'quads', 'fullHouse', 'flush', 'straight', 'trips', 'twoPair', 'jacksOrBetter'] },
+  deuces: { evaluate: evalDeuces as (c: Card[]) => string, names: DW_NAMES as Record<string, L>, royal: 'naturalRoyal', order: ['naturalRoyal', 'fourDeuces', 'wildRoyal', 'fiveKind', 'straightFlush', 'quads', 'fullHouse', 'flush', 'straight', 'trips'] },
+};
+const OPTS = new Map<Record<string, number>, VpOptimizer>();
+export interface VpVenue { title: L; note: L; header: string; paytable: Record<string, number>; denom: number; edge: number; game?: keyof typeof GAMES; }
+/** 장 미션용 갈고리: 손마다 홀드 실수 비용(코인 1개당 기대값 차이)을 알려 준다 */
+export interface VpHooks { status?(): string; onHand?(info: { cost: number; best: number; coins: number }): void; }
 export const SILVER_LANTERN_VP: VpVenue = {
   title: S.vpTitle, note: S.vpNote, header: 'SILVER LANTERN BAR · JACKS OR BETTER 9/6 · 25¢', paytable: JOB_96, denom: 0.25, edge: 0.0046,
 };
@@ -99,15 +110,26 @@ export const AURELIAN_VP: VpVenue = {
   header: 'THE AURELIAN · JACKS OR BETTER 8/5 · $1', paytable: JOB_85, denom: 1, edge: 0.0270,
 };
 
-export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: VpVenue = SILVER_LANTERN_VP) {
-  const DENOM = V.denom, PT = V.paytable;
+export const DESERT_STAR_DW: VpVenue = {
+  title: { en: 'DEUCES WILD · FULL PAY · 25¢', ko: '듀스 와일드 · 풀페이 · 25센트' },
+  note: { en: 'All four 2s are wild. 25-15-9-5-3-2-2-1: 100.76% with perfect play. Never throw away a deuce; a pair pays nothing.', ko: '2 네 장이 와일드. 25-15-9-5-3-2-2-1: 완벽하게 치면 100.76%. 2는 절대 버리지 말 것. 원 페어는 안 준다.' },
+  header: 'DESERT STAR BAR · DEUCES WILD 25-15-9-5-3 · 25¢', paytable: DW_FULL, denom: 0.25, edge: -0.0076, game: 'deuces',
+};
+export const DESERT_STAR_JOB: VpVenue = { ...SILVER_LANTERN_VP, header: 'DESERT STAR · JACKS OR BETTER 9/6 · 25¢' };
+export const BIG_TOP_DW: VpVenue = {
+  title: { en: 'DEUCES WILD · 25-15-9-4-4-3 · $1', ko: '듀스 와일드 · 25-15-9-4-4-3 · $1' },
+  note: { en: 'Looks like Deuces, plays like Deuces, pays 98.91%: four of a kind dropped from 5 to 4. Read the glass.', ko: '듀스처럼 보이고 듀스처럼 치지만 98.91%: 포카드가 5에서 4로 줄었다. 유리판을 읽자.' },
+  header: 'THE BIG TOP · DEUCES WILD 25-15-9-4-4-3 · $1', paytable: DW_ILLINOIS, denom: 1, edge: 0.0109, game: 'deuces',
+};
+
+export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: VpVenue = SILVER_LANTERN_VP, H: VpHooks = {}) {
+  const DENOM = V.denom, PT = V.paytable, G = GAMES[V.game ?? 'job'];
   const ui = cabinet({ stage, wallet, onExit }, tr(V.title), tr(V.note) + ' ' + tr(S.maxCoins));
   // 페이테이블
   const pt = el('table', 'paytable'); ui.screen.append(pt);
-  const order: VpHand[] = ['royal', 'straightFlush', 'quads', 'fullHouse', 'flush', 'straight', 'trips', 'twoPair', 'jacksOrBetter'];
-  for (const h of order) {
-    const tr2 = el('tr'); tr2.dataset.h = h; tr2.append(el('td', '', tr(HAND_NAMES[h])));
-    for (let c = 1; c <= 5; c++) tr2.append(el('td', '', String(h === 'royal' ? (c === 5 ? 4000 : 250 * c) : PT[h] * c)));
+  for (const h of G.order) {
+    const tr2 = el('tr'); tr2.dataset.h = h; tr2.append(el('td', '', tr(G.names[h])));
+    for (let c = 1; c <= 5; c++) tr2.append(el('td', '', String(h === G.royal ? (c === 5 ? 4000 : 250 * c) : PT[h] * c)));
     pt.append(tr2);
   }
   const cardsRow = el('div', 'vpcards'); ui.screen.append(cardsRow);
@@ -117,7 +139,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
   let hand: Card[] = []; const held = [false, false, false, false, false];
   let shoe = new Shoe(1, 1, rng);
   const stats = { rounds: 0, handle: 0, result: 0, expected: 0, miss: 0 };
-  if (!OPTS.has(PT)) { ui.msg.textContent = tr(S.building); ui.msg.classList.add('show'); await sleep(50); OPTS.set(PT, new VpOptimizer(PT)); ui.msg.classList.remove('show'); }
+  if (!OPTS.has(PT)) { ui.msg.textContent = tr(S.building); ui.msg.classList.add('show'); await sleep(50); OPTS.set(PT, new VpOptimizer(PT, G.evaluate)); ui.msg.classList.remove('show'); }
   const OPT = OPTS.get(PT)!;
 
   function drawCards() {
@@ -163,15 +185,17 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
     stats.miss += cost * coins * DENOM;
     for (let i = 0; i < 5; i++) if (!held[i]) hand[i] = shoe.draw();
     sfx('card_flip');
-    const h = evalJob(hand);
-    const pay = h === 'royal' ? (coins === 5 ? 4000 : 250 * coins) : PT[h] * coins;
+    const h = G.evaluate(hand);
+    const pay = h === G.royal ? (coins === 5 ? 4000 : 250 * coins) : (PT[h] ?? 0) * coins;
+    H.onHand?.({ cost, best, coins });
     win = pay; credits += pay; stats.result += (pay - coins) * DENOM;
     phase = 'bet'; held.fill(false); drawCards(); draw();
     pt.querySelectorAll('tr').forEach(r => r.classList.toggle('hit', (r as HTMLElement).dataset.h === h));
     if (pay) sfx('chip_pot', 0.5);
     ui.coach.append(el('div', cost > 1e-9 ? 'bad' : 'good', cost > 1e-9 ? f(S.yourHold, { ev: evs[mask].toFixed(3), c: cost.toFixed(3) }) : '✓'));
-    if (pay) say(`${tr(HAND_NAMES[h])}: ${pay}`, 1600);
-    if (h === 'royal') void cutin(stage, 'royal');
+    if (pay) say(`${tr(G.names[h])}: ${pay}`, 1600);
+    if (h === G.royal) void cutin(stage, 'royal');
+    if (H.status) ui.coach.append(el('div', 'mission', H.status()));
   }
   function cashOut() {
     const amt = credits * DENOM; credits = 0; draw();
@@ -253,7 +277,8 @@ function lanternSymbol(s: LanternSym): HTMLElement {
   return d;
 }
 
-export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void) {
+export interface SlotHooks { status?(): string; onSpin?(info: { win: number; bet: number }): void; }
+export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, H: SlotHooks = {}) {
   const { rtp } = videoRtp(LUCKY_LANTERN);
   await Promise.all(Object.values(LANTERN_ART).map(n => probe(MANIFEST[`SL-lucky_lantern-${n}`])));
   const ui = cabinet({ stage, wallet, onExit }, tr(S.lanternTitle), f(S.lanternNote, { r: (rtp * 100).toFixed(1) }));
@@ -288,6 +313,8 @@ export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: numb
     win = res.win; cents += win; stats.result += (win - total()) / 100;
     if (win >= total() * 50) void cutin(stage, 'jackpot');
     if (win > 0) { stats.hits++; sfx('chip_pot', 0.4); }
+    H.onSpin?.({ win, bet: total() });
+    if (H.status) { ui.coach.querySelector('.mission')?.remove(); ui.coach.append(el('div', 'mission', H.status())); }
     if (win > 0 && win < total()) { stats.ldw++; say(f(S.lossDisguised, { w: money(win / 100), b: money(total() / 100) }), 2000); }
     else if (win > 0) say(`${tr(S.win)} ${money(win / 100)}`, 1600);
     busy = false; draw();

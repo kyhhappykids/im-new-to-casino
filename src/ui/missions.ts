@@ -8,6 +8,10 @@ import { blackjackScreen, BjHooks, SILVER_LANTERN_BJ } from './blackjack';
 import { crapsScreen, CrapsHooks, GOLDEN_SPUR_CRAPS, SILVER_LANTERN_CRAPS, CrapsVenue } from './craps';
 import { CRAPS_COME_PLACE, CRAPS_CREW, CRAPS_ODDS, ROULETTE_BETS } from '../lessons/tables';
 import type { BetKind } from '../games/craps';
+import { PART3_LESSONS } from '../lessons/part3';
+import { bingoScreen, BURRO_LIVE_KENO, BURRO_VIDEO_KENO, kenoScreen, slotTournamentScreen } from './part3games';
+import { DESERT_STAR_DW, lanternSlotScreen, videoPokerScreen } from './machines';
+import { BIG_TOP_STADIUM, rouletteScreen } from './roulette';
 import { el } from './dom';
 import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
@@ -152,6 +156,55 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   }),
   p2c8: (stage, back) => drillMission(stage, back, 'p2c8', [CRAPS_ODDS, CRAPS_COME_PLACE, ROULETTE_BETS], { count: 20, mistakes: 2, seconds: 12, title: T('Dealer audition · {n} / {t}', '딜러 오디션 · {n} / {t}') }),
   p2c9: (stage, back) => pastPost(stage, back),
+
+  // ---- 3부
+  p3c1: (stage, back) => pickSigns(stage, back, 'p3c1', 3, T('The Big Top · question {n} of 3', '빅 톱 · {n} / 3'), T('One dollar, the whole building. Where does it lose the least?', '건물 전체에서 1달러. 어디가 가장 덜 잃나?'), BIGTOP_SIGNS,
+    T('You found the best bet on a floor built to hide it.', '숨겨 두려고 만든 플로어에서 가장 좋은 베팅을 찾았다.'), T('Look for the smallest edge: the pass line (1.41%) beats 6:5 blackjack, three zeros and the Big Six.', '가장 작은 엣지를 찾자: 패스 라인(1.41%)이 6:5 블랙잭, 트리플 제로, 빅 식스보다 낫다.')),
+  // 20장: 럭키 랜턴 200스핀, 위장 당첨 세기
+  p3c2: (stage, back) => slotCountMission(stage, back),
+  p3c3: (stage, back) => pickSigns(stage, back, 'p3c3', 3, T('Desert Star · machine row {n} of 3', '데저트 스타 · 기계 줄 {n} / 3'), T('Same game, four machines. Which pay table?', '같은 게임, 기계 넷. 어느 배당표?'), VP_SIGNS,
+    T('Nine-six every time. Dave nods once, which from Dave is a standing ovation.', '매번 9/6. 데이브가 한 번 고개를 끄덕인다. 데이브에겐 기립 박수다.'), T('Read full house and flush: 9/6 (99.54%) beats 9/5, 8/6 and 8/5.', '풀하우스와 플러시를 읽자: 9/6(99.54%)이 9/5, 8/6, 8/5보다 낫다.')),
+  // 21장: 풀페이 듀스 100판, 홀드 실수 비용 1% 미만
+  p3c4: (stage, back) => {
+    let hands = 0, cost = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p3c4'); setTimeout(() => result(stage, ok, text, back, () => RUNNERS.p3c4(stage, back)), 600); };
+    void videoPokerScreen(stage, { cash: 100 }, () => { if (!ended) finish(false, T('You left before 100 hands.', '100판 전에 일어섰다.')); }, DESERT_STAR_DW, {
+      status: () => f(T('Mission: 100 hands, strategy cost under 1%.\nHands {h} / 100 · cost so far {c}%', '미션: 100판, 전략 손실 1% 미만.\n{h} / 100판 · 지금까지 손실 {c}%'), { h: hands, c: hands ? (cost / hands * 100).toFixed(2) : '0.00' }),
+      onHand: i => { hands++; cost += i.cost; if (hands >= 100) finish(cost / hands < 0.01, cost / hands < 0.01 ? T('A hundred hands and almost every hold was right. The machine paid for knowledge.', '100판, 거의 모든 홀드가 맞았다. 기계가 지식에 돈을 냈다.') : T('Too many costly holds. Never throw a deuce; a pair pays nothing. Use the coach panel.', '비싼 홀드 실수가 많았다. 2는 버리지 말고, 원 페어는 안 준다. 코치 창을 보자.')); },
+    });
+  },
+  // 22장: 종이 빙고 한 세션, 놓친 표시 0
+  p3c5: (stage, back) => {
+    let ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p3c5'); result(stage, ok, text, back, () => RUNNERS.p3c5(stage, back)); };
+    void bingoScreen(stage, { cash: 40 }, () => { if (!ended) finish(false, T('You left the hall early.', '홀을 일찍 나왔다.')); }, 60, undefined, {
+      status: () => tr(T('Mission: paper pack, daub every number', '미션: 종이 팩, 숫자 빠짐없이 표시')),
+      onSessionEnd: i => finish(i.paper && i.missed === 0, !i.paper ? T('The handheld did the work. Try it on paper this time.', '핸드헬드가 다 했다. 이번엔 종이로 해 보자.') : i.missed === 0 ? T('Ten games, not one number missed. The lady with eighteen cards offers you half her sandwich.', '열 게임, 숫자 하나 안 놓쳤다. 카드 열여덟 장 할머니가 샌드위치 반쪽을 건넨다.') : f(T('{m} numbers slipped by. Fewer cards, or a handheld, next time.', '숫자 {m}개를 놓쳤다. 다음엔 카드를 줄이거나 핸드헬드를 쓰자.'), { m: i.missed })),
+    });
+  },
+  // 23장: 라이브 10게임 + 비디오 100게임 → 시간당 비용 비교 질문
+  p3c6: (stage, back) => kenoMission(stage, back),
+  // 24장: 슬롯 토너먼트, 끝나고 하우스 몫 질문
+  p3c7: (stage, back) => {
+    void slotTournamentScreen(stage, { cash: 40 }, r => {
+      if (!r) { back(); return; }
+      askOne(stage, back, 'p3c7', T('200 players paid $20. Prizes total $2,500. What did the house keep?', '200명이 $20씩 냈다. 상금 합계 $2,500. 하우스 몫은?'), ['$1,500', '$2,500', '$500', '$4,000'], 0,
+        T('$4,000 in, $2,500 out: $1,500, or 37.5% of the entries. A known price for an afternoon.', '$4,000 들어오고 $2,500 나가서 $1,500, 참가비의 37.5%. 오후 한나절의 정해진 가격.'));
+    });
+  },
+  // 25장: 스타디움 룰렛 30스핀, 끝나고 시간당 비용 질문
+  p3c8: (stage, back) => {
+    let spins = 0, done = false;
+    void rouletteScreen(stage, { cash: 200 }, () => {
+      if (spins < 30) { result(stage, false, T('Thirty spins first.', '먼저 30스핀.'), back, () => RUNNERS.p3c8(stage, back)); return; }
+      askOne(stage, back, 'p3c8', T('$3 a spin at 60 spins an hour on 0/00, versus $15 at 40 spins on the live table. Cost per hour?', '0/00에서 $3씩 시간당 60스핀 대 라이브 테이블 $15씩 40스핀. 시간당 비용은?'), ['$9.47 vs $31.56', '$3 vs $15', '$31.56 vs $9.47', 'The same'], 0,
+        T('3 × 60 × 5.26% ≈ $9.47; 15 × 40 × 5.26% ≈ $31.56. Cheaper here, as long as the bet stays at $3.', '3 × 60 × 5.26% ≈ $9.47, 15 × 40 × 5.26% ≈ $31.56. 베팅이 $3에 머무는 한 여기가 싸다.'));
+    }, BIG_TOP_STADIUM, {
+      status: () => f(T('Mission: 30 spins at $3. Spins {n} / 30', '미션: $3로 30스핀. {n} / 30'), { n: spins }),
+      onSpin: () => { spins++; if (spins === 30 && !done) { done = true; } },
+    });
+  },
+  p3c9: (stage, back) => fieldExam(stage, back),
 };
 
 function budgetSetup(stage: HTMLElement, back: () => void) {
@@ -449,6 +502,96 @@ function pastPost(stage: HTMLElement, back: () => void) {
       };
       opts.append(b);
     }
+  }
+  show();
+}
+
+
+// ---------------------------------------------------------------- 3부 공통
+interface SignOpt { lines: string[]; best: boolean }
+/** 표지판 고르기: 라운드마다 make()가 낸 표지판 중 best를 고른다 */
+function pickSigns(stage: HTMLElement, back: () => void, id: string, rounds: number, head: L, ask: L, make: (r: () => number) => SignOpt[], win: Txt, lose: Txt) {
+  const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
+  let round = 0, good = 0;
+  function show() {
+    stage.innerHTML = '';
+    const s = el('div', 'screen menuscreen'); stage.append(s);
+    s.append(el('div', 'proto', f(head, { n: round + 1 })), el('h3', 'question', tr(ask)));
+    const row = el('div', 'signrow'); s.append(row);
+    for (const g of make(r).sort(() => r() - 0.5)) {
+      const d = el('button', 'tablesign pick'); for (const line of g.lines) d.append(el('div', '', line));
+      d.onclick = () => {
+        if (g.best) { good++; sfx('chip_bet'); } else sfx('ui_click');
+        round++;
+        if (round >= rounds) { const ok = good === rounds; if (ok) complete(id); result(stage, ok, ok ? win : lose, back, () => pickSigns(stage, back, id, rounds, head, ask, make, win, lose)); }
+        else show();
+      };
+      row.append(d);
+    }
+  }
+  show();
+}
+const BIGTOP_SIGNS = (r: () => number): SignOpt[] => {
+  const all: SignOpt[] = [
+    { lines: ['CRAPS', '$10 MIN', 'PASS LINE · 2X ODDS'], best: true },
+    { lines: ['PARTY PIT BLACKJACK', '$15 MIN', 'BLACKJACK PAYS 6 TO 5'], best: false },
+    { lines: ['ROULETTE', '0 · 00 · 000', '$10 MIN'], best: false },
+    { lines: ['BIG SIX', '$1 MIN', '$1 PAYS 1 TO 1'], best: false },
+    { lines: ['DEUCES WILD $1', 'FOUR OF A KIND 4', 'FULL HOUSE 4 · FLUSH 3'], best: false },
+  ];
+  const others = all.slice(1).sort(() => r() - 0.5).slice(0, 3);
+  return [all[0], ...others];
+};
+const VP_SIGNS = (r: () => number): SignOpt[] => {
+  const pts: [string, string, boolean][] = [['9', '6', true], ['9', '5', false], ['8', '6', false], ['8', '5', false], ['7', '5', false]];
+  const wrong = pts.slice(1).sort(() => r() - 0.5).slice(0, 3);
+  return [pts[0], ...wrong].map(([fh, fl, best]) => ({ lines: ['JACKS OR BETTER · 25¢', `FULL HOUSE ...... ${fh}`, `FLUSH .......... ${fl}`, 'ROYAL (5 COINS) 4000'], best }));
+};
+/** 질문 하나: 맞히면 미션 완료 */
+function askOne(stage: HTMLElement, back: () => void, id: string, q: L | string, choices: string[], answer: number, why: Txt) {
+  const rng = new Xoshiro128(cryptoSeed());
+  stage.innerHTML = '';
+  const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+  s.append(el('h3', 'question', typeof q === 'string' ? q : tr(q)));
+  const opts = el('div', 'options'); s.append(opts);
+  choices.map((c, i) => [c, i] as const).sort(() => rng.next() - 0.5).forEach(([c, i]) => {
+    const b = el('button', 'btn option', c);
+    b.onclick = () => { const ok = i === answer; if (ok) complete(id); result(stage, ok, why, back, () => askOne(stage, back, id, q, choices, answer, why)); };
+    opts.append(b);
+  });
+}
+function slotCountMission(stage: HTMLElement, back: () => void) {
+  let spins = 0, ldw = 0;
+  void lanternSlotScreen(stage, { cash: 50 }, () => {
+    if (spins < 200) { result(stage, false, f(T('{n} spins. The mission needs 200.', '{n}스핀. 미션은 200스핀.'), { n: spins }), back, () => slotCountMission(stage, back)); return; }
+    askOne(stage, back, 'p3c2', f(T('In {n} spins, how many “wins” paid back less than the bet?', '{n}스핀 중 베팅보다 적게 준 “당첨”은 몇 번이었나?'), { n: spins }),
+      [String(ldw), String(ldw + 9), String(ldw + 4), String(ldw >= 7 ? ldw - 7 : ldw + 15)], 0,
+      f(T('{l} times the machine celebrated a loss. Counting them is the best defense.', '기계가 손실을 축하한 게 {l}번. 세는 것이 최고의 방어다.'), { l: ldw }));
+  }, { onSpin: i => { spins++; if (i.win > 0 && i.win < i.bet) ldw++; }, status: () => f(T('Mission: 200 spins. {n} / 200 · count the fake wins', '미션: 200스핀. {n} / 200 · 가짜 당첨을 세자'), { n: spins }) });
+}
+function kenoMission(stage: HTMLElement, back: () => void) {
+  const wallet = { cash: 80 }; let live = 0, video = 0;
+  const status = () => f(T('Mission: live {l} / 10 · video {v} / 100', '미션: 라이브 {l} / 10 · 비디오 {v} / 100'), { l: live, v: video });
+  const ask = () => askOne(stage, back, 'p3c6', T('Live keno: $1 tickets, about 10 games an hour, about 29% edge. Video keno: $1 games, about 400 an hour, about 8%. Cost per hour?', '라이브 키노: $1 티켓, 시간당 약 10게임, 엣지 약 29%. 비디오 키노: $1, 시간당 약 400게임, 약 8%. 시간당 비용은?'),
+    ['$2.90 vs $32', '$29 vs $8', '$2.90 vs $3.20', 'The same'], 0, T('1 × 10 × 29% = $2.90; 1 × 400 × 8% = $32. The worse game is the cheaper evening.', '1 × 10 × 29% = $2.90, 1 × 400 × 8% = $32. 나쁜 게임이 더 싼 저녁이다.'));
+  const videoPart = () => void kenoScreen(stage, wallet, () => { if (video >= 100) ask(); else result(stage, false, T('100 video games first.', '먼저 비디오 100게임.'), back, () => kenoMission(stage, back)); }, BURRO_VIDEO_KENO, { status, onGame: () => { video++; } });
+  void kenoScreen(stage, wallet, () => { if (live >= 10) videoPart(); else result(stage, false, T('10 live games first.', '먼저 라이브 10게임.'), back, () => kenoMission(stage, back)); }, BURRO_LIVE_KENO, { status, onGame: () => { live++; } });
+}
+function fieldExam(stage: HTMLElement, back: () => void) {
+  const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
+  const qs: Question[] = PART3_LESSONS.flatMap(l => makeTest(l, r).slice(0, 2));
+  let k = 0, score = 0;
+  function show() {
+    stage.innerHTML = '';
+    const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+    const q = qs[k];
+    s.append(el('div', 'proto', f(T('Field-trip exam · {n} / {t}', '현장 학습 시험 · {n} / {t}'), { n: k + 1, t: qs.length })), el('h3', 'question', tr(q.q)));
+    const opts = el('div', 'options'); s.append(opts);
+    q.choices.forEach((c, i) => {
+      const b = el('button', 'btn option', tr(c));
+      b.onclick = () => { if (i === q.answer) { score++; sfx('chip_bet'); } else sfx('ui_click'); k++; if (k < qs.length) show(); else { const ok = score >= 16; if (ok) complete('p3c9'); result(stage, ok, f(T('Score {s} / {t}. 16 to pass.', '점수 {s} / {t}. 16개 이상 통과.'), { s: score, t: qs.length }), back, () => fieldExam(stage, back)); } };
+      opts.append(b);
+    });
   }
   show();
 }

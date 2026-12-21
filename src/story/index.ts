@@ -5,6 +5,7 @@ import { P1C1, P1C2, P1C3 } from './part1_a';
 import { P1C4, P1C5, P1C6 } from './part1_b';
 import { P1C7, P1C8, P1C9, ENDING_THE_HEARING } from './part1_c';
 import { PART2 } from './part2';
+import { PART3 } from './part3';
 
 export const P0: Chapter = {
   id: 'p0', part: 0, no: 0,
@@ -13,7 +14,7 @@ export const P0: Chapter = {
   mission: { en: 'Read the prologue.', ko: '프롤로그 읽기.' },
   lines: PROLOGUE,
 };
-export const CHAPTERS: Chapter[] = [P0, P1C1, P1C2, P1C3, P1C4, P1C5, P1C6, P1C7, P1C8, P1C9, ...PART2];
+export const CHAPTERS: Chapter[] = [P0, P1C1, P1C2, P1C3, P1C4, P1C5, P1C6, P1C7, P1C8, P1C9, ...PART2, ...PART3];
 export const ENDINGS = { [ENDING_THE_HEARING.id]: ENDING_THE_HEARING };
 /** 의상: 로티는 프롤로그 드레스(A), 평소 캐주얼(B), 딜러 근무(C: 2부 오디션·첫 근무). 니나는 일할 때 A */
 export const DEALER_CHAPTERS = new Set(['p2c8', 'p2c9']);
