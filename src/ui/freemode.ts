@@ -9,6 +9,7 @@ import { crapsScreen, CrapsVenue, SILVER_LANTERN_CRAPS } from './craps';
 import { el } from './dom';
 import { lang, money } from './i18n';
 import { AURELIAN_VP, classicSlotScreen, lanternSlotScreen, SILVER_LANTERN_VP, videoPokerScreen } from './machines';
+import { pokerScreen } from './poker';
 import { rouletteScreen, RouletteVenue, SILVER_LANTERN_ROULETTE } from './roulette';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
@@ -18,6 +19,8 @@ interface Room {
   name: L; min: number; /** 한 판에 거는 가장 작은 금액 */ unit: number;
   /** 40배 규칙에 쓰는 금액: 테이블은 최소 베팅, 기계는 최대 베팅 한 판 */ ruleUnit: number;
   edge: number; rules: L; launch: Launch;
+  /** 포커룸처럼 하우스 엣지 대신 레이크를 받는 방 */
+  rake?: boolean;
 }
 interface Casino { id: string; name: L; area: L; blurb: L; rooms: Room[]; }
 
@@ -61,6 +64,7 @@ export const CASINOS: Casino[] = [
       { name: T('Roulette 0/00/000', '룰렛 0/00/000'), min: 15, unit: 15, ruleUnit: 15, edge: 0.0769, rules: T('Triple zero', '트리플 제로'), launch: (s, w, b) => void rouletteScreen(s, w, b, AUR_ROULETTE) },
       { name: T('Mini baccarat', '미니 바카라'), min: 25, unit: 25, ruleUnit: 25, edge: 0.0106, rules: T('8 decks · 5% commission', '8덱 · 5% 커미션'), launch: (s, w, b) => void baccaratScreen(s, w, b) },
       { name: T('Video poker', '비디오 포커'), min: 5, unit: 5, ruleUnit: 5, edge: 0.027, rules: T('Jacks or Better 8/5 · $1', '잭스 오어 베터 8/5 · $1'), launch: (s, w, b) => void videoPokerScreen(s, w, b, AURELIAN_VP) },
+      { name: T('Poker room: $1/$2 No-Limit', '포커룸: $1/$2 노리밋'), min: 100, unit: 100, ruleUnit: 2.5, edge: 0, rake: true, rules: T('Rake 10% up to $5 · buy-in $100–$300', '레이크 10% 최대 $5 · 바이인 $100~$300'), launch: (s, w, b) => void pokerScreen(s, w, b) },
       { name: T('Gilded Room: roulette', '길디드 룸: 룰렛'), min: 100, unit: 100, ruleUnit: 100, edge: 0.027, rules: T('Single zero · high limit', '싱글 제로 · 하이리밋'), launch: (s, w, b) => void rouletteScreen(s, w, b, GILDED_ROULETTE) },
     ] },
 ];
@@ -102,7 +106,7 @@ export function freeMode(stage: HTMLElement, onBack: () => void) {
       const need = threshold(r, st.rule40);
       const ok = st.cash >= need;
       const b = el('button', 'room' + (ok ? '' : ' locked')) as HTMLButtonElement;
-      b.append(el('span', 'rn', tr(r.name)), el('span', 'rr', `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })} · ${f(UI.edge, { e: (r.edge * 100).toFixed(2) })}`));
+      b.append(el('span', 'rn', tr(r.name)), el('span', 'rr', r.rake ? tr(r.rules) : `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })} · ${f(UI.edge, { e: (r.edge * 100).toFixed(2) })}`));
       if (!ok) b.append(el('span', 'need', f(UI.needs, { n: money(need) })));
       b.disabled = !ok;
       b.onclick = () => {

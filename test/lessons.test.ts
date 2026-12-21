@@ -31,6 +31,17 @@ describe('free mode', () => {
     expect(threshold({ unit: 0.2, ruleUnit: 1 }, true)).toBe(40);
   });
   it('every room has a positive edge and minimum', () => {
-    for (const c of CASINOS) for (const r of c.rooms) { expect(r.edge).toBeGreaterThan(0); expect(r.min).toBeGreaterThan(0); }
+    for (const c of CASINOS) for (const r of c.rooms) { if (!r.rake) expect(r.edge).toBeGreaterThan(0); expect(r.min).toBeGreaterThan(0); }
+  });
+});
+
+import { rakeFor } from '../src/ui/poker';
+describe('poker rake', () => {
+  it('no flop, no drop', () => { expect(rakeFor(40, false)).toEqual({ rake: 0, drop: 0 }); });
+  it('10% in $1 steps, capped at $5, $1 jackpot from $20', () => {
+    expect(rakeFor(9, true)).toEqual({ rake: 0, drop: 0 });
+    expect(rakeFor(19, true)).toEqual({ rake: 1, drop: 0 });
+    expect(rakeFor(37, true)).toEqual({ rake: 3, drop: 1 });
+    expect(rakeFor(400, true)).toEqual({ rake: 5, drop: 1 });
   });
 });
