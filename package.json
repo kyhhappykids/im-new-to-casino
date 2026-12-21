@@ -11,7 +11,7 @@
     "build": "node tools/build.mjs",
     "serve": "node tools/build.mjs --serve",
     "vectors": "python3 tools/gen_vectors.py",
-    "script:md": "tsx tools/script_md.ts > docs/script/prologue.md"
+    "script:md": "tsx tools/script_md.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

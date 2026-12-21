@@ -1,0 +1,117 @@
+// 테이블 화면들이 같이 쓰는 조각: 칩 더미, 레일 칩 고르기, 바이인, 현실 영수증.
+import { el, sleep } from './dom';
+import { lang, money, t } from './i18n';
+import { sfx } from './sound';
+
+export type L = { en: string; ko: string };
+export const tr = (x: L) => (lang === 'ko' ? x.ko : x.en);
+
+const DENOMS = [1000, 500, 100, 25, 5, 1, 0.5];
+export function breakdown(amount: number): number[] {
+  const out: number[] = []; let left = Math.round(amount * 2) / 2;
+  for (const d of DENOMS) while (left >= d - 1e-9) { out.push(d); left = Math.round((left - d) * 2) / 2; }
+  return out;
+}
+
+/** (x, y)에 칩 더미를 그리고 금액 라벨을 단다 */
+export function chipPile(layer: HTMLElement, x: number, y: number, amount: number, opts: { label?: boolean; size?: number } = {}) {
+  if (amount <= 0) return;
+  const size = opts.size ?? 40;
+  const pieces = breakdown(amount).reverse();
+  pieces.slice(0, 12).forEach((d, i) => {
+    if (d === 0.5) { const c = el('div', 'coin'); c.style.left = `${x + size * 0.6}px`; c.style.top = `${y + 4}px`; layer.append(c); return; }
+    const img = el('img', 'chip') as HTMLImageElement; img.src = `assets/chips/sl_${d}.svg`;
+    img.style.width = img.style.height = `${size}px`; img.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+    img.style.left = `${x}px`; img.style.top = `${y - i * 4}px`;
+    layer.append(img);
+  });
+  if (opts.label !== false) {
+    const lab = el('div', 'betlabel', money(amount)); lab.style.left = `${x}px`; lab.style.top = `${y + size / 2}px`;
+    layer.append(lab);
+  }
+}
+
+/** 레일: 칩 단위를 고르는 줄. 고른 단위는 sel.value */
+export function railSelector(box: HTMLElement, sel: { value: number }, rail: () => number, enabled: () => boolean, onPick: () => void) {
+  box.innerHTML = '';
+  const counts = new Map<number, number>();
+  for (const d of breakdown(rail())) counts.set(d, (counts.get(d) ?? 0) + 1);
+  for (const d of [1, 5, 25, 100, 500]) {
+    const n = counts.get(d) ?? 0;
+    const ok = enabled() && rail() >= d;
+    const s = el('div', 'stack' + (ok ? '' : ' off') + (sel.value === d ? ' picked' : ''));
+    for (let i = 0; i < Math.min(Math.max(n, 1), 8); i++) {
+      const img = el('img') as HTMLImageElement; img.src = `assets/chips/sl_${d}.svg`; img.style.bottom = `${18 + i * 5}px`;
+      if (n === 0) img.style.opacity = '.25';
+      s.append(img);
+    }
+    s.append(el('div', 'n', `$${d} × ${n}`));
+    if (ok) s.onclick = () => { sel.value = d; sfx('ui_click'); onPick(); };
+    box.append(s);
+  }
+}
+
+export function button(label: string, cls: string, on: () => void, enabled = true): HTMLButtonElement {
+  const b = el('button', 'btn ' + cls, label) as HTMLButtonElement;
+  b.disabled = !enabled; b.onclick = on; return b;
+}
+
+/** 바이인: 니나의 40배 규칙을 보여 주고 금액을 고르게 한다 */
+export function buyin(ui: HTMLElement, min: number, wallet: { cash: number }, options: number[], say: (s: string, ms?: number) => void): Promise<number> {
+  return new Promise(resolve => {
+    const need = min * 40;
+    const m = el('div', 'modal'); const p = el('div', 'panel');
+    p.append(el('h3', '', t('buyinTitle')), el('p', '', t('buyinBody')), el('p', '', t('buyinRule', { min: money(min), need: money(need) })), el('p', '', t('buyinWallet', { wallet: money(wallet.cash) })));
+    const row = el('div', 'row');
+    for (const amt of options) row.append(button(t('buyinBtn', { amt: money(amt) }), amt === need ? 'gold' : '', async () => {
+      wallet.cash -= amt; m.remove(); sfx('bill_count');
+      say(t('dealerChange', { amt: money(amt) }), 1200); await sleep(1100);
+      say(t('pitOk'), 900); await sleep(800);
+      sfx('chip_riffle'); resolve(amt);
+    }, wallet.cash >= amt));
+    p.append(row); m.append(p); ui.append(m);
+  });
+}
+
+export interface ReceiptData {
+  header: string;
+  rounds: number; perHour: number; roundsLabel: L;
+  handle: number; result: number;
+  expected: number; expectedNote: string;
+  theoEdge: number; compRate: number; theoNote: L;
+}
+
+/** 현실 영수증. 버튼 두 개: 케이지로(나가기), 테이블로(계속) */
+export function receipt(ui: HTMLElement, d: ReceiptData, onCashOut: () => void) {
+  const m = el('div', 'modal'); const p = el('div', 'panel receipt');
+  const avg = d.rounds ? d.handle / d.rounds : 0;
+  const theo = d.handle * d.theoEdge;
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const sign = (n: number) => (n >= 0 ? '+' : '') + money(r2(n));
+  const L = (a: string, b: string, sub?: string) => { const x = el('div', 'line'); x.append(el('span', '', a), el('b', '', b)); p.append(x); if (sub) p.append(el('div', 'sub', sub)); };
+  p.append(el('h3', '', '— ' + t('receipt').toUpperCase() + ' —'), el('div', 'sub', d.header), el('hr'));
+  L(tr(d.roundsLabel), String(d.rounds));
+  L(lang === 'ko' ? `테이블에 앉은 시간 (시간당 약 ${d.perHour}판)` : `Time at the table (about ${d.perHour} an hour)`, t('minutes', { n: Math.round((d.rounds / d.perHour) * 60) }));
+  L(t('handle'), money(r2(d.handle)));
+  L(t('avgBet'), money(r2(avg)));
+  p.append(el('hr'));
+  L(t('result'), sign(d.result));
+  L(t('expected'), '−' + money(r2(d.expected)), d.expectedNote);
+  L(t('luck'), sign(d.result + d.expected), t('luckNote'));
+  p.append(el('hr'));
+  L(t('theo'), money(r2(theo)), tr(d.theoNote));
+  L(t('comp'), money(r2(theo * d.compRate)), t('compNote'));
+  p.append(el('hr'));
+  const row = el('div', 'row');
+  row.append(button(t('cashOut'), 'gold', () => { m.remove(); onCashOut(); }), button(t('again'), '', () => m.remove()));
+  p.append(row); m.append(p); ui.append(m);
+}
+
+export function makeSay(msg: HTMLElement) {
+  let timer = 0;
+  return (s: string, ms = 1800) => {
+    msg.textContent = s; msg.classList.add('show');
+    clearTimeout(timer);
+    if (ms > 0) timer = window.setTimeout(() => msg.classList.remove('show'), ms);
+  };
+}

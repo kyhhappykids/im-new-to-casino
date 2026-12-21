@@ -1,0 +1,178 @@
+// 스토리: 장 고르기, 대본 읽기, 장 끝 정리(레슨·미션). 그림이 아직 없으면 무대 이름과 자리표시만 보인다.
+import ART from '../story/art_manifest.json';
+import { CHAPTERS, ENDINGS, outfit, NAMES } from '../story';
+import type { Chapter, Line, Text } from '../story';
+import { LESSON_BY_ID } from '../lessons';
+import { loadProgress, saveProgress } from './progress';
+import { el } from './dom';
+import { lang, t } from './i18n';
+import { sfx } from './sound';
+import { lessonScreen } from './lesson';
+
+const MANIFEST = ART as Record<string, string>;
+const tx = (x: Text) => (lang === 'ko' ? x.ko : x.en);
+const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney' };
+const EXTRA: Record<string, string> = { grandma: 'EX-grandma_slots', cashier: 'EX-cage_clerk', pit: 'EX-pitboss', dealer: 'EX-dealer_f', driver: 'EX-limo_driver' };
+
+const UI = {
+  story: { en: 'Story', ko: '스토리' }, locked: { en: 'Locked', ko: '잠김' }, done: { en: 'Done', ko: '완료' },
+  read: { en: 'Read', ko: '읽기' }, mission: { en: 'Mission', ko: '미션' }, lessons: { en: 'Lessons', ko: '레슨' },
+  passed: { en: 'passed', ko: '통과' }, chapterDone: { en: 'Chapter complete', ko: '장 완료' }, next: { en: 'Next chapter', ko: '다음 장' },
+  back: { en: 'Back', ko: '뒤로' }, prologue: { en: 'Prologue', ko: '프롤로그' }, chapter: { en: 'Chapter', ko: '장' },
+  retry: { en: 'Go back to Chapter 8', ko: '8장으로 돌아가기' },
+};
+
+function chapterLabel(ch: Chapter) { return ch.part === 0 ? tx(UI.prologue) : lang === 'ko' ? `${ch.part}부 ${ch.no}장` : `Part ${ch.part} · ${tx(UI.chapter)} ${ch.no}`; }
+
+/** 장 목록 */
+export function storyMenu(stage: HTMLElement, onBack: () => void) {
+  stage.innerHTML = '';
+  const prog = loadProgress();
+  const s = el('div', 'screen menuscreen'); stage.append(s);
+  s.append(el('h2', '', tx(UI.story)));
+  const list = el('div', 'chlist'); s.append(list);
+  CHAPTERS.forEach((ch, i) => {
+    const open = i === 0 || prog.done.includes(CHAPTERS[i - 1].id);
+    const row = el('div', 'chrow' + (open ? '' : ' locked'));
+    const head = el('div', 'chhead');
+    head.append(el('span', 'chno', chapterLabel(ch)), el('span', 'chtitle', tx(ch.title)));
+    if (prog.done.includes(ch.id)) head.append(el('span', 'chdone', tx(UI.done)));
+    row.append(head);
+    const sub = el('div', 'chsub', `${tx(UI.mission)}: ${tx(ch.mission)}`); row.append(sub);
+    const btns = el('div', 'chbtns');
+    const rb = el('button', 'btn small gold', open ? tx(UI.read) : tx(UI.locked)) as HTMLButtonElement;
+    rb.disabled = !open; rb.onclick = () => { sfx('ui_click'); reader(stage, ch, () => storyMenu(stage, onBack)); };
+    btns.append(rb);
+    for (const id of ch.lessons) {
+      const l = LESSON_BY_ID[id]; if (!l) continue;
+      const lb = el('button', 'btn small', tx(l.title) + (prog.passed.includes(id) ? ` ✓` : '')) as HTMLButtonElement;
+      lb.disabled = !open; lb.onclick = () => lessonScreen(stage, l, () => storyMenu(stage, onBack));
+      btns.append(lb);
+    }
+    row.append(btns); list.append(row);
+  });
+  const back = el('button', 'btn', tx(UI.back)); back.onclick = onBack; s.append(back);
+}
+
+/** 대본 읽기 */
+export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
+  stage.innerHTML = '';
+  const s = el('div', 'screen reader'); stage.append(s);
+  const bgImg = el('img', 'bg') as HTMLImageElement; const cgImg = el('img', 'cg') as HTMLImageElement;
+  const sprite = el('img', 'sprite') as HTMLImageElement; const ghost = el('div', 'ghost');
+  const bgName = el('div', 'bgname'); const count = el('div', 'count'); const sign = el('div', 'tablesign');
+  const box = el('div', 'textbox'); const lesson = el('div', 'lessonbox'); const choices = el('div', 'choices');
+  s.append(bgImg, cgImg, ghost, sprite, bgName, count, sign, lesson, box, choices);
+  for (const img of [bgImg, cgImg, sprite]) { img.onerror = () => { img.style.visibility = 'hidden'; }; img.onload = () => { img.style.visibility = 'visible'; }; }
+
+  // 장 카드
+  const card = el('div', 'chcard');
+  const ccId = `CC-${String(ch.part === 0 ? 0 : ch.no).padStart(2, '0')}`;
+  const ccImg = el('img') as HTMLImageElement; ccImg.src = MANIFEST[ccId] ?? ''; ccImg.onerror = () => ccImg.remove();
+  card.append(ccImg, el('div', 'cclabel', chapterLabel(ch)), el('div', 'cctitle', tx(ch.title)));
+  s.append(card);
+
+  // 갈래를 펼친 줄 목록: 선택하면 그 갈래의 줄을 끼워 넣는다
+  let lines: Line[] = [...ch.lines];
+  let i = -1; let showingNote = false; let bg = ''; let cg = ''; let pendingEnding: string | null = null;
+  let cardUp = true;
+
+  function setSprite(l: Line) {
+    let id = '';
+    if (l.who in NUM) {
+      const o = outfit(ch, l.who);
+      id = o === 'B' && (l.who === 'lottie' || l.who === 'nina') ? `${l.who}-B-${l.face ?? 'neutral'}` : `${NUM[l.who]}-A-${l.face ?? 'neutral'}`;
+    } else if (l.who in EXTRA) id = EXTRA[l.who];
+    if (!id) { sprite.classList.add('dim'); return; }
+    sprite.classList.remove('dim');
+    const src = MANIFEST[id] ?? MANIFEST[id.replace(/-[a-z]+$/, '-neutral')] ?? '';
+    if (sprite.getAttribute('src') !== src) sprite.src = src;
+    ghost.textContent = tx(NAMES[l.who]) + (l.face ? ` · ${l.face}` : '');
+  }
+
+  function show() {
+    const l = lines[i];
+    if (l.bg) { bg = l.bg; cg = ''; }
+    if (l.cg) cg = l.cg;
+    bgImg.src = MANIFEST['BG-' + bg] ?? '';
+    cgImg.style.display = cg ? '' : 'none'; if (cg) cgImg.src = MANIFEST[cg] ?? '';
+    bgName.textContent = [bg.replace(/_/g, ' '), cg].filter(Boolean).join(' · ');
+    count.textContent = `${i + 1} / ${lines.length}`;
+    if (l.who !== 'narr' && l.who !== 'alex') setSprite(l); else sprite.classList.add('dim');
+    sign.style.display = l.sign ? '' : 'none';
+    if (l.sign) { sign.innerHTML = ''; for (const s2 of l.sign) sign.append(el('div', '', s2)); }
+    box.className = 'textbox' + (l.who === 'narr' ? ' narration' : '');
+    box.innerHTML = '';
+    if (l.who !== 'narr') box.append(el('div', 'name', tx(NAMES[l.who])));
+    box.append(document.createTextNode(lang === 'ko' ? l.ko ?? '' : l.en ?? ''));
+    lesson.style.display = showingNote && l.note ? '' : 'none';
+    if (showingNote && l.note) { lesson.innerHTML = ''; lesson.append(el('h4', '', t('coach')), document.createTextNode(tx(l.note))); }
+    choices.innerHTML = '';
+    if (l.choice && !showingNote) {
+      for (const c of l.choice) {
+        const b = el('button', 'btn', tx(c.text));
+        b.onclick = e => {
+          e.stopPropagation(); sfx('ui_click');
+          lines = [...lines.slice(0, i + 1), ...c.then, ...lines.slice(i + 1)];
+          if (c.ending) { lines = lines.slice(0, i + 1 + c.then.length); pendingEnding = c.ending; }
+          next(true);
+        };
+        choices.append(b);
+      }
+    }
+  }
+
+  function next(force = false) {
+    if (cardUp) { cardUp = false; card.classList.add('gone'); setTimeout(() => card.remove(), 400); i = 0; show(); return; }
+    const l = lines[i];
+    if (l.choice && !force) return; // 선택해야 넘어간다
+    if (l.note && !showingNote) { showingNote = true; show(); return; }
+    showingNote = false;
+    if (i + 1 >= lines.length) { finish(); return; }
+    i++; sfx('ui_click', 0.25); show();
+  }
+
+  function finish() {
+    window.removeEventListener('keydown', key);
+    if (pendingEnding) { endingScreen(stage, pendingEnding, () => reader(stage, ch, onDone)); return; }
+    const prog = loadProgress();
+    if (!prog.done.includes(ch.id)) { prog.done.push(ch.id); saveProgress(prog); }
+    chapterEnd(stage, ch, onDone);
+  }
+
+  s.onclick = () => next();
+  const key = (e: KeyboardEvent) => {
+    if (!stage.contains(s)) { window.removeEventListener('keydown', key); return; }
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') next();
+    if (e.key === 'Escape') { window.removeEventListener('keydown', key); onDone(); }
+  };
+  window.addEventListener('keydown', key);
+}
+
+function chapterEnd(stage: HTMLElement, ch: Chapter, onDone: () => void) {
+  stage.innerHTML = '';
+  const s = el('div', 'screen menuscreen'); stage.append(s);
+  s.append(el('h2', '', tx(UI.chapterDone)), el('div', 'cctitle small', `${chapterLabel(ch)} — ${tx(ch.title)}`));
+  const p = el('div', 'panel wide');
+  p.append(el('h4', '', tx(UI.mission)), el('p', '', tx(ch.mission)));
+  if (ch.lessons.length) {
+    p.append(el('h4', '', tx(UI.lessons)));
+    const row = el('div', 'row');
+    for (const id of ch.lessons) { const l = LESSON_BY_ID[id]; const b = el('button', 'btn gold', tx(l.title)); b.onclick = () => lessonScreen(stage, l, () => chapterEnd(stage, ch, onDone)); row.append(b); }
+    p.append(row);
+  }
+  s.append(p);
+  const row = el('div', 'row');
+  const idx = CHAPTERS.indexOf(ch);
+  if (idx + 1 < CHAPTERS.length) { const nb = el('button', 'btn gold', tx(UI.next)); nb.onclick = () => reader(stage, CHAPTERS[idx + 1], onDone); row.append(nb); }
+  const back = el('button', 'btn', tx(UI.back)); back.onclick = onDone; row.append(back);
+  s.append(row);
+}
+
+function endingScreen(stage: HTMLElement, id: string, retry: () => void) {
+  const e = ENDINGS[id];
+  stage.innerHTML = '';
+  const s = el('div', 'screen ending'); stage.append(s);
+  s.append(el('h2', '', tx(e.title)), el('p', '', tx(e.text)));
+  const b = el('button', 'btn gold', tx(UI.retry)); b.onclick = retry; s.append(b);
+}

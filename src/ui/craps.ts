@@ -1,0 +1,212 @@
+// 실버 랜턴 크랩스 한 자리 ($5, 3-4-5배 오즈). 엔진 CrapsTable이 판정하고, 화면은 칩과 퍽과 주사위만 그린다.
+import { Xoshiro128, cryptoSeed } from '../core/rng';
+import { BetKind, CrapsBet, CrapsTable, exactEdges, rollDice, RULES_345 } from '../games/craps';
+import { el, sleep } from './dom';
+import { money } from './i18n';
+import { sfx } from './sound';
+import { buyin, button, chipPile, L, makeSay, railSelector, receipt, tr } from './tablekit';
+
+const MIN = 5, MAX = 1000;
+const ROLLS_PER_HOUR = 100;
+const RATED_EDGE = 0.015, COMP_RATE = 0.3; // 실버 랜턴 정책: 크랩스는 1.5%로 평가 (라인 + 약간의 플레이스 가정)
+
+type Zone = [number, number, number, number];
+interface Zones { [k: string]: Zone | unknown; puck: Record<string, [number, number]>; }
+
+const S = {
+  placeBets: { en: 'Pick a chip, tap a betting area, then roll. New to craps? Start with the pass line only.', ko: '칩을 고르고 베팅 칸을 누른 뒤 굴리세요. 크랩스가 처음이면 패스 라인만 거세요.' },
+  roll: { en: 'Roll', ko: '굴리기' }, odds: { en: 'Add odds', ko: '오즈 얹기' }, leave: { en: 'Color up & leave', ko: '칩 바꾸고 일어서기' },
+  comeOut: { en: 'Come-out roll', ko: '컴아웃 롤' }, point: { en: 'Point is {p}', ko: '포인트 {p}' },
+  rail: { en: 'Chips on the rail', ko: '레일 위 칩' }, onTable: { en: 'On the table', ko: '테이블 위' },
+  lineOnlyComeOut: { en: 'Pass and don’t pass go down on the come-out roll. Use come or don’t come now.', ko: '패스·돈 패스는 컴아웃 때만 걸 수 있습니다. 지금은 컴·돈 컴을 쓰세요.' },
+  comeNeedsPoint: { en: 'Come bets need a point first. Use the pass line now.', ko: '컴 베팅은 포인트가 선 다음에만 됩니다. 지금은 패스 라인.' },
+  oddsHow: { en: 'Odds go behind a line or come bet that has a point. Max 3x on 4/10, 4x on 5/9, 5x on 6/8.', ko: '오즈는 포인트가 선 라인·컴 베팅 뒤에 얹습니다. 4·10은 3배, 5·9는 4배, 6·8은 5배까지.' },
+  oddsMax: { en: 'Odds are at the table maximum.', ko: '오즈가 최대입니다.' },
+  placeUnit: { en: 'Place 6 and 8 in $6 units so they pay $7.', ko: '플레이스 6·8은 $6 단위로 걸어야 $7을 받습니다.' },
+  overMax: { en: 'That is over the table maximum.', ko: '테이블 최대 베팅을 넘습니다.' },
+  noBets: { en: 'Put a bet down first.', ko: '먼저 베팅하세요.' },
+  coach: { en: 'Nina’s coaching', ko: '니나의 코칭' },
+  coachText: { en: 'Pass line 1.41%. Odds behind it: 0%, the only bet in the casino with no house edge. Place 6/8 1.52%, field 2.78%. Everything in the middle is 9–17%: that is where the table makes its money.', ko: '패스 라인 1.41%. 그 뒤에 얹는 오즈는 0%, 카지노에서 하우스 엣지가 없는 유일한 베팅이다. 플레이스 6·8 1.52%, 필드 2.78%. 가운데 프로포지션은 9~17%: 테이블은 거기서 돈을 번다.' },
+  rolls: { en: 'Rolls', ko: '굴린 횟수' },
+  expectedNote: { en: 'Each bet at its exact edge; odds at 0%', ko: '베팅마다 정확한 엣지, 오즈는 0%' },
+  theoNote: { en: 'Silver Lantern rates craps at 1.5% of total bets', ko: '실버 랜턴은 크랩스를 총 베팅의 1.5%로 계산' },
+};
+const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+
+/** 스틱맨이 외치는 말. 실제 크랩스 테이블의 관용 표현 */
+function call(a: number, b: number, before: number | null): L {
+  const s = a + b;
+  if (before === null) {
+    if (s === 7) return { en: 'Seven, winner! Pay the line.', ko: '세븐, 위너! 라인에 지급.' };
+    if (s === 11) return { en: 'Yo-leven! Winner on the line.', ko: '요-레븐! 라인 승리.' };
+    if (s === 2) return { en: 'Aces, craps! Line away.', ko: '에이시스, 크랩스! 라인 패배.' };
+    if (s === 3) return { en: 'Ace-deuce, craps three!', ko: '에이스 듀스, 크랩스 3!' };
+    if (s === 12) return { en: 'Twelve, craps! Don’t pass bars it.', ko: '12, 크랩스! 돈 패스는 비김.' };
+    return { en: `The point is ${s}. Mark it!`, ko: `포인트는 ${s}. 퍽을 올려!` };
+  }
+  if (s === 7) return { en: 'Seven out! Pay the don’ts.', ko: '세븐 아웃! 돈 패스에 지급.' };
+  if (s === before) return { en: `${s}, winner! Front line winner!`, ko: `${s}, 위너! 패스 라인 승리!` };
+  const hard = a === b && [4, 6, 8, 10].includes(s) ? { en: ` the hard way`, ko: ' 하드웨이' } : { en: '', ko: '' };
+  return { en: `${s}${hard.en}.`, ko: `${s}${hard.ko}.` };
+}
+
+export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void) {
+  stage.innerHTML = '';
+  const root = el('div', 'screen felt'); stage.append(root);
+  const [svgText, zones] = await Promise.all([
+    fetch('assets/tables/craps_silver_lantern.svg').then(r => r.text()),
+    fetch('assets/tables/craps_silver_lantern.zones.json').then(r => r.json() as Promise<Zones>),
+  ]);
+  root.innerHTML = svgText;
+  const hit = el('div', 'layer hitlayer'); const chips = el('div', 'layer'); const ui = el('div', 'layer');
+  root.append(hit, chips, ui);
+  const hud = el('div', 'hud small craps'); const msg = el('div', 'msg'); const railBox = el('div', 'railchips'); const actions = el('div', 'actions craps');
+  const dice = el('div', 'dicebox');
+  ui.append(hud, msg, railBox, actions, dice);
+  const say = makeSay(msg);
+
+  const rng = new Xoshiro128(cryptoSeed());
+  const table = new CrapsTable(RULES_345);
+  const edges = exactEdges() as unknown as Record<string, number>;
+  let rail = 0; let busy = false; const sel = { value: 5 };
+  const stats = { rounds: 0, handle: 0, result: 0, expected: 0 };
+  const Z = (k: string) => zones[k] as Zone;
+
+  const KINDS: BetKind[] = ['pass', 'dontPass', 'come', 'dontCome', 'field', 'place4', 'place5', 'place6', 'place8', 'place9', 'place10', 'big6', 'big8', 'any7', 'anyCraps', 'yo', 'aceDeuce', 'aces', 'boxcars', 'hard4', 'hard6', 'hard8', 'hard10'];
+  /** 아직 굴리지 않은, 새로 놓은 베팅 */
+  const pending = new Map<BetKind, number>();
+
+  hit.onclick = e => {
+    if (busy) return;
+    const r = root.getBoundingClientRect(); const sc = r.width / 1280;
+    const x = (e.clientX - r.left) / sc, y = (e.clientY - r.top) / sc;
+    for (const k of KINDS) {
+      const zz = zones[k] as Zone | undefined; if (!zz) continue;
+      const [cx, cy, w, h] = zz;
+      if (Math.abs(x - cx) <= w / 2 && Math.abs(y - cy) <= h / 2) { addPending(k); return; }
+    }
+  };
+  function addPending(k: BetKind) {
+    if (rail < sel.value) return;
+    if ((k === 'pass' || k === 'dontPass') && table.point !== null) { say(tr(S.lineOnlyComeOut), 2500); return; }
+    if ((k === 'come' || k === 'dontCome') && table.point === null) { say(tr(S.comeNeedsPoint), 2500); return; }
+    const now = (pending.get(k) ?? 0) + sel.value + table.bets.filter(b => b.kind === k && !b.point).reduce((a, b) => a + b.amount, 0);
+    if (now > MAX) { say(tr(S.overMax)); return; }
+    if ((k === 'place6' || k === 'place8') && (now % 6 !== 0)) say(tr(S.placeUnit), 2200);
+    pending.set(k, (pending.get(k) ?? 0) + sel.value);
+    rail -= sel.value; sfx('chip_bet'); draw();
+  }
+  function addOdds() {
+    const lines = table.bets.filter(b => (b.kind === 'pass' || b.kind === 'come' || b.kind === 'dontPass' || b.kind === 'dontCome') && b.point);
+    if (!lines.length) { say(tr(S.oddsHow), 3000); return; }
+    for (const b of lines) {
+      const want = (b.odds ?? 0) + sel.value;
+      try { if (rail >= sel.value) { table.addOdds(b, want); rail -= sel.value; stats.handle += sel.value; sfx('chip_bet'); draw(); return; } } catch { /* 이 베팅은 이미 최대 */ }
+    }
+    say(tr(S.oddsMax), 2000);
+  }
+
+  // ---------------------------------------------------------------- 그리기
+  function betPos(b: CrapsBet): [number, number] {
+    if ((b.kind === 'come' || b.kind === 'dontCome') && b.point) { const [x, y, , h] = Z('place' + b.point); return [x + (b.kind === 'come' ? -26 : 26), y - h / 2 + 20]; }
+    if (b.kind === 'pass') { const [x, y] = Z('pass'); return [x - 120, y + 4]; }
+    if (b.kind === 'dontPass') { const [x, y] = Z('dontPass'); return [x + 120, y]; }
+    const [x, y] = Z(b.kind); return [x, y];
+  }
+  function draw() {
+    chips.innerHTML = '';
+    for (const b of table.bets) {
+      const [x, y] = betPos(b);
+      chipPile(chips, x, y, b.amount, { size: 32 });
+      if (b.odds) { const line = b.kind === 'pass' || b.kind === 'dontPass'; chipPile(chips, x + (line ? 52 : 0), y + (line ? 0 : 34), b.odds, { size: 28 }); } // 라인 오즈는 라인 베팅 옆(뒤), 컴 오즈는 그 위에
+    }
+    for (const [k, amt] of pending) { const [x, y] = k === 'pass' ? [Z('pass')[0] - 120, Z('pass')[1] + 4] : Z(k); chipPile(chips, x, y, amt, { size: 32 }); }
+    // 퍽
+    const pk = el('div', 'puck ' + (table.point ? 'on' : 'off'), table.point ? 'ON' : 'OFF');
+    const [px, py] = table.point ? zones.puck[String(table.point)] : zones.puck.off;
+    pk.style.left = `${px}px`; pk.style.top = `${py}px`; chips.append(pk);
+    railSelector(railBox, sel, () => rail, () => !busy, draw);
+    const onTable = table.bets.reduce((a, b) => a + b.amount + (b.odds ?? 0), 0) + [...pending.values()].reduce((a, v) => a + v, 0);
+    hud.innerHTML = '';
+    const line = (a: string, b: string) => { const d = el('div', '', a); d.append(el('b', '', b)); hud.append(d); };
+    line(tr(S.rail), money(rail)); line(tr(S.onTable), money(onTable));
+    hud.append(el('div', 'state', table.point ? f(S.point, { p: table.point }) : tr(S.comeOut)));
+    actions.innerHTML = '';
+    const r1 = el('div', 'row');
+    r1.append(button('?', 'small', () => say(tr(S.coach) + ': ' + tr(S.coachText), 7000)), button(tr(S.odds), '', addOdds, !busy && table.point !== null), button(tr(S.roll), 'gold', () => void doRoll(), !busy), button(tr(S.leave), 'red', () => leave(), !busy && table.point === null));
+    actions.append(r1);
+  }
+
+  function showDice(a: number, b: number) {
+    dice.innerHTML = '';
+    for (const v of [a, b]) {
+      const d = el('div', 'die'); const pips: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+      for (let i = 0; i < 9; i++) d.append(el('i', pips[v].includes(i) ? 'p' : ''));
+      dice.append(d);
+    }
+  }
+
+  async function doRoll() {
+    if (!table.bets.length && !pending.size) { say(tr(S.noBets)); return; }
+    busy = true;
+    for (const [k, amt] of pending) { table.place(k, amt); stats.handle += amt; }
+    pending.clear(); draw();
+    // 주사위 굴리는 연출
+    for (let i = 0; i < 6; i++) { showDice(1 + rng.int(6), 1 + rng.int(6)); await sleep(80); }
+    const [a, b] = rollDice(rng); showDice(a, b);
+    const before = table.point;
+    // 이번 롤에서 걸려 있던 금액만큼 기대 손실을 더한다 (오즈는 0%)
+    for (const bt of table.bets) {
+      const live = !(bt.kind.startsWith('place') && !bt.working);
+      if (!live) continue;
+      stats.expected += bt.amount * perRollEdge(bt.kind, edges);
+    }
+    const outs = table.roll([a, b]);
+    stats.rounds++;
+    sfx('chip_pot', 0.4);
+    let net = 0;
+    for (const o of outs) {
+      net += o.net;
+      const stillUp = table.bets.includes(o.bet);
+      if (o.result === 'win') rail += o.net + (stillUp ? 0 : o.bet.amount + (o.bet.odds ?? 0));
+      else if (o.result === 'push' && !stillUp) rail += o.bet.amount;
+    }
+    stats.result += net;
+    say(tr(call(a, b, before)) + (net ? `  ${net > 0 ? '+' : '−'}${money(Math.abs(net))}` : ''), 2400);
+    await sleep(900);
+    busy = false; draw();
+  }
+
+  function leave() {
+    for (const [, amt] of pending) rail += amt; pending.clear();
+    // 컴아웃 상태에서만 일어선다. 남은 프로포지션·플레이스는 돌려받는다 (라인 베팅은 포인트가 없을 때만 남아 있다)
+    for (const b of table.bets) rail += b.amount + (b.odds ?? 0);
+    table.bets = [];
+    draw();
+    receipt(ui, {
+      header: 'SILVER LANTERN · CRAPS $5 · 3-4-5x ODDS',
+      rounds: stats.rounds, perHour: ROLLS_PER_HOUR, roundsLabel: S.rolls,
+      handle: stats.handle, result: stats.result, expected: stats.expected, expectedNote: tr(S.expectedNote),
+      theoEdge: RATED_EDGE, compRate: COMP_RATE, theoNote: S.theoNote,
+    }, () => { wallet.cash += rail; rail = 0; sfx('bill_count'); onExit(); });
+  }
+
+  draw();
+  say(tr(S.placeBets), 0);
+  rail += await buyin(ui, MIN, wallet, [200, 300, 500], say);
+  say(tr(S.placeBets), 3500);
+  draw();
+}
+
+/**
+ * 한 번 굴릴 때마다 걸린 금액에 곱하는 기대 손실률. 라인·플레이스처럼 여러 번 굴리는 베팅은 "결정당 엣지"를
+ * 결정까지 걸리는 평균 굴림 수로 나눈다 (패스 라인 결정까지 평균 3.376번).
+ */
+function perRollEdge(kind: BetKind, e: Record<string, number>): number {
+  const ROLLS_PER_DECISION: Record<string, number> = { pass: 3.376, dontPass: 3.376, come: 3.376, dontCome: 3.376, place4: 4, place10: 4, place5: 3.6, place9: 3.6, place6: 3.273, place8: 3.273, big6: 3.273, big8: 3.273, hard4: 4, hard10: 4, hard6: 3.273, hard8: 3.273 };
+  const SAME: Record<string, string> = { come: 'pass', dontCome: 'dontPass', place8: 'place6', place9: 'place5', place10: 'place4', big8: 'big6', hard8: 'hard6', hard10: 'hard4', field: 'field3x' };
+  // 엔진 표에 없는 한 번 굴림 베팅: 요·에이스듀스 15:1 → 11.11%, 에이시스·박스카 30:1 → 13.89%
+  const EXTRA: Record<string, number> = { yo: 2 / 18, aceDeuce: 2 / 18, aces: 5 / 36, boxcars: 5 / 36 };
+  const edge = e[SAME[kind] ?? kind] ?? EXTRA[kind] ?? 0;
+  return edge / (ROLLS_PER_DECISION[kind] ?? 1);
+}

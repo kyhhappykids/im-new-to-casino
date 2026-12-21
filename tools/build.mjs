@@ -14,7 +14,7 @@ const www = join(root, 'www');
 mkdirSync(www, { recursive: true });
 for (const f of ['index.html', 'style.css']) cpSync(join(root, 'src/ui', f), join(www, f));
 // Art stays in one place: www links to it while developing. A release build copies it (later).
-for (const d of ['assets', 'rules']) {
+for (const d of ['assets', 'rules', 'art']) {
   const link = join(www, d);
   if (!existsSync(link)) symlinkSync(join('..', d), link, 'dir');
 }

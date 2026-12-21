@@ -2,33 +2,13 @@
 // 원문은 영어, 한국어 번역을 같이 둔다. 무대(bg)와 표정(face)은 docs/art/phase1의 그림 이름을 쓴다.
 // 사실 확인이 필요한 대사에는 // 고증: 주석으로 근거를 단다 (기획서 「리얼리티 레퍼런스」).
 
-export type Who = 'lottie' | 'nina' | 'dealer' | 'victor' | 'cashier' | 'sydney' | 'alex' | 'pit' | 'narr';
-export interface Line {
-  who: Who;
-  en: string;
-  ko: string;
-  bg?: string;          // 무대가 바뀌는 줄에만
-  face?: string;        // 말하는 사람의 표정 (standing 그림 이름 끝부분)
-  sfx?: string;
-  /** 대사 사이에 뜨는 한 줄 레슨. 프롤로그에서는 니나가 나중에 붙인 "주석"으로 보인다 */
-  note?: { en: string; ko: string };
-}
-
-export const NAMES: Record<Who, { en: string; ko: string }> = {
-  lottie: { en: 'Lottie', ko: '로티' },
-  nina: { en: 'Nina', ko: '니나' },
-  dealer: { en: 'Dealer', ko: '딜러' },
-  victor: { en: 'Victor Crane', ko: '빅터 크레인' },
-  cashier: { en: 'Cashier', ko: '케이지 직원' },
-  sydney: { en: 'Sydney', ko: '시드니' },
-  alex: { en: 'Alex (text)', ko: '알렉스 (문자)' },
-  pit: { en: 'Floor supervisor', ko: '플로어 감독' },
-  narr: { en: '', ko: '' },
-};
+import { Line } from './types';
+export { NAMES } from './types';
+export type { Line } from './types';
 
 export const PROLOGUE: Line[] = [
   // ---------------------------------------------------------------- 1. The Strip, 10:40 p.m.
-  { who: 'narr', bg: 'bg_strip_night', sfx: 'car_pass',
+  { who: 'narr', bg: 'aurelian_entrance', cg: 'CG-001', sfx: 'car_pass',
     en: 'Las Vegas Boulevard, 10:40 p.m. Lottie Ashford has been twenty-one for exactly ten hours and forty minutes.',
     ko: '라스베이거스 대로, 밤 10시 40분. 로티 애시퍼드가 스물한 살이 된 지 정확히 10시간 40분.' },
   { who: 'lottie', face: 'excited',
@@ -46,7 +26,7 @@ export const PROLOGUE: Line[] = [
   { who: 'nina',
     en: '(text) Happy 21st, kiddo. Call me BEFORE you do anything dumb. Not after.',
     ko: '(문자) 스물한 살 축하해, 꼬맹이. 바보짓은 하기 *전에* 전화해. 하고 나서 말고.' },
-  { who: 'lottie', face: 'normal',
+  { who: 'lottie', face: 'neutral',
     en: 'Nina dealt blackjack in Atlantic City for six years. She’s the one who carded me when I was eighteen and walked me out. Then she bought me a hot dog.',
     ko: '니나는 애틀랜틱시티에서 6년 동안 블랙잭 딜러를 했다. 열여덟 살 때 나를 신분증 검사로 쫓아낸 사람이다. 그러고는 핫도그를 사 줬다.' },
   { who: 'lottie', face: 'smug',
@@ -54,7 +34,7 @@ export const PROLOGUE: Line[] = [
     ko: '지금은 베이거스 다운타운에서 작은 카지노를 한다나. 내일 전화해야지. 딴 돈 사진이랑 같이.' },
 
   // ---------------------------------------------------------------- 2. The Aurelian, the floor
-  { who: 'narr', bg: 'bg_aurelian_floor', sfx: 'door_open',
+  { who: 'narr', bg: 'aurelian_floor', sfx: 'door_open',
     en: 'The Aurelian. Forty-foot ceilings, a glass atrium full of real orchids, a river running through the lobby. Nobody here is in a hurry. That is the point.',
     ko: '아우렐리안. 12미터 높이의 천장, 진짜 난초로 채운 유리 아트리움, 로비를 가로지르는 물길. 여기서는 아무도 서두르지 않는다. 그게 핵심이다.',
     note: { en: 'Strip resorts are built like gardens: high ceilings, plants, daylight. Older downtown casinos use low ceilings and machines right at the door. Both are designs; neither is an accident.',
@@ -66,7 +46,7 @@ export const PROLOGUE: Line[] = [
   { who: 'narr',
     en: 'The first table she passes has a sign: $100 MINIMUM. The second: $25 MINIMUM · BLACKJACK PAYS 6 TO 5. She reads only the numbers she likes.',
     ko: '처음 지나친 테이블의 표지판: 최소 $100. 두 번째: 최소 $25 · 블랙잭 6 대 5 지급. 그녀는 마음에 드는 숫자만 읽는다.' },
-  { who: 'dealer', bg: 'bg_aurelian_bj',
+  { who: 'dealer', bg: 'aurelian_floor',
     en: 'Good evening. Before you sit, may I see your ID, please?',
     ko: '안녕하세요. 앉으시기 전에 신분증 좀 보여 주시겠어요?' },
   // 고증: 네바다 도박 최소 연령 21세. 젊어 보이는 손님은 테이블에서 신분증을 확인한다 (기획서 리얼리티 레퍼런스, 프롤로그 첫 장면)
@@ -96,7 +76,12 @@ export const PROLOGUE: Line[] = [
   { who: 'narr',
     en: 'It takes four minutes to lose the first thousand. She hits on seventeen. She stands on a soft sixteen. She splits two tens “for luck.”',
     ko: '첫 1천 달러를 잃는 데 4분이 걸린다. 17에서 히트한다. 소프트 16에서 스탠드한다. 10 두 장을 “운을 위해” 스플릿한다.' },
-  { who: 'lottie', face: 'shocked',
+  { who: 'narr', cg: 'CG-002',
+    en: 'Then she finds the little circle with the flashing lights: a side bet that pays big for pairs. She stacks it high. It pays twice in forty hands.',
+    ko: '그러다 반짝이는 불빛이 달린 작은 동그라미를 발견한다: 페어가 나오면 크게 주는 사이드벳. 그녀는 거기에 칩을 높이 쌓는다. 마흔 판 동안 두 번 맞는다.',
+    note: { en: 'Side bets pay big because they rarely win. Their house edge is usually several times the main game’s.',
+      ko: '사이드벳은 잘 안 맞으니까 크게 준다. 하우스 엣지는 보통 본 게임의 몇 배다.' } },
+  { who: 'lottie', face: 'surprised',
     en: 'Wait, I had blackjack! Why did I only get thirty dollars on twenty-five?',
     ko: '잠깐, 나 블랙잭이었는데! 25달러 걸었는데 왜 30달러밖에 안 줘?' },
   { who: 'dealer',
@@ -105,7 +90,7 @@ export const PROLOGUE: Line[] = [
     note: { en: 'At 3 to 2, a $25 blackjack pays $37.50. At 6 to 5, it pays $30. That one sign adds about 1.4% to the house edge.',
       ko: '3 대 2면 $25 블랙잭에 $37.50을 준다. 6 대 5면 $30이다. 표지판 하나가 하우스 엣지를 약 1.4% 올린다.' } },
   // 고증: 지급만 3:2→6:5로 바꾸면 엣지가 약 1.4%p 오른다. 엔진의 6:5 프리셋은 H17까지 겹쳐 0.43%→2.03% (VERIFY_REPORT.md)
-  { who: 'lottie', face: 'pout',
+  { who: 'lottie', face: 'troubled',
     en: 'Nobody reads the sign.',
     ko: '표지판은 아무도 안 읽잖아.' },
   { who: 'dealer',
@@ -113,10 +98,10 @@ export const PROLOGUE: Line[] = [
     ko: '네, 아무도 안 읽으시죠.' },
 
   // ---------------------------------------------------------------- 3. The ATM
-  { who: 'narr', bg: 'bg_aurelian_atm',
+  { who: 'narr', bg: 'aurelian_cage',
     en: '12:15 a.m. The fifteen thousand is gone. Lottie discovers the ATM by the cage.',
     ko: '자정 15분. 1만 5천 달러가 사라졌다. 로티는 케이지 옆 ATM을 발견한다.' },
-  { who: 'lottie', face: 'normal',
+  { who: 'lottie', face: 'neutral',
     en: '“This transaction will be charged a fee of $11.99.” Fine. Whatever. Withdraw.',
     ko: '“이 거래에는 수수료 $11.99가 부과됩니다.” 됐어, 상관없어. 인출.' },
   // 고증: 카지노 ATM 수수료 1회 $8~12 (기획서 리얼리티 레퍼런스)
@@ -125,10 +110,10 @@ export const PROLOGUE: Line[] = [
     ko: '인출. 인출. 일일 한도 초과. 신용카드를 넣는다. 화면은 “현금 서비스”를 권하며 수수료를 “약간의 비율”이라고만 적는다.',
     note: { en: 'Casino ATMs charge a fee every time, and a credit-card cash advance costs more: a percentage up front, plus interest from day one. Bring the cash you mean to spend. Leave the cards at home.',
       ko: '카지노 ATM은 매번 수수료를 떼고, 신용카드 현금 서비스는 더 비싸다: 처음에 몇 퍼센트, 그리고 첫날부터 이자. 쓸 만큼만 현금으로 가져오고, 카드는 집에 두자.' } },
-  { who: 'cashier', bg: 'bg_aurelian_cage',
+  { who: 'cashier', bg: 'aurelian_cage',
     en: 'Ma’am, the advance is declined. Your card issuer has a daily limit. Would you like me to call someone?',
     ko: '손님, 현금 서비스가 거절됐습니다. 카드사 일일 한도예요. 누구 불러 드릴까요?' },
-  { who: 'lottie', face: 'shocked',
+  { who: 'lottie', face: 'surprised',
     en: 'No! No, don’t call anyone. Especially not anyone named Ashford.',
     ko: '아니요! 아무도 부르지 마세요. 특히 성이 애시퍼드인 사람은.' },
 
@@ -136,7 +121,7 @@ export const PROLOGUE: Line[] = [
   { who: 'victor', face: 'smile',
     en: 'Miss Ashford. Victor Crane, VIP marketing. I couldn’t help noticing you’ve had an evening. May I make it a better one?',
     ko: '애시퍼드 양. VIP 마케팅의 빅터 크레인입니다. 오늘 밤이 꽤 험하셨던 것 같군요. 조금 낫게 만들어 드려도 될까요?' },
-  { who: 'lottie', face: 'suspicious',
+  { who: 'lottie', face: 'neutral',
     en: 'How do you know my name?',
     ko: '내 이름은 어떻게 알아요?' },
   { who: 'victor',
@@ -153,11 +138,12 @@ export const PROLOGUE: Line[] = [
     ko: '신용입니다, 애시퍼드 양. 간단한 조회를 하고, 서류에 서명하시고, 30일 안에 갚으시면 됩니다. 형식일 뿐이죠.' },
   // 고증: 마커 신청 시 센트럴 크레딧 조회, 보통 30일 안에 상환 (Shouse Law)
   { who: 'narr', sfx: 'paper_rustle',
+    cg: 'CG-004',
     en: 'It is not a formality. Lottie signs for twenty-five thousand dollars without reading a word, because the pen is heavy and gold and it feels like a promise.',
     ko: '형식이 아니다. 로티는 한 글자도 읽지 않고 2만 5천 달러에 서명한다. 펜이 묵직한 금색이라 약속처럼 느껴져서.' },
 
   // ---------------------------------------------------------------- 5. Roulette, triple zero
-  { who: 'narr', bg: 'bg_aurelian_roulette',
+  { who: 'narr', bg: 'aurelian_floor', cg: 'CG-003',
     en: '1:30 a.m. The roulette wheel has three green pockets: 0, 00 and 000.',
     ko: '새벽 1시 30분. 룰렛 휠에 초록 칸이 세 개다: 0, 00, 000.' },
   { who: 'lottie', face: 'excited',
@@ -169,18 +155,18 @@ export const PROLOGUE: Line[] = [
     note: { en: 'Single-zero roulette: 2.70% house edge. Double zero: 5.26%. Triple zero: 7.69%. Same payouts, more green pockets.',
       ko: '싱글 제로 룰렛: 하우스 엣지 2.70%. 더블 제로: 5.26%. 트리플 제로: 7.69%. 지급은 같고, 초록 칸만 늘었다.' } },
   // 고증: 엔진 검증값 (VERIFY_REPORT.md). 트리플 제로는 2016년 베네시안이 처음 들였다
-  { who: 'lottie', face: 'shocked',
+  { who: 'lottie', face: 'surprised',
     en: 'It landed on thirty-six. Then thirty-six again. How is that fair?',
     ko: '36이 나왔어. 그리고 또 36. 이게 말이 돼?' },
 
   // ---------------------------------------------------------------- 6. The salon
-  { who: 'narr', bg: 'bg_aurelian_salon',
+  { who: 'narr', bg: 'aurelian_gilded',
     en: '3:10 a.m. The private salon. Baccarat, $500 minimum, velvet ropes, a man whose only job is to bring warm towels.',
     ko: '새벽 3시 10분. 프라이빗 살롱. 바카라, 최소 $500, 벨벳 로프, 따뜻한 수건을 가져다주는 것이 유일한 일인 남자.' },
   { who: 'sydney', face: 'smirk',
     en: 'Oh my God. Lottie Ashford? At a baccarat table? Does Daddy know?',
     ko: '세상에. 로티 애시퍼드? 바카라 테이블에? 아빠는 아셔?' },
-  { who: 'lottie', face: 'pout',
+  { who: 'lottie', face: 'troubled',
     en: 'Sydney Hartwell. Of course. Of course you’re here.',
     ko: '시드니 하트웰. 그렇지. 당연히 네가 여기 있지.' },
   { who: 'sydney', face: 'smirk',
@@ -197,88 +183,36 @@ export const PROLOGUE: Line[] = [
   { who: 'victor', face: 'smile',
     en: 'We can extend the line another ten, Miss Ashford. Just a signature.',
     ko: '라인을 1만 더 늘려 드릴 수 있어요, 애시퍼드 양. 서명 한 번이면 됩니다.' },
-  { who: 'lottie', face: 'normal',
+  { who: 'lottie', face: 'neutral',
     en: '…No. No, I think I’m done.',
     ko: '…아니요. 아니, 이제 그만할래요.' },
   { who: 'narr',
     en: 'It is the first smart thing she has said since 10:40 p.m. Nobody at the table notices.',
     ko: '밤 10시 40분 이후 처음으로 한 현명한 말이다. 테이블의 누구도 알아채지 못한다.' },
 
-  // ---------------------------------------------------------------- 7. Sunrise
-  { who: 'narr', bg: 'bg_strip_dawn', sfx: 'car_pass',
-    en: '5:55 a.m. The curb outside the Aurelian. The sky is the color of a hangover. Her phone is at two percent.',
-    ko: '새벽 5시 55분. 아우렐리안 앞 보도. 하늘이 숙취 같은 색이다. 휴대폰 배터리는 2%.' },
-  { who: 'lottie', face: 'cry',
+  // ---------------------------------------------------------------- 7. Dawn, the suite
+  { who: 'narr', bg: 'aurelian_suite', cg: 'CG-005',
+    en: '5:55 a.m. The suite Victor comped. Forty-second floor, a bathtub with a view of the whole Strip. It is the only thing she won all night.',
+    ko: '새벽 5시 55분. 빅터가 내준 스위트. 42층, 스트립 전체가 보이는 욕조. 오늘 밤 그녀가 딴 유일한 것이다.' },
+  { who: 'lottie', face: 'crying',
     en: 'Fifteen thousand cash. Twenty-five thousand marker. Forty thousand dollars. On my birthday.',
     ko: '현금 1만 5천. 마커 2만 5천. 4만 달러. 내 생일에.' },
-  { who: 'lottie', face: 'cry',
+  { who: 'narr', sfx: 'phone_buzz',
+    en: 'Her phone is at two percent. She has one call left in her.',
+    ko: '휴대폰 배터리는 2%. 전화 한 통 할 힘이 남았다.' },
+  { who: 'lottie', face: 'crying',
     en: '…Hi. It’s me. You said call before, not after. This is after.',
     ko: '…안녕. 나야. 하기 전에 전화하랬지, 하고 나서 말고. 지금 하고 나서야.' },
-  { who: 'nina', face: 'tired',
-    en: 'Where are you. Don’t move. Don’t sign anything. Don’t talk to anyone in a nice suit.',
-    ko: '어디야. 움직이지 마. 아무것도 서명하지 마. 좋은 양복 입은 사람이랑 말하지 마.' },
-  { who: 'lottie', face: 'cry',
-    en: 'Too late for the last two.',
-    ko: '뒤에 두 개는 이미 늦었어.' },
-
-  // ---------------------------------------------------------------- 8. Nina's car, then Downtown
-  { who: 'narr', bg: 'bg_nina_car',
-    en: 'Nina arrives in a twenty-year-old sedan with a Silver Lantern parking pass on the mirror. She does not say “I told you so.” She hands over a coffee.',
-    ko: '니나가 20년 된 세단을 몰고 온다. 백미러에 실버 랜턴 주차증이 걸려 있다. “내가 뭐랬어”라고 하지 않는다. 커피를 건넨다.' },
   { who: 'nina', face: 'serious',
-    en: 'How much?',
-    ko: '얼마야?' },
-  { who: 'lottie', face: 'sad',
-    en: 'Forty. Twenty-five of it is a marker. The man said it was a formality.',
-    ko: '4만. 그중 2만 5천은 마커. 그 아저씨가 형식이라고 했어.' },
+    en: 'Where are you. Don’t sign anything. Don’t talk to anyone in a nice suit.',
+    ko: '어디야. 아무것도 서명하지 마. 좋은 양복 입은 사람이랑 말하지 마.' },
+  { who: 'lottie', face: 'crying',
+    en: 'Too late for both.',
+    ko: '둘 다 이미 늦었어.' },
   { who: 'nina', face: 'serious',
-    en: 'A marker is a check, Lottie. A real one, drawn on your bank. If it isn’t paid, the casino deposits it. If it bounces, in Nevada that’s a bad check, and over $1,200 it’s a felony.',
-    ko: '마커는 수표야, 로티. 네 은행 계좌에서 나가는 진짜 수표. 안 갚으면 카지노가 그걸 입금해. 부도가 나면 네바다에서는 부도 수표고, $1,200이 넘으면 중범죄야.',
-    note: { en: 'A casino marker is legally a check. Unpaid markers can be prosecuted under Nevada’s bad-check law, which makes amounts of $1,200 or more a felony.',
-      ko: '카지노 마커는 법적으로 수표다. 갚지 않은 마커는 네바다 부도 수표법으로 기소될 수 있고, $1,200 이상이면 중범죄다.' } },
-  // 고증: 마커 = 수표, $1,200 이상 미상환 시 D급 중범죄 (Shouse Law, 기획서 리얼리티 레퍼런스)
-  { who: 'lottie', face: 'shocked',
-    en: 'A FELONY? For a birthday?',
-    ko: '중범죄? 생일 하나 때문에?' },
-  { who: 'nina',
-    en: 'You have thirty days. Can you call your dad?',
-    ko: '30일 있어. 아빠한테 전화할 수 있어?' },
-  { who: 'lottie', face: 'sad',
-    en: 'If I call my dad, I spend the rest of my life as the girl who lost forty grand in one night and had Daddy pay it. I’d rather go to jail.',
-    ko: '아빠한테 전화하면, 난 평생 하룻밤에 4만 달러 날리고 아빠가 갚아 준 애로 사는 거야. 차라리 감옥 갈래.' },
-  { who: 'nina', face: 'smile',
-    en: 'You’d last a day in jail. Fine. Then you work it off.',
-    ko: '넌 감옥에서 하루도 못 버텨. 좋아. 그럼 일해서 갚아.' },
-  { who: 'narr', bg: 'bg_fremont_dawn',
-    en: 'Downtown. Fremont Street, under the canopy, the lights still running for nobody. Halfway down, a narrow building with a lantern sign that has two dead bulbs.',
-    ko: '다운타운. 프리몬트 거리, 캐노피 아래에서 조명이 아무도 없는데 돌아가고 있다. 길 중간쯤, 전구 두 개가 나간 등불 간판을 단 좁은 건물.' },
-  { who: 'nina', face: 'proud',
-    en: 'The Silver Lantern. My grandfather Sal opened it in 1962. Nine tables, two hundred machines, and a roof that leaks over the craps pit.',
-    ko: '실버 랜턴. 할아버지 살이 1962년에 연 곳이야. 테이블 아홉 개, 기계 이백 대, 크랩스 피트 위로 새는 지붕.' },
-  { who: 'lottie', face: 'normal',
-    en: 'It’s… small.',
-    ko: '…작네.' },
-  { who: 'nina', face: 'smile',
-    en: 'It’s honest. Three-to-two blackjack. Double zero, not triple. Five-dollar tables. And we tell people what the sign means.',
-    ko: '정직한 거야. 블랙잭 3 대 2. 룰렛은 트리플 말고 더블 제로. 5달러 테이블. 그리고 표지판이 무슨 뜻인지 손님한테 말해 줘.' },
-  { who: 'nina', face: 'serious',
-    en: 'Here’s the deal. You work here until the marker is paid. And while you do, I teach you every game in this town. Properly. You will never again walk into a casino and not know what you’re doing.',
-    ko: '조건은 이거야. 마커를 다 갚을 때까지 여기서 일해. 그동안 내가 이 도시의 모든 게임을 가르쳐 줄게. 제대로. 다시는 뭘 하는지도 모르고 카지노에 들어가는 일은 없을 거야.' },
-  { who: 'lottie', face: 'suspicious',
-    en: 'And what does the lesson cost?',
-    ko: '수업료는 얼마인데?' },
-  { who: 'nina', face: 'smile',
-    en: 'Two hundred dollars. Your first buy-in. At a five-dollar table, that’s forty bets: enough to learn, not enough to get hurt. That’s my rule.',
-    ko: '200달러. 네 첫 바이인. 5달러 테이블에서 마흔 번 걸 수 있는 돈이야. 배우기엔 충분하고, 다치기엔 모자라. 그게 내 규칙이야.',
-    note: { en: 'Nina’s 40x rule: sit down with forty times the table minimum, and stand up when it’s gone. It is not a casino rule. It is a money rule.',
-      ko: '니나의 40배 규칙: 테이블 최소 베팅의 40배를 갖고 앉고, 다 쓰면 일어선다. 카지노 규칙이 아니라 돈 관리 규칙이다.' } },
-  { who: 'lottie', face: 'excited',
-    en: '…Deal.',
-    ko: '…좋아.' },
-  { who: 'narr', sfx: 'lightbulb',
-    en: 'Above the door, the two dead bulbs flicker, and catch.',
-    ko: '문 위에서, 나갔던 전구 두 개가 깜빡이더니 켜진다.' },
-  { who: 'narr', bg: 'chapter_card_1',
-    en: 'Part 1 — Lantern Downtown.',
-    ko: '1부 — 다운타운의 등불.' },
+    en: 'Okay. Get a cab. Tell them Fremont Street. I’ll be outside the place with the lantern sign.',
+    ko: '알았어. 택시 타. 프리몬트 거리라고 해. 등불 간판 있는 데 앞에 서 있을게.' },
+  { who: 'narr',
+    en: 'Happy 21st.',
+    ko: 'Happy 21st.' },
 ];

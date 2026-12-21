@@ -127,8 +127,9 @@ export function bestAction(S: StrategyTables, ctx: DecisionContext): Action {
   if (ctx.canDouble) consider('double', S.ev(u, total, soft, 'double'));
   if (ctx.canSplit) consider('split', S.splitEv(u, bjValue(ctx.cards[0])));
   if (ctx.canSurrender) consider('surrender', -0.5);
-  // 무한 덱 계산과 4~8덱 공식 전략표가 다른 칸: A,2 대 5는 더블 (덱 구성 효과)
-  if (S.rules.decks >= 4 && ctx.canDouble && soft && total === 13 && ctx.cards.length === 2 && u === 5 && (best as Action) === 'hit') best = 'double';
+  // 무한 덱 계산과 4~8덱 공식 전략표가 다른 칸 (덱 구성 효과, 차이 0.1%p 안쪽): A,2 대 5와 A,4 대 4는 더블
+  if (S.rules.decks >= 4 && ctx.canDouble && soft && ctx.cards.length === 2 && (best as Action) === 'hit' &&
+      ((total === 13 && u === 5) || (total === 15 && u === 4))) best = 'double';
   return best;
 }
 

@@ -1,0 +1,24 @@
+import { describe, it, expect } from 'vitest';
+import { LESSONS, LESSON_BY_ID, makeTest, QUESTIONS_PER_TEST } from '../src/lessons';
+import { CHAPTERS } from '../src/story';
+import { Xoshiro128 } from '../src/core/rng';
+
+describe('lessons', () => {
+  it('every lesson a chapter opens exists', () => {
+    for (const ch of CHAPTERS) for (const id of ch.lessons) expect(LESSON_BY_ID[id], `${ch.id} → ${id}`).toBeTruthy();
+  });
+  it('12 lessons in part 1', () => { expect(LESSONS.length).toBe(12); });
+  for (const l of LESSONS) it(l.id + ': ten valid questions, en+ko everywhere', () => {
+    const rng = new Xoshiro128(42); const r = () => rng.next();
+    for (let k = 0; k < 20; k++) {
+      const t = makeTest(l, r);
+      expect(t.length).toBe(QUESTIONS_PER_TEST);
+      for (const q of t) {
+        expect(q.answer).toBeGreaterThanOrEqual(0);
+        expect(q.answer).toBeLessThan(q.choices.length);
+        for (const x of [q.q, q.why, ...q.choices]) { expect(x.en.length).toBeGreaterThan(0); expect(x.ko.length).toBeGreaterThan(0); }
+        expect(new Set(q.choices.map(c => c.en)).size).toBe(q.choices.length);
+      }
+    }
+  });
+});

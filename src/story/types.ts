@@ -1,0 +1,65 @@
+// 대본 데이터 형식. 원문은 영어, 한국어를 같이 둔다.
+export interface Text { en: string; ko: string; }
+
+export type Who =
+  | 'lottie' | 'nina' | 'sal' | 'otis' | 'marisol' | 'carmen' | 'priya' | 'dave' | 'victor' | 'sydney'
+  | 'alex' | 'robert' | 'dealer' | 'cashier' | 'pit' | 'buyer' | 'agent' | 'grandma' | 'driver' | 'narr';
+
+export interface Choice {
+  text: Text;
+  /** 이 선택 다음에 이어지는 줄들 (짧은 갈래) */
+  then: Line[];
+  /** 배드 엔딩으로 가는 선택이면 그 엔딩 이름. 추격 베팅은 절대 보상하지 않는다 (기획서 원칙) */
+  ending?: string;
+}
+
+export interface Line extends Partial<Text> {
+  who: Who;
+  /** 배경: art/bg/<이름>.png (docs/art 목록의 BG- 뒤 이름) */
+  bg?: string;
+  /** 이벤트 CG: docs/art 목록의 CG-번호. 다음 bg가 나올 때까지 보인다 */
+  cg?: string;
+  face?: string;
+  sfx?: string;
+  /** 코드로 그리는 테이블 표지판 (줄마다 한 줄, 영어 그대로) */
+  sign?: string[];
+  /** 대사 뒤에 뜨는 니나의 주석 (레슨 한 줄) */
+  note?: Text;
+  /** 플레이어가 고르는 줄. 고른 갈래를 읽고 나면 다음 줄로 돌아온다 */
+  choice?: Choice[];
+}
+
+export interface Chapter {
+  id: string;           // 'p1c1' …
+  part: number;
+  no: number;
+  title: Text;
+  /** 이 장에서 열리는 레슨 (src/lessons) */
+  lessons: string[];
+  /** 장 끝 미션: 행동 목표 */
+  mission: Text;
+  lines: Line[];
+}
+
+export const NAMES: Record<Who, Text> = {
+  lottie: { en: 'Lottie', ko: '로티' },
+  nina: { en: 'Nina', ko: '니나' },
+  sal: { en: 'Sal', ko: '살' },
+  otis: { en: 'Otis', ko: '오티스' },
+  marisol: { en: 'Marisol', ko: '마리솔' },
+  carmen: { en: 'Carmen', ko: '카르멘' },
+  priya: { en: 'Priya', ko: '프리야' },
+  dave: { en: 'Dave', ko: '데이브' },
+  victor: { en: 'Victor Crane', ko: '빅터 크레인' },
+  sydney: { en: 'Sydney', ko: '시드니' },
+  alex: { en: 'Alex (text)', ko: '알렉스 (문자)' },
+  robert: { en: 'Dad (phone)', ko: '아빠 (전화)' },
+  dealer: { en: 'Dealer', ko: '딜러' },
+  cashier: { en: 'Cashier', ko: '케이지 직원' },
+  pit: { en: 'Floor supervisor', ko: '플로어 감독' },
+  buyer: { en: 'Buyer', ko: '매입 담당' },
+  agent: { en: 'Gaming Control clerk', ko: '게이밍 컨트롤 직원' },
+  grandma: { en: 'Mrs. Albright', ko: '올브라이트 부인' },
+  driver: { en: 'Driver', ko: '기사' },
+  narr: { en: '', ko: '' },
+};
