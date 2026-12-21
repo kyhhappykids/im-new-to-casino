@@ -65,7 +65,7 @@ export const CASINOS: Casino[] = [
       { name: T('$1 Blackjack', '1달러 블랙잭'), min: 1, unit: 1, ruleUnit: 1, edge: 0.0203, rules: T('6:5 · H17', '6:5 · H17'), launch: (s, w, b) => void blackjackScreen(s, w, b, COPPER_BJ) },
     ] },
   { id: 'aurelian', name: T('The Aurelian', '디 아우렐리안'), area: T('The Strip', '스트립'),
-    blurb: T('Where Lottie lost forty grand. High ceilings, high minimums.', '로티가 4만 달러를 잃은 곳. 높은 천장, 높은 최소 베팅.'),
+    blurb: T('Where Lottie lost seventy-five grand. High ceilings, high minimums.', '로티가 7만 5천 달러를 잃은 곳. 높은 천장, 높은 최소 베팅.'),
     rooms: [
       { name: T('Party pit blackjack', '파티 피트 블랙잭'), min: 15, unit: 15, ruleUnit: 15, edge: 0.0203, rules: T('6:5 · H17', '6:5 · H17'), launch: (s, w, b) => void blackjackScreen(s, w, b, AUR_PARTY) },
       { name: T('Blackjack', '블랙잭'), min: 25, unit: 25, ruleUnit: 25, edge: 0.0062, rules: T('3:2 · H17 · 6 decks', '3:2 · H17 · 6덱'), launch: (s, w, b) => void blackjackScreen(s, w, b, AUR_BJ) },

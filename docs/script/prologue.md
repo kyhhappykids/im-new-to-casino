@@ -14,14 +14,12 @@
   **로티**: 나는 애틀랜틱시티에서 자랐다. 우리 집안은 보드워크에서 카지노 두 곳을 운영한다. 그런데 나는 한 번도 게임을 해 본 적이 없다. 오늘 밤, 드디어 한다.
 - _That is the Ashford rule. The children are raised as far from the tables as money can send them: boarding school in Switzerland, college in Vermont, no business talk at dinner. “We are the house,” her father says. “The house does not play.”_
   _그게 애시퍼드 집안의 규칙이다. 아이들은 돈이 보낼 수 있는 한 테이블에서 가장 먼 곳에서 자란다. 스위스의 기숙 학교, 버몬트의 대학, 저녁 식탁에선 사업 이야기 금지. 아버지는 말한다. “우리는 하우스다. 하우스는 게임을 하지 않는다.”_
-- **Alex (text)**: HAPPY BIRTHDAY!!! send pics. do NOT gamble the Stake lol
-  **알렉스 (문자)**: 생일 축하해!!! 사진 보내. 종잣돈으로 도박하지 마 ㅋㅋ
-- **Lottie** _(smug)_: “Lol.” As if. This morning the family lawyer handed me an envelope. Fifteen thousand dollars: the Ashford Stake. The first money in my life that is actually mine.
-  **로티**: “ㅋㅋ”래. 설마. 오늘 아침 집안 변호사가 봉투 하나를 건넸다. 1만 5천 달러, 애시퍼드 종잣돈. 태어나서 처음으로 진짜 내 돈이다.
+- **Alex (text)**: HAPPY BIRTHDAY!!! send pics. do NOT lose the Stake lol
+  **알렉스 (문자)**: 생일 축하해!!! 사진 보내. 종잣돈 날리지 마 ㅋㅋ
+- **Lottie** _(smug)_: “Lol.” As if. This morning the family lawyer handed me an envelope. Fifty thousand dollars: the Ashford Stake. The first money in my life that is actually mine.
+  **로티**: “ㅋㅋ”래. 설마. 오늘 아침 집안 변호사가 봉투 하나를 건넸다. 5만 달러, 애시퍼드 종잣돈. 태어나서 처음으로 진짜 내 돈이다.
 - _Every Ashford gets the Stake at twenty-one, and one year. On their twenty-second birthday they sit at the family table and explain what they made of it. Her grandfather’s became the first slot floor of the Ashford Grand. Her father’s became a parking garage that still prints money._
   _애시퍼드 집안 사람은 스물한 살에 종잣돈과 1년을 받는다. 스물두 번째 생일에 가족의 식탁에 앉아 그 돈으로 무엇을 만들었는지 설명한다. 할아버지의 종잣돈은 애시퍼드 그랜드의 첫 슬롯 플로어가 됐다. 아버지의 것은 지금도 돈을 찍어 내는 주차 빌딩이 됐다._
-- _There is exactly one rule. An Ashford never gambles the Stake._
-  _규칙은 딱 하나. 애시퍼드는 종잣돈으로 도박하지 않는다._
 - **Lottie** _(smug)_: I’m not going to gamble it. I’m going to multiply it. I have a plan.
   **로티**: 도박하려는 게 아니야. 불리려는 거지. 나한테는 계획이 있어.
 - _Her plan is a screenshot titled “HOW TO WIN AT CASINO (works 100%).” She has not read it._
@@ -86,8 +84,8 @@
 
 *[bg: aurelian_cage]*
 
-- _12:15 a.m. The fifteen thousand is gone. Lottie discovers the ATM by the cage._
-  _자정 15분. 1만 5천 달러가 사라졌다. 로티는 케이지 옆 ATM을 발견한다._
+- _12:50 a.m. The fifty thousand is gone. Lottie discovers the ATM by the cage._
+  _새벽 0시 50분. 5만 달러가 사라졌다. 로티는 케이지 옆 ATM을 발견한다._
 - **Lottie** _(neutral)_: “This transaction will be charged a fee of $11.99.” Fine. Whatever. Withdraw.
   **로티**: “이 거래에는 수수료 $11.99가 부과됩니다.” 됐어, 상관없어. 인출.
 - _Withdraw. Withdraw. Daily limit reached. She tries the credit card. The screen offers a “cash advance” with a fee it describes as “a small percentage.”_
@@ -159,8 +157,8 @@
 
 - _5:55 a.m. The suite Victor comped. Forty-second floor, a bathtub with a view of the whole Strip. It is the only thing she won all night._
   _새벽 5시 55분. 빅터가 내준 스위트. 42층, 스트립 전체가 보이는 욕조. 오늘 밤 그녀가 딴 유일한 것이다._
-- **Lottie** _(crying)_: Fifteen thousand cash. The whole Stake, in one night. And a twenty-five-thousand-dollar marker with the name Ashford on it, in a rival’s drawer.
-  **로티**: 현금 1만 5천. 종잣돈 전부를, 하룻밤에. 그리고 애시퍼드라는 이름이 적힌 2만 5천 달러짜리 마커가, 경쟁사 서랍 안에.
+- **Lottie** _(crying)_: Fifty thousand cash. The whole Stake, in one night. And a twenty-five-thousand-dollar marker with the name Ashford on it, in a rival’s drawer.
+  **로티**: 현금 5만. 종잣돈 전부를, 하룻밤에. 그리고 애시퍼드라는 이름이 적힌 2만 5천 달러짜리 마커가, 경쟁사 서랍 안에.
 - _Her phone is at two percent. She has one call left in her._
   _휴대폰 배터리는 2%. 전화 한 통 할 힘이 남았다._
 - **Lottie** _(crying)_: …Hi. It’s me. You said call before, not after. This is after.

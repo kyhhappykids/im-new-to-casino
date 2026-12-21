@@ -12,8 +12,8 @@
   _오전 6시 40분. 프리몬트 거리. 캐노피는 아무도 없는데 아직 조명 쇼를 돌리고 있다. 전구 두 개가 나간 등불 간판 아래, 니나가 커피 두 잔을 들고 기다린다._
 - **Nina** _(serious)_: How much?
   **니나**: 얼마야?
-- **Lottie** _(troubled)_: Forty. Twenty-five of it is a marker. The man said it was a formality.
-  **로티**: 4만. 그중 2만 5천은 마커. 그 아저씨가 형식이라고 했어.
+- **Lottie** _(troubled)_: Seventy-five. Twenty-five of it is a marker. The man said it was a formality.
+  **로티**: 7만 5천. 그중 2만 5천은 마커. 그 아저씨가 형식이라고 했어.
 - **Nina** _(serious)_: A marker is a check, Lottie. A real one, drawn on your bank. If it isn’t paid, the casino deposits it. If it bounces, in Nevada that’s a bad check, and over $1,200 it’s a felony.
   **니나**: 마커는 수표야, 로티. 네 은행 계좌에서 나가는 진짜 수표. 안 갚으면 카지노가 그걸 입금해. 부도가 나면 네바다에서는 부도 수표고, $1,200이 넘으면 중범죄야.
   > **Nina’s note** A casino marker is legally a check. Unpaid markers can be prosecuted under Nevada’s bad-check law, which makes amounts of $1,200 or more a felony.
@@ -22,12 +22,12 @@
   **로티**: 중범죄? 생일 하나 때문에?
 - **Nina**: You have thirty days. Can you call your dad?
   **니나**: 30일 있어. 아빠한테 전화할 수 있어?
-- **Lottie** _(troubled)_: If I call my dad, I’m the first Ashford in three generations who gambled the Stake. In one night. In a competitor’s casino. And then Daddy had to buy back her marker. I’d rather go to jail.
-  **로티**: 아빠한테 전화하면, 난 3대 만에 처음으로 종잣돈으로 도박한 애시퍼드가 돼. 하룻밤에. 경쟁사 카지노에서. 그리고 그 마커를 아빠가 사 와야 했던 애. 차라리 감옥 갈래.
-- **Nina** _(serious)_: It’s not the forty grand, is it.
-  **니나**: 4만 달러 때문이 아니구나.
-- **Lottie** _(troubled)_: Dad loses forty grand when the Grand’s air conditioning breaks. It’s the name on the marker. And it’s the first time in my life my family trusted me with anything.
-  **로티**: 그랜드 에어컨이 한 번 고장 나도 아빠는 4만 달러를 잃어. 문제는 마커에 적힌 이름이야. 그리고 우리 집이 나한테 뭔가를 맡긴 건 태어나서 그게 처음이었어.
+- **Lottie** _(troubled)_: If I call my dad, I’m the first Ashford in three generations who lost the Stake at a table. In one night. In a competitor’s casino. And then Daddy had to buy back her marker. I’d rather go to jail.
+  **로티**: 아빠한테 전화하면, 난 3대 만에 처음으로 종잣돈을 테이블에서 날린 애시퍼드가 돼. 하룻밤에. 경쟁사 카지노에서. 그리고 그 마커를 아빠가 사 와야 했던 애. 차라리 감옥 갈래.
+- **Nina** _(serious)_: It’s not the seventy-five grand, is it.
+  **니나**: 7만 5천 달러 때문이 아니구나.
+- **Lottie** _(troubled)_: Dad loses seventy-five grand when the Grand’s air conditioning breaks. It’s the name on the marker. And it’s the first time in my life my family trusted me with anything.
+  **로티**: 그랜드 에어컨이 한 번 고장 나도 아빠는 7만 5천 달러를 잃어. 문제는 마커에 적힌 이름이야. 그리고 우리 집이 나한테 뭔가를 맡긴 건 태어나서 그게 처음이었어.
 - **Nina** _(smirk)_: You’d last a day in jail. Fine. Then you work it off. And you sell things. Never, ever, do you try to win it back.
   **니나**: 넌 감옥에서 하루도 못 버텨. 좋아. 그럼 일해서 갚아. 물건도 팔고. 그리고 절대, 절대로 따서 갚으려고 하지 마.
 - **Nina** _(smile)_: The Silver Lantern. My grandfather Sal opened it in 1962. Six tables, two hundred machines, and a roof that leaks over the craps pit.
