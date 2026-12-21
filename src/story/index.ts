@@ -15,9 +15,14 @@ export const P0: Chapter = {
 };
 export const CHAPTERS: Chapter[] = [P0, P1C1, P1C2, P1C3, P1C4, P1C5, P1C6, P1C7, P1C8, P1C9, ...PART2];
 export const ENDINGS = { [ENDING_THE_HEARING.id]: ENDING_THE_HEARING };
-/** 1부 의상: 프롤로그는 드레스(A), 1부는 캐주얼(B). 니나는 일할 때 A */
-export function outfit(ch: Chapter, who: string): 'A' | 'B' {
-  if (who === 'lottie') return ch.part === 0 ? 'A' : 'B';
+/** 의상: 로티는 프롤로그 드레스(A), 평소 캐주얼(B), 딜러 근무(C: 2부 오디션·첫 근무). 니나는 일할 때 A */
+export const DEALER_CHAPTERS = new Set(['p2c8', 'p2c9']);
+export function outfit(ch: Chapter, who: string): 'A' | 'B' | 'C' {
+  if (who === 'lottie') return ch.part === 0 ? 'A' : DEALER_CHAPTERS.has(ch.id) ? 'C' : 'B';
   return 'A';
+}
+/** 스탠딩 그림 id. 로티·니나의 B·C 의상은 따로 id를 쓴다 */
+export function spriteId(num: string, who: string, o: 'A' | 'B' | 'C', face: string): string {
+  return o !== 'A' && (who === 'lottie' || who === 'nina') ? `${who}-${o}-${face}` : `${num}-A-${face}`;
 }
 export * from './types';

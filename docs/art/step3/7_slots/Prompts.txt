@@ -1,0 +1,66 @@
+[SL-classic_bars-01] 클래식 3릴 $1: single bar  →  art/slots/classic_bars/sym_01.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. single bar, 'classic bars' machine theme.
+
+[SL-classic_bars-02] 클래식 3릴 $1: double bar  →  art/slots/classic_bars/sym_02.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. double bar, 'classic bars' machine theme.
+
+[SL-classic_bars-03] 클래식 3릴 $1: triple bar  →  art/slots/classic_bars/sym_03.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. triple bar, 'classic bars' machine theme.
+
+[SL-classic_bars-04] 클래식 3릴 $1: red seven  →  art/slots/classic_bars/sym_04.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. red seven, 'classic bars' machine theme.
+
+[SL-classic_bars-05] 클래식 3릴 $1: cherry  →  art/slots/classic_bars/sym_05.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. cherry, 'classic bars' machine theme.
+
+[SL-classic_bars-06] 클래식 3릴 $1: blue seven  →  art/slots/classic_bars/sym_06.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. blue seven, 'classic bars' machine theme.
+
+[SL-classic_bars-bonus] 클래식 3릴 $1: bonus  →  art/slots/classic_bars/bonus.png  (1920x1080)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. slot bonus round screen background, no text, 16:9, classic bars theme.
+
+[SL-classic_bars-topper] 클래식 3릴 $1: topper  →  art/slots/classic_bars/topper.png  (1920x1080)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. slot machine topper artwork, no text, 16:9, classic bars theme.
+
+[SL-lucky_lantern-01] 럭키 랜턴 페니 라인형: red paper lantern  →  art/slots/lucky_lantern/sym_01.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. red paper lantern, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-02] 럭키 랜턴 페니 라인형: golden lantern wild  →  art/slots/lucky_lantern/sym_02.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. golden lantern wild, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-03] 럭키 랜턴 페니 라인형: silver coin  →  art/slots/lucky_lantern/sym_03.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. silver coin, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-04] 럭키 랜턴 페니 라인형: lucky cat figurine  →  art/slots/lucky_lantern/sym_04.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. lucky cat figurine, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-05] 럭키 랜턴 페니 라인형: four-leaf clover  →  art/slots/lucky_lantern/sym_05.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. four-leaf clover, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-06] 럭키 랜턴 페니 라인형: horseshoe  →  art/slots/lucky_lantern/sym_06.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. horseshoe, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-07] 럭키 랜턴 페니 라인형: fireworks scatter  →  art/slots/lucky_lantern/sym_07.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. fireworks scatter, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-08] 럭키 랜턴 페니 라인형: ruby gem  →  art/slots/lucky_lantern/sym_08.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. ruby gem, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-09] 럭키 랜턴 페니 라인형: emerald gem  →  art/slots/lucky_lantern/sym_09.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. emerald gem, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-10] 럭키 랜턴 페니 라인형: sapphire gem  →  art/slots/lucky_lantern/sym_10.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. sapphire gem, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-11] 럭키 랜턴 페니 라인형: gold bell  →  art/slots/lucky_lantern/sym_11.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. gold bell, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-12] 럭키 랜턴 페니 라인형: lucky dice pair  →  art/slots/lucky_lantern/sym_12.png  (512x512)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. single slot reel symbol, centered icon, bold outline, plain pure white background (it will be keyed out), no drop shadow, 1:1, no text. lucky dice pair, 'lucky lantern' machine theme.
+
+[SL-lucky_lantern-bonus] 럭키 랜턴 페니 라인형: bonus  →  art/slots/lucky_lantern/bonus.png  (1920x1080)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. slot bonus round screen background, no text, 16:9, lucky lantern theme.
+
+[SL-lucky_lantern-topper] 럭키 랜턴 페니 라인형: topper  →  art/slots/lucky_lantern/topper.png  (1920x1080)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. slot machine topper artwork, no text, 16:9, lucky lantern theme.
+

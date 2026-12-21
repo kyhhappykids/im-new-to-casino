@@ -1,6 +1,6 @@
 // 스토리: 장 고르기, 대본 읽기, 장 끝 정리(레슨·미션). 그림이 아직 없으면 무대 이름과 자리표시만 보인다.
 import ART from '../story/art_manifest.json';
-import { CHAPTERS, ENDINGS, outfit, NAMES } from '../story';
+import { CHAPTERS, ENDINGS, outfit, NAMES, spriteId } from '../story';
 import type { Chapter, Line, Text } from '../story';
 import { LESSON_BY_ID } from '../lessons';
 import { loadProgress, saveProgress } from './progress';
@@ -88,7 +88,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
     let id = '';
     if (l.who in NUM) {
       const o = outfit(ch, l.who);
-      id = o === 'B' && (l.who === 'lottie' || l.who === 'nina') ? `${l.who}-B-${l.face ?? 'neutral'}` : `${NUM[l.who]}-A-${l.face ?? 'neutral'}`;
+      id = spriteId(NUM[l.who], l.who, o, l.face ?? 'neutral');
     } else if (l.who in EXTRA) id = EXTRA[l.who];
     if (!id) { sprite.classList.add('dim'); return; }
     sprite.classList.remove('dim');

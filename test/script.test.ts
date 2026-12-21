@@ -1,13 +1,13 @@
 // 대본이 그림 목록에 있는 배경·CG·스탠딩 표정만 쓰는지 확인한다.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { CHAPTERS, outfit } from '../src/story';
+import { CHAPTERS, outfit, spriteId } from '../src/story';
 import type { Line } from '../src/story';
 
 function csvIds(path: string): string[] {
   return readFileSync(path, 'utf8').split('\n').slice(1).map(l => l.split(',')[0].replace(/^\uFEFF/, '')).filter(Boolean);
 }
-const ids = new Set([...csvIds('docs/art/phase1/image_list.csv'), ...csvIds('docs/art/phase1_step2/image_list.csv'), ...csvIds('docs/art/phase2/image_list.csv')]);
+const ids = new Set([...csvIds('docs/art/phase1/image_list.csv'), ...csvIds('docs/art/phase1_step2/image_list.csv'), ...csvIds('docs/art/phase2/image_list.csv'), ...csvIds('docs/art/step3/image_list.csv')]);
 const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', dusty: '14_dusty', priya: '07_priya', oscar: '29_oscar', joy: '15_joy', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney' };
 /** 스탠딩 그림이 없는 사람: 엑스트라 그림이나 목소리만 */
 const EXTRA: Record<string, string> = { grandma: 'EX-grandma_slots', cashier: 'EX-cage_clerk', pit: 'EX-pitboss', dealer: 'EX-dealer_f', buyer: '', agent: '', alex: '', driver: 'EX-limo_driver', narr: '' };
@@ -21,7 +21,7 @@ describe('script uses only listed art', () => {
       if (l.cg) expect(ids.has(l.cg), `${ch.id} cg ${l.cg}`).toBe(true);
       if (l.face && !(l.who in EXTRA)) {
         const o = outfit(ch, l.who);
-        const id = o === 'B' && (l.who === 'lottie' || l.who === 'nina') ? `${l.who}-B-${l.face}` : `${NUM[l.who]}-A-${l.face}`;
+        const id = spriteId(NUM[l.who], l.who, o, l.face);
         expect(ids.has(id), `${ch.id} ${l.who} face ${l.face} (${id})`).toBe(true);
       }
       expect(!!l.en === !!l.ko, `${ch.id}: en/ko pair`).toBe(true);
