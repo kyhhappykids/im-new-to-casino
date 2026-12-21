@@ -3,6 +3,7 @@ export interface Text { en: string; ko: string; }
 
 export type Who =
   | 'lottie' | 'nina' | 'sal' | 'otis' | 'dusty' | 'priya' | 'oscar' | 'joy' | 'teddy' | 'santiago' | 'hassan' | 'lucia' | 'bernie' | 'marisol' | 'carmen' | 'dave' | 'victor' | 'sydney'
+  | 'theodore' | 'bridget' | 'grace' | 'wei'
   | 'alex' | 'robert' | 'dealer' | 'cashier' | 'pit' | 'buyer' | 'agent' | 'grandma' | 'driver' | 'narr';
 
 export interface Choice {
@@ -48,6 +49,10 @@ export const NAMES: Record<Who, Text> = {
   otis: { en: 'Otis', ko: '오티스' },
   dusty: { en: 'Dusty McCann', ko: '더스티 맥캔' },
   teddy: { en: 'Teddy Brooks', ko: '테디 브룩스' },
+  theodore: { en: 'Theodore Blackwood', ko: '시어도어 블랙우드' },
+  bridget: { en: 'Bridget Flynn', ko: '브리짓 플린' },
+  grace: { en: 'Grace Watson', ko: '그레이스 왓슨' },
+  wei: { en: 'Wei Lin', ko: '웨이 린' },
   santiago: { en: 'Santiago Luna', ko: '산티아고 루나' },
   hassan: { en: 'Hassan Ali', ko: '하산 알리' },
   lucia: { en: 'Lucia Perez', ko: '루시아 페레스' },

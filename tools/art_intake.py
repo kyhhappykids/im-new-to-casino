@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'art')
-LISTS = ['docs/art/phase1/image_list.csv', 'docs/art/phase1_step2/image_list.csv', 'docs/art/phase2/image_list.csv', 'docs/art/step3/image_list.csv', 'docs/art/phase3/image_list.csv']
+LISTS = ['docs/art/phase1/image_list.csv', 'docs/art/phase1_step2/image_list.csv', 'docs/art/phase2/image_list.csv', 'docs/art/step3/image_list.csv', 'docs/art/phase3/image_list.csv', 'docs/art/phase4/image_list.csv']
 KEEP_PNG = ('art/store/',)
 
 
