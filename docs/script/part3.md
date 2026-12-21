@@ -375,6 +375,8 @@
   **로티**: 저녁 한 끼가 얼마인지 알려 주는 카지노. 메뉴판처럼. 사람들은 가격을 싫어하지 않아. 깜짝 놀라는 걸 싫어하지. 내가 잘 알아.
 - **Nina** _(laughing)_: Grandpa would have loved you. Otis is going to hate the extra signs. Do it.
   **니나**: 할아버지가 널 좋아하셨을 거야. 오티스는 표지판 늘어난다고 싫어하겠지만. 해 봐.
+- **Lottie** _(determined)_: Nine months to my birthday. This is the first thing I put on the family table.
+  **로티**: 내 생일까지 아홉 달. 우리 집 식탁에 올릴 첫 번째 물건이야.
 - **Priya** _(smile)_: I can make the cards. I’ve got all the numbers. My advisor is going to think I’ve joined a casino.
   **프리야**: 카드는 내가 만들게. 숫자는 다 있어. 지도 교수님은 내가 카지노에 취직한 줄 알겠다.
 - **Nina** _(smile)_: One more thing, Lottie. Paradise, on the Strip. They’re hiring weekend dealers for their pool tables and their poker table games. Good money, terrible rules. Want to see the card games from the other side?

@@ -10,18 +10,26 @@
 
 - _Las Vegas Boulevard, 10:40 p.m. Lottie Ashford has been twenty-one for exactly ten hours and forty minutes._
   _라스베이거스 대로, 밤 10시 40분. 로티 애시퍼드가 스물한 살이 된 지 정확히 10시간 40분._
-- **Lottie** _(excited)_: I grew up in Atlantic City. Eighteen years of looking at casinos from the Boardwalk. Tonight I finally go inside one.
-  **로티**: 나는 애틀랜틱시티에서 자랐다. 18년 동안 보드워크에서 카지노를 밖에서만 봤다. 오늘 밤, 드디어 안에 들어간다.
-- **Alex (text)**: HAPPY BIRTHDAY!!! send pics. do NOT lose the trust fund lol
-  **알렉스 (문자)**: 생일 축하해!!! 사진 보내. 신탁 기금 날리지 말고 ㅋㅋ
-- **Lottie** _(smug)_: “Lol.” As if. I have fifteen thousand dollars of birthday money and a plan.
-  **로티**: “ㅋㅋ”래. 설마. 나한테는 생일 선물로 받은 1만 5천 달러와 계획이 있다.
+- **Lottie** _(excited)_: I grew up in Atlantic City. My family runs two casinos on the Boardwalk, and I have never played a single hand. Tonight I finally do.
+  **로티**: 나는 애틀랜틱시티에서 자랐다. 우리 집안은 보드워크에서 카지노 두 곳을 운영한다. 그런데 나는 한 번도 게임을 해 본 적이 없다. 오늘 밤, 드디어 한다.
+- _That is the Ashford rule. The children are raised as far from the tables as money can send them: boarding school in Switzerland, college in Vermont, no business talk at dinner. “We are the house,” her father says. “The house does not play.”_
+  _그게 애시퍼드 집안의 규칙이다. 아이들은 돈이 보낼 수 있는 한 테이블에서 가장 먼 곳에서 자란다. 스위스의 기숙 학교, 버몬트의 대학, 저녁 식탁에선 사업 이야기 금지. 아버지는 말한다. “우리는 하우스다. 하우스는 게임을 하지 않는다.”_
+- **Alex (text)**: HAPPY BIRTHDAY!!! send pics. do NOT gamble the Stake lol
+  **알렉스 (문자)**: 생일 축하해!!! 사진 보내. 종잣돈으로 도박하지 마 ㅋㅋ
+- **Lottie** _(smug)_: “Lol.” As if. This morning the family lawyer handed me an envelope. Fifteen thousand dollars: the Ashford Stake. The first money in my life that is actually mine.
+  **로티**: “ㅋㅋ”래. 설마. 오늘 아침 집안 변호사가 봉투 하나를 건넸다. 1만 5천 달러, 애시퍼드 종잣돈. 태어나서 처음으로 진짜 내 돈이다.
+- _Every Ashford gets the Stake at twenty-one, and one year. On their twenty-second birthday they sit at the family table and explain what they made of it. Her grandfather’s became the first slot floor of the Ashford Grand. Her father’s became a parking garage that still prints money._
+  _애시퍼드 집안 사람은 스물한 살에 종잣돈과 1년을 받는다. 스물두 번째 생일에 가족의 식탁에 앉아 그 돈으로 무엇을 만들었는지 설명한다. 할아버지의 종잣돈은 애시퍼드 그랜드의 첫 슬롯 플로어가 됐다. 아버지의 것은 지금도 돈을 찍어 내는 주차 빌딩이 됐다._
+- _There is exactly one rule. An Ashford never gambles the Stake._
+  _규칙은 딱 하나. 애시퍼드는 종잣돈으로 도박하지 않는다._
+- **Lottie** _(smug)_: I’m not going to gamble it. I’m going to multiply it. I have a plan.
+  **로티**: 도박하려는 게 아니야. 불리려는 거지. 나한테는 계획이 있어.
 - _Her plan is a screenshot titled “HOW TO WIN AT CASINO (works 100%).” She has not read it._
   _그 계획은 「카지노 이기는 법 (100% 통함)」이라는 스크린숏 한 장이다. 아직 읽지 않았다._
 - **Nina**: (text) Happy 21st, kiddo. Call me BEFORE you do anything dumb. Not after.
   **니나**: (문자) 스물한 살 축하해, 꼬맹이. 바보짓은 하기 *전에* 전화해. 하고 나서 말고.
-- **Lottie** _(neutral)_: Nina dealt blackjack in Atlantic City for six years. She’s the one who carded me when I was eighteen and walked me out. Then she bought me a hot dog.
-  **로티**: 니나는 애틀랜틱시티에서 6년 동안 블랙잭 딜러를 했다. 열여덟 살 때 나를 신분증 검사로 쫓아낸 사람이다. 그러고는 핫도그를 사 줬다.
+- **Lottie** _(neutral)_: Nina dealt blackjack at the Ashford Grand for six years. When I was eighteen I snuck onto my own family’s floor, and she’s the one who carded me and walked me out. Then she bought me a hot dog.
+  **로티**: 니나는 애시퍼드 그랜드에서 6년 동안 블랙잭 딜러를 했다. 열여덟 살 때 우리 집 카지노에 몰래 들어갔다가, 신분증 검사로 나를 쫓아낸 사람이 니나다. 그러고는 핫도그를 사 줬다.
 - **Lottie** _(smug)_: She’s in Vegas now, running some tiny casino downtown. I’ll call her tomorrow. With pictures of my winnings.
   **로티**: 지금은 베이거스 다운타운에서 작은 카지노를 한다나. 내일 전화해야지. 딴 돈 사진이랑 같이.
 
@@ -97,8 +105,8 @@
   **빅터 크레인**: 애시퍼드 양. VIP 마케팅의 빅터 크레인입니다. 오늘 밤이 꽤 험하셨던 것 같군요. 조금 낫게 만들어 드려도 될까요?
 - **Lottie** _(neutral)_: How do you know my name?
   **로티**: 내 이름은 어떻게 알아요?
-- **Victor Crane**: You bought in for five thousand; the floor took your name, as we do. And the Ashford Group built half the Boardwalk. We have a suite for you upstairs, compliments of the house.
-  **빅터 크레인**: 5천 달러로 바이인하셨을 때 플로어가 성함을 받아 뒀습니다. 늘 그렇게 하죠. 그리고 애시퍼드 그룹은 보드워크의 절반을 지은 회사고요. 위층에 스위트를 준비해 뒀습니다. 하우스가 드리는 선물입니다.
+- **Victor Crane**: You bought in for five thousand; the floor took your name, as we do. An Ashford, on our floor, on her twenty-first birthday. We have a suite for you upstairs, compliments of the house. The Aurelian has always admired your family.
+  **빅터 크레인**: 5천 달러로 바이인하셨을 때 플로어가 성함을 받아 뒀습니다. 늘 그렇게 하죠. 애시퍼드 가문 분이, 저희 플로어에, 스물한 번째 생일에. 위층에 스위트를 준비해 뒀습니다. 하우스가 드리는 선물입니다. 아우렐리안은 늘 귀 가문을 존경해 왔습니다.
 - **Victor Crane**: And if you’d like to keep playing tonight, we can set up a line of credit. A marker. No interest. You sign, we bring chips to the table.
   **빅터 크레인**: 오늘 밤 더 즐기고 싶으시면 크레딧 라인을 열어 드릴 수 있어요. 마커라고 하죠. 이자 없습니다. 서명만 하시면 칩을 테이블로 가져다 드립니다.
 - **Lottie** _(excited)_: Free money?
@@ -128,8 +136,8 @@
 
 - _3:10 a.m. The private salon. Baccarat, $500 minimum, velvet ropes, a man whose only job is to bring warm towels._
   _새벽 3시 10분. 프라이빗 살롱. 바카라, 최소 $500, 벨벳 로프, 따뜻한 수건을 가져다주는 것이 유일한 일인 남자._
-- **Sydney** _(smirk)_: Oh my God. Lottie Ashford? At a baccarat table? Does Daddy know?
-  **시드니**: 세상에. 로티 애시퍼드? 바카라 테이블에? 아빠는 아셔?
+- **Sydney** _(smirk)_: Oh my God. Lottie Ashford? At a baccarat table? In somebody else’s casino? Does Daddy know?
+  **시드니**: 세상에. 로티 애시퍼드? 바카라 테이블에? 남의 카지노에서? 아빠는 아셔?
 - **Lottie** _(troubled)_: Sydney Hartwell. Of course. Of course you’re here.
   **로티**: 시드니 하트웰. 그렇지. 당연히 네가 여기 있지.
 - **Sydney** _(smirk)_: Bet Banker, sweetie. It’s been Banker six times in a row. It’s due for… well, more Banker.
@@ -151,8 +159,8 @@
 
 - _5:55 a.m. The suite Victor comped. Forty-second floor, a bathtub with a view of the whole Strip. It is the only thing she won all night._
   _새벽 5시 55분. 빅터가 내준 스위트. 42층, 스트립 전체가 보이는 욕조. 오늘 밤 그녀가 딴 유일한 것이다._
-- **Lottie** _(crying)_: Fifteen thousand cash. Twenty-five thousand marker. Forty thousand dollars. On my birthday.
-  **로티**: 현금 1만 5천. 마커 2만 5천. 4만 달러. 내 생일에.
+- **Lottie** _(crying)_: Fifteen thousand cash. The whole Stake, in one night. And a twenty-five-thousand-dollar marker with the name Ashford on it, in a rival’s drawer.
+  **로티**: 현금 1만 5천. 종잣돈 전부를, 하룻밤에. 그리고 애시퍼드라는 이름이 적힌 2만 5천 달러짜리 마커가, 경쟁사 서랍 안에.
 - _Her phone is at two percent. She has one call left in her._
   _휴대폰 배터리는 2%. 전화 한 통 할 힘이 남았다._
 - **Lottie** _(crying)_: …Hi. It’s me. You said call before, not after. This is after.

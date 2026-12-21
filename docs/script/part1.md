@@ -22,8 +22,12 @@
   **로티**: 중범죄? 생일 하나 때문에?
 - **Nina**: You have thirty days. Can you call your dad?
   **니나**: 30일 있어. 아빠한테 전화할 수 있어?
-- **Lottie** _(troubled)_: If I call my dad, I spend the rest of my life as the girl who lost forty grand in one night and had Daddy pay it. I’d rather go to jail.
-  **로티**: 아빠한테 전화하면, 난 평생 하룻밤에 4만 달러 날리고 아빠가 갚아 준 애로 사는 거야. 차라리 감옥 갈래.
+- **Lottie** _(troubled)_: If I call my dad, I’m the first Ashford in three generations who gambled the Stake. In one night. In a competitor’s casino. And then Daddy had to buy back her marker. I’d rather go to jail.
+  **로티**: 아빠한테 전화하면, 난 3대 만에 처음으로 종잣돈으로 도박한 애시퍼드가 돼. 하룻밤에. 경쟁사 카지노에서. 그리고 그 마커를 아빠가 사 와야 했던 애. 차라리 감옥 갈래.
+- **Nina** _(serious)_: It’s not the forty grand, is it.
+  **니나**: 4만 달러 때문이 아니구나.
+- **Lottie** _(troubled)_: Dad loses forty grand when the Grand’s air conditioning breaks. It’s the name on the marker. And it’s the first time in my life my family trusted me with anything.
+  **로티**: 그랜드 에어컨이 한 번 고장 나도 아빠는 4만 달러를 잃어. 문제는 마커에 적힌 이름이야. 그리고 우리 집이 나한테 뭔가를 맡긴 건 태어나서 그게 처음이었어.
 - **Nina** _(smirk)_: You’d last a day in jail. Fine. Then you work it off. And you sell things. Never, ever, do you try to win it back.
   **니나**: 넌 감옥에서 하루도 못 버텨. 좋아. 그럼 일해서 갚아. 물건도 팔고. 그리고 절대, 절대로 따서 갚으려고 하지 마.
 - **Nina** _(smile)_: The Silver Lantern. My grandfather Sal opened it in 1962. Six tables, two hundred machines, and a roof that leaks over the craps pit.
@@ -462,6 +466,8 @@
   **로티**: 아니. 내가 처리하고 있어.
 - **Dad (phone)** _(neutral)_: …Then handle it. Call your mother.
   **아빠 (전화)**: …그럼 처리해라. 엄마한테 전화하고.
+- **Dad (phone)** _(stern)_: And Charlotte. The Stake is yours. So is whatever happens to it. I’ll see you at the table on your twenty-second birthday.
+  **아빠 (전화)**: 그리고 샬럿. 종잣돈은 네 거다. 그 돈에 무슨 일이 생기든 그것도 네 몫이고. 스물두 번째 생일에 식탁에서 보자.
 - _Two minutes later, another call. A number she knows from the Aurelian._
   _2분 뒤, 또 전화. 아우렐리안에서 본 번호다._
 - **Victor Crane** _(smile)_: Miss Ashford. Victor Crane. I wanted to remind you, gently, that your marker comes due in eleven days.
@@ -566,5 +572,17 @@
   **니나**: 아니면 딜러 학교가 월요일에 시작해. 3주, 그다음 오디션. 크랩스는 오티스가 가르쳐. 카르멘보다 무서워.
 - **Lottie** _(excited)_: Nobody is meaner than Carmen. …Monday.
   **로티**: 카르멘보다 무서운 사람은 없어. …월요일.
+- **Lottie** _(troubled)_: Nina. The marker’s paid, but the Stake is gone. In eleven months I sit at my family’s table with nothing in my hands.
+  **로티**: 니나. 마커는 갚았지만 종잣돈은 사라졌어. 11개월 뒤에 난 빈손으로 우리 집 식탁에 앉아야 해.
+- **Nina** _(smile)_: Then don’t come with nothing. What do you want to bring?
+  **니나**: 그럼 빈손으로 가지 마. 뭘 들고 가고 싶은데?
+- **Lottie** _(determined)_: I want to know how a house really works. All of it: the cage, the tables, the books. And someday I want to run one. Not inherit one. Run one.
+  **로티**: 하우스가 진짜로 어떻게 돌아가는지 알고 싶어. 케이지, 테이블, 장부, 전부. 그리고 언젠가는 하나를 운영하고 싶어. 물려받는 게 아니라, 운영하는 거.
+- **Nina** _(smirk)_: A casino queen. From the girl who split tens.
+  **니나**: 카지노 퀸이라. 10을 스플릿하던 애가.
+- **Lottie** _(laughing)_: Don’t laugh.
+  **로티**: 웃지 마.
+- **Nina** _(smile)_: I’m not laughing. My grandfather would have. And then he’d have hired you.
+  **니나**: 안 웃어. 할아버지라면 웃으셨겠지. 그러고는 널 고용하셨을 거야.
 - _Part 2 — Dealer School._
   _2부 — 딜러 학교._
