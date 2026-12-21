@@ -63,6 +63,9 @@ export function buyin(ui: HTMLElement, min: number, wallet: { cash: number }, op
     const m = el('div', 'modal'); const p = el('div', 'panel');
     p.append(el('h3', '', t('buyinTitle')), el('p', '', t('buyinBody')), el('p', '', t('buyinRule', { min: money(min), need: money(need) })), el('p', '', t('buyinWallet', { wallet: money(wallet.cash) })));
     const row = el('div', 'row');
+    // 지갑이 가장 작은 바이인보다 적으면 가진 돈 전부를 고를 수 있게 한다 (40배 규칙을 끈 경우)
+    const all = Math.floor(wallet.cash);
+    if (all >= min && all < Math.min(...options)) options = [all, ...options];
     for (const amt of options) row.append(button(t('buyinBtn', { amt: money(amt) }), amt === need ? 'gold' : '', async () => {
       wallet.cash -= amt; m.remove(); sfx('bill_count');
       say(t('dealerChange', { amt: money(amt) }), 1200); await sleep(1100);

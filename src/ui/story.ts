@@ -8,6 +8,7 @@ import { el } from './dom';
 import { lang, t } from './i18n';
 import { sfx } from './sound';
 import { lessonScreen } from './lesson';
+import { hasMission, missionDone, startMission } from './missions';
 
 const MANIFEST = ART as Record<string, string>;
 const tx = (x: Text) => (lang === 'ko' ? x.ko : x.en);
@@ -19,7 +20,7 @@ const UI = {
   read: { en: 'Read', ko: '읽기' }, mission: { en: 'Mission', ko: '미션' }, lessons: { en: 'Lessons', ko: '레슨' },
   passed: { en: 'passed', ko: '통과' }, chapterDone: { en: 'Chapter complete', ko: '장 완료' }, next: { en: 'Next chapter', ko: '다음 장' },
   back: { en: 'Back', ko: '뒤로' }, prologue: { en: 'Prologue', ko: '프롤로그' }, chapter: { en: 'Chapter', ko: '장' },
-  retry: { en: 'Go back to Chapter 8', ko: '8장으로 돌아가기' },
+  retry: { en: 'Go back to Chapter 8', ko: '8장으로 돌아가기' }, startMission: { en: 'Start the mission', ko: '미션 시작' },
 };
 
 function chapterLabel(ch: Chapter) { return ch.part === 0 ? tx(UI.prologue) : lang === 'ko' ? `${ch.part}부 ${ch.no}장` : `Part ${ch.part} · ${tx(UI.chapter)} ${ch.no}`; }
@@ -43,6 +44,11 @@ export function storyMenu(stage: HTMLElement, onBack: () => void) {
     const rb = el('button', 'btn small gold', open ? tx(UI.read) : tx(UI.locked)) as HTMLButtonElement;
     rb.disabled = !open; rb.onclick = () => { sfx('ui_click'); reader(stage, ch, () => storyMenu(stage, onBack)); };
     btns.append(rb);
+    if (hasMission(ch.id)) {
+      const mb = el('button', 'btn small' + (missionDone(ch.id) ? ' passed' : ''), tx(UI.mission) + (missionDone(ch.id) ? ' ✓' : '')) as HTMLButtonElement;
+      mb.disabled = !open; mb.onclick = () => startMission(stage, ch.id, () => storyMenu(stage, onBack));
+      btns.append(mb);
+    }
     for (const id of ch.lessons) {
       const l = LESSON_BY_ID[id]; if (!l) continue;
       const lb = el('button', 'btn small', tx(l.title) + (prog.passed.includes(id) ? ` ✓` : '')) as HTMLButtonElement;
@@ -155,6 +161,7 @@ function chapterEnd(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   s.append(el('h2', '', tx(UI.chapterDone)), el('div', 'cctitle small', `${chapterLabel(ch)} — ${tx(ch.title)}`));
   const p = el('div', 'panel wide');
   p.append(el('h4', '', tx(UI.mission)), el('p', '', tx(ch.mission)));
+  if (hasMission(ch.id)) { const mb = el('button', 'btn gold', tx(UI.startMission) + (missionDone(ch.id) ? ' ✓' : '')); mb.onclick = () => startMission(stage, ch.id, () => chapterEnd(stage, ch, onDone)); p.append(mb); }
   if (ch.lessons.length) {
     p.append(el('h4', '', tx(UI.lessons)));
     const row = el('div', 'row');

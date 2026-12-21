@@ -22,3 +22,15 @@ describe('lessons', () => {
     }
   });
 });
+
+import { threshold, CASINOS } from '../src/ui/freemode';
+describe('free mode', () => {
+  it('40x rule thresholds', () => {
+    expect(threshold({ unit: 5, ruleUnit: 5 }, true)).toBe(200);
+    expect(threshold({ unit: 5, ruleUnit: 5 }, false)).toBe(5);
+    expect(threshold({ unit: 0.2, ruleUnit: 1 }, true)).toBe(40);
+  });
+  it('every room has a positive edge and minimum', () => {
+    for (const c of CASINOS) for (const r of c.rooms) { expect(r.edge).toBeGreaterThan(0); expect(r.min).toBeGreaterThan(0); }
+  });
+});

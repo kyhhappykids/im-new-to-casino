@@ -134,18 +134,18 @@ def on_curve(r, deg):
     return CX + r * math.cos(math.radians(deg)), CY + r * math.sin(math.radians(deg))
 
 
-def blackjack():
+def blackjack(house='SILVER LANTERN', pays='3 TO 2', h17=False, placard_lines=(('$5 MIN · $500 MAX', 20), ('Blackjack pays 3 to 2', 15)), felt=('#0f5e3c', '#073523'), tray=None):
     # Seat 1 (first base) is on the dealer's left, which is the screen's right; seat 7 (third base) is at the left.
     seats_deg = [34 + i * 18.6667 for i in range(7)]
     seats = []
     o = []
     # text bands
     o.append(arc_path('house', CX, CY, 318, 150, 30))
-    o.append(arc_text('house', '·  SILVER LANTERN  ·', 14, GOLD_DIM, 6, SANS, 800))
+    o.append(arc_text('house', f'·  {house}  ·', 14, GOLD_DIM, 6, SANS, 800))
     o.append(arc_path('bjpays', CX, CY, 352, 150, 30))
-    o.append(arc_text('bjpays', 'BLACKJACK PAYS 3 TO 2', 30, GOLD, 5))
+    o.append(arc_text('bjpays', f'BLACKJACK PAYS {pays}', 30, GOLD, 5))
     o.append(arc_path('dealerrule', CX, CY, 384, 150, 30))
-    o.append(arc_text('dealerrule', 'DEALER MUST DRAW TO 16 AND STAND ON ALL 17s', 16, CREAM, 3, SANS, 800))
+    o.append(arc_text('dealerrule', 'DEALER MUST HIT SOFT 17' if h17 else 'DEALER MUST DRAW TO 16 AND STAND ON ALL 17s', 16, CREAM, 3, SANS, 800))
     o.append(f'<path d="{band(418, 452, 127, 53)}" fill="none" stroke="{GOLD}" stroke-width="2.5"/>')
     o.append(arc_path('ins', CX, CY, 441, 150, 30))
     o.append(arc_text('ins', 'INSURANCE PAYS 2 TO 1', 22, GOLD, 6))
@@ -158,11 +158,11 @@ def blackjack():
         o.append(f'<g transform="translate({f(x)} {f(y)}) rotate({f(-rot)})">'
                  f'<circle r="44" fill="#000" fill-opacity=".10" stroke="{GOLD}" stroke-width="3"/>'
                  f'<circle r="36" fill="none" stroke="{GOLD}" stroke-width="1.2" stroke-opacity=".7"/></g>')
-    o.append(dealer_tray(640, 0))
+    o.append(dealer_tray(640, 0, tray))
     o.append(shoe(1010, 70))
     o.append(discard(330, 64))
-    o.append(placard(24, 18, [('$5 MIN · $500 MAX', 20), ('Blackjack pays 3 to 2', 15)], 230, 86))
-    s, bottom = half_table('#0f5e3c', '#073523', ''.join(o))
+    o.append(placard(24, 18, list(placard_lines), 230, 86))
+    s, bottom = half_table(felt[0], felt[1], ''.join(o))
     zones = {'size': [W, H], 'dealerCards': [640, 128], 'shoe': [1010, 70], 'discard': [330, 64],
              'tray': [640, 30], 'placard': [24, 18, 230, 86], 'seats': seats, 'playerSeat': 4,
              'railY': bottom, 'insuranceBand': [418, 452]}
@@ -325,7 +325,7 @@ def die(x, y, v, s=22):
     return ''.join(o)
 
 
-def craps():
+def craps(limits='$5 MIN · $1,000 MAX', title='TABLE LIMITS · 3-4-5x ODDS', felt=('#0f5e3c', '#073523')):
     o, zones = [], {}
     o.append(f'<rect width="{W}" height="{H}" fill="url(#wood)"/>')
     o.append(f'<rect x="16" y="16" width="{W - 32}" height="{H - 32}" rx="30" fill="url(#rail)"/>')
@@ -410,11 +410,11 @@ def craps():
     yy += 46
     o.append(text(px0 + pw / 2, yy + 40, 'PROPOSITION BETS', 13, GOLD_DIM, SANS, 800, spacing=4))
     o.append(text(px0 + pw / 2, yy + 62, 'one roll unless hardway', 12, CREAM, SANS, 600, spacing=1, extra='fill-opacity=".6"'))
-    o.append(placard(60, 610, [('$5 MIN · $1,000 MAX', 16)], 300, 60, 'TABLE LIMITS · 3-4-5x ODDS'))
+    o.append(placard(60, 610, [(limits, 16)], 300, 60, title))
     zones['size'] = [W, H]
     zones['puck'] = {'off': [170, by + 36], **{str(n): [bx + k * bw + bw / 2, by + 14] for k, (n, _) in enumerate(nums)}}
     zones['note'] = 'One end of a double-end table, seen from the pass line. Props sit in the middle of a real table; here they are on the right.'
-    return svg(''.join(o)), {k: ([round(x, 1) if isinstance(x, float) else x for x in v] if isinstance(v, list) else v) for k, v in zones.items()}
+    return svg(''.join(o), felt[0], felt[1]), {k: ([round(x, 1) if isinstance(x, float) else x for x in v] if isinstance(v, list) else v) for k, v in zones.items()}
 
 
 # ---------------------------------------------------------------- chips
@@ -475,8 +475,12 @@ def main():
     os.makedirs(CHIPS, exist_ok=True)
     out = {}
     out['blackjack_silver_lantern'] = blackjack()
+    out['blackjack_aurelian'] = blackjack('THE AURELIAN', '3 TO 2', True, (('$25 MIN · $5,000 MAX', 18), ('Blackjack pays 3 to 2', 15)), ('#3b1e5a', '#1d0c30'), ['#1f7a3f', '#1c1a1d', '#5b2a86', '#e07a1f', '#c9b037', '#8a8f98'])
+    out['blackjack_aurelian_party'] = blackjack('THE AURELIAN · PARTY PIT', '6 TO 5', True, (('$15 MIN · $1,000 MAX', 18), ('Blackjack pays 6 to 5', 15)), ('#14405e', '#0a2236'), ['#b3242b', '#1f7a3f', '#1c1a1d', '#5b2a86', '#e07a1f', '#c9b037'])
+    out['blackjack_fremont_shop'] = blackjack('COPPER CORNER', '6 TO 5', True, (('$1 MIN · $25 MAX', 20), ('Blackjack pays 6 to 5', 15)), ('#2e5a1f', '#16300c'), ['#f2efe8', '#b3242b', '#1f7a3f', '#1c1a1d', '#5b2a86', '#e07a1f'])
     out['mini_baccarat_aurelian'] = mini_baccarat()
     out['craps_silver_lantern'] = craps()
+    out['craps_golden_spur'] = craps('$5 MIN · $2,000 MAX', 'GOLDEN SPUR · 10x ODDS', ('#5a2a14', '#2e1206'))
     for kind, name in (('single', 'roulette_single_gilded'), ('double', 'roulette_double_silver_lantern'), ('triple', 'roulette_triple_aurelian')):
         out[name] = roulette(kind)
         w, order = wheel(kind)

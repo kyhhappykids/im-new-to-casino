@@ -1,14 +1,18 @@
 // 실버 랜턴 크랩스 한 자리 ($5, 3-4-5배 오즈). 엔진 CrapsTable이 판정하고, 화면은 칩과 퍽과 주사위만 그린다.
 import { Xoshiro128, cryptoSeed } from '../core/rng';
-import { BetKind, CrapsBet, CrapsTable, exactEdges, rollDice, RULES_345 } from '../games/craps';
+import { BetKind, CrapsBet, CrapsRules, CrapsTable, exactEdges, rollDice, RULES_345 } from '../games/craps';
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
 import { buyin, button, chipPile, L, makeSay, railSelector, receipt, tr } from './tablekit';
 
-const MIN = 5, MAX = 1000;
 const ROLLS_PER_HOUR = 100;
-const RATED_EDGE = 0.015, COMP_RATE = 0.3; // 실버 랜턴 정책: 크랩스는 1.5%로 평가 (라인 + 약간의 플레이스 가정)
+export interface CrapsVenue { svg: string; header: string; rules: CrapsRules; min: number; max: number; ratedEdge: number; compRate: number; buyins: number[]; oddsText: L; }
+/** 실버 랜턴: $5, 3-4-5배 오즈. 크랩스는 1.5%로 평가 (라인 + 약간의 플레이스 가정, 게임 속 정책) */
+export const SILVER_LANTERN_CRAPS: CrapsVenue = {
+  svg: 'craps_silver_lantern', header: 'SILVER LANTERN · CRAPS $5 · 3-4-5x ODDS', rules: RULES_345, min: 5, max: 1000, ratedEdge: 0.015, compRate: 0.3, buyins: [200, 300, 500],
+  oddsText: { en: 'Max 3x on 4/10, 4x on 5/9, 5x on 6/8.', ko: '4·10은 3배, 5·9는 4배, 6·8은 5배까지.' },
+};
 
 type Zone = [number, number, number, number];
 interface Zones { [k: string]: Zone | unknown; puck: Record<string, [number, number]>; }
@@ -20,7 +24,7 @@ const S = {
   rail: { en: 'Chips on the rail', ko: '레일 위 칩' }, onTable: { en: 'On the table', ko: '테이블 위' },
   lineOnlyComeOut: { en: 'Pass and don’t pass go down on the come-out roll. Use come or don’t come now.', ko: '패스·돈 패스는 컴아웃 때만 걸 수 있습니다. 지금은 컴·돈 컴을 쓰세요.' },
   comeNeedsPoint: { en: 'Come bets need a point first. Use the pass line now.', ko: '컴 베팅은 포인트가 선 다음에만 됩니다. 지금은 패스 라인.' },
-  oddsHow: { en: 'Odds go behind a line or come bet that has a point. Max 3x on 4/10, 4x on 5/9, 5x on 6/8.', ko: '오즈는 포인트가 선 라인·컴 베팅 뒤에 얹습니다. 4·10은 3배, 5·9는 4배, 6·8은 5배까지.' },
+  oddsHow: { en: 'Odds go behind a line or come bet that has a point.', ko: '오즈는 포인트가 선 라인·컴 베팅 뒤에 얹습니다.' },
   oddsMax: { en: 'Odds are at the table maximum.', ko: '오즈가 최대입니다.' },
   placeUnit: { en: 'Place 6 and 8 in $6 units so they pay $7.', ko: '플레이스 6·8은 $6 단위로 걸어야 $7을 받습니다.' },
   overMax: { en: 'That is over the table maximum.', ko: '테이블 최대 베팅을 넘습니다.' },
@@ -29,7 +33,7 @@ const S = {
   coachText: { en: 'Pass line 1.41%. Odds behind it: 0%, the only bet in the casino with no house edge. Place 6/8 1.52%, field 2.78%. Everything in the middle is 9–17%: that is where the table makes its money.', ko: '패스 라인 1.41%. 그 뒤에 얹는 오즈는 0%, 카지노에서 하우스 엣지가 없는 유일한 베팅이다. 플레이스 6·8 1.52%, 필드 2.78%. 가운데 프로포지션은 9~17%: 테이블은 거기서 돈을 번다.' },
   rolls: { en: 'Rolls', ko: '굴린 횟수' },
   expectedNote: { en: 'Each bet at its exact edge; odds at 0%', ko: '베팅마다 정확한 엣지, 오즈는 0%' },
-  theoNote: { en: 'Silver Lantern rates craps at 1.5% of total bets', ko: '실버 랜턴은 크랩스를 총 베팅의 1.5%로 계산' },
+  theoNote: { en: 'Rated at 1.5% of total bets (line bets plus some place bets assumed)', ko: '총 베팅의 1.5%로 계산 (라인 + 약간의 플레이스 가정)' },
 };
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 
@@ -50,12 +54,13 @@ function call(a: number, b: number, before: number | null): L {
   return { en: `${s}${hard.en}.`, ko: `${s}${hard.ko}.` };
 }
 
-export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void) {
+export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: CrapsVenue = SILVER_LANTERN_CRAPS) {
+  const MIN = V.min, MAX = V.max, RATED_EDGE = V.ratedEdge, COMP_RATE = V.compRate;
   stage.innerHTML = '';
   const root = el('div', 'screen felt'); stage.append(root);
   const [svgText, zones] = await Promise.all([
-    fetch('assets/tables/craps_silver_lantern.svg').then(r => r.text()),
-    fetch('assets/tables/craps_silver_lantern.zones.json').then(r => r.json() as Promise<Zones>),
+    fetch(`assets/tables/${V.svg}.svg`).then(r => r.text()),
+    fetch(`assets/tables/${V.svg}.zones.json`).then(r => r.json() as Promise<Zones>),
   ]);
   root.innerHTML = svgText;
   const hit = el('div', 'layer hitlayer'); const chips = el('div', 'layer'); const ui = el('div', 'layer');
@@ -66,7 +71,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   const say = makeSay(msg);
 
   const rng = new Xoshiro128(cryptoSeed());
-  const table = new CrapsTable(RULES_345);
+  const table = new CrapsTable(V.rules);
   const edges = exactEdges() as unknown as Record<string, number>;
   let rail = 0; let busy = false; const sel = { value: 5 };
   const stats = { rounds: 0, handle: 0, result: 0, expected: 0 };
@@ -98,7 +103,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   }
   function addOdds() {
     const lines = table.bets.filter(b => (b.kind === 'pass' || b.kind === 'come' || b.kind === 'dontPass' || b.kind === 'dontCome') && b.point);
-    if (!lines.length) { say(tr(S.oddsHow), 3000); return; }
+    if (!lines.length) { say(tr(S.oddsHow) + ' ' + tr(V.oddsText), 3200); return; }
     for (const b of lines) {
       const want = (b.odds ?? 0) + sel.value;
       try { if (rail >= sel.value) { table.addOdds(b, want); rail -= sel.value; stats.handle += sel.value; sfx('chip_bet'); draw(); return; } } catch { /* 이 베팅은 이미 최대 */ }
@@ -184,7 +189,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     table.bets = [];
     draw();
     receipt(ui, {
-      header: 'SILVER LANTERN · CRAPS $5 · 3-4-5x ODDS',
+      header: V.header,
       rounds: stats.rounds, perHour: ROLLS_PER_HOUR, roundsLabel: S.rolls,
       handle: stats.handle, result: stats.result, expected: stats.expected, expectedNote: tr(S.expectedNote),
       theoEdge: RATED_EDGE, compRate: COMP_RATE, theoNote: S.theoNote,
@@ -193,7 +198,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
 
   draw();
   say(tr(S.placeBets), 0);
-  rail += await buyin(ui, MIN, wallet, [200, 300, 500], say);
+  rail += await buyin(ui, MIN, wallet, V.buyins, say);
   say(tr(S.placeBets), 3500);
   draw();
 }

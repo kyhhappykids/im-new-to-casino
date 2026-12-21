@@ -1,20 +1,16 @@
-// 시제품 진입점: 타이틀 → 스토리 / 아카데미 / 테이블 (블랙잭·룰렛·크랩스).
+// 진입점: 타이틀 → 스토리 / 베이거스 자유 모드 / 아카데미.
 import { LESSONS } from '../lessons';
-import { blackjackScreen } from './blackjack';
-import { crapsScreen } from './craps';
+import { freeMode } from './freemode';
 import { el, fitStage } from './dom';
 import { lang, setLang, t } from './i18n';
 import { lessonScreen } from './lesson';
 import { loadProgress } from './progress';
-import { rouletteScreen } from './roulette';
 import { sfx } from './sound';
 import { storyMenu } from './story';
 
 const stage = document.getElementById('stage')!;
 fitStage(stage);
 setLang(lang);
-/** 시제품의 자유 모드 지갑. 스토리 지갑과 경제는 다음 단계에서 붙인다 */
-const wallet = { cash: 1000 };
 const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
 
 function title() {
@@ -28,10 +24,8 @@ function title() {
   const academy = el('button', 'btn', L('Academy', '아카데미')); academy.onclick = go(academyMenu);
   row1.append(story, academy);
   const row2 = el('div', 'row');
-  const bj = el('button', 'btn', L('Blackjack', '블랙잭')); bj.onclick = go(() => void blackjackScreen(stage, wallet, title));
-  const ro = el('button', 'btn', L('Roulette', '룰렛')); ro.onclick = go(() => void rouletteScreen(stage, wallet, title));
-  const cr = el('button', 'btn', L('Craps', '크랩스')); cr.onclick = go(() => void crapsScreen(stage, wallet, title));
-  row2.append(bj, ro, cr);
+  const fm = el('button', 'btn gold', L('Vegas free mode', '베이거스 자유 모드')); fm.onclick = go(() => freeMode(stage, title));
+  row2.append(fm);
   s.append(langBtn, el('div', 'proto', L('Prototype · Silver Lantern', '시제품 · 실버 랜턴')), el('h1', '', t('title')), el('h2', '', t('subtitle')), row1, row2, el('div', 'foot', t('noMoney')));
   stage.append(s);
 }

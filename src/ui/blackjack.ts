@@ -3,19 +3,43 @@
 import { Card, cardStr, Shoe } from '../core/cards';
 import { Xoshiro128, cryptoSeed } from '../core/rng';
 import {
-  Action, actionEvs, BlackjackRound, buildStrategy, handTotal, isBlackjack, LANTERN_RULES,
+  Action, actionEvs, BjRules, BlackjackRound, buildStrategy, handTotal, isBlackjack, LANTERN_RULES,
 } from '../games/blackjack';
 import { basicStrategyDecider } from '../games/blackjackDecider';
 import { el, sleep } from './dom';
-import { money, t, Key } from './i18n';
+import { lang, money, t, Key } from './i18n';
 import { sfx } from './sound';
 
-const RULES = LANTERN_RULES;
-const MIN = 5, MAX = 500;
-/** 4천만 판 시뮬레이션으로 잰 이 규칙의 하우스 엣지 (VERIFY_REPORT.md) */
-const EDGE = 0.0043;
-/** 실버 랜턴이 손님 등급을 매길 때 쓰는 가정 엣지와 콤프 환원율 (게임 속 정책) */
-const RATED_EDGE = 0.02, COMP_RATE = 0.3;
+export interface BjVenue {
+  svg: string;            // assets/tables/<svg>.svg 와 .zones.json
+  header: string;         // 영수증 첫 줄
+  rules: BjRules; min: number; max: number;
+  /** 이 규칙의 하우스 엣지 (완벽한 기본 전략) */
+  edge: number;
+  /** 카지노가 손님 등급에 쓰는 가정 엣지와 콤프 환원율 (게임 속 정책) */
+  ratedEdge: number; compRate: number;
+  buyins: number[];
+  /** 손 신호와 테이블 이름 문구에 쓰는 카지노 이름 */
+  house: { en: string; ko: string };
+}
+/** 스토리 미션이 테이블에 거는 갈고리. 자유 모드에서는 비어 있다 */
+export interface BjHooks {
+  onDecision?(d: { soft: boolean; pair: boolean; total: number; best: Action; chosen: Action }): void;
+  onRound?(r: { net: number; rounds: number; handle: number; result: number }): void;
+  onTip?(kind: 'dealer' | 'drink' | 'ticket' | 'skip' | 'none'): void;
+  /** 미션 진행 표시 */
+  status?(): string;
+  /** 딜러 팁 버튼과 칵테일 서버 */
+  tips?: boolean;
+  /** 앉기 전에 정하는 손실 한도와 시간(판 수) */
+  budget?: { loss: number; rounds: number };
+  onBudget?(e: 'limit' | 'time' | 'broke'): void;
+}
+/** 실버 랜턴: 6덱 S17 DAS 3:2, 엣지 0.43% (4천만 판 시뮬레이션, VERIFY_REPORT.md) */
+export const SILVER_LANTERN_BJ: BjVenue = {
+  svg: 'blackjack_silver_lantern', header: 'SILVER LANTERN · BLACKJACK $5–$500 · 6D S17 DAS 3:2', rules: LANTERN_RULES, min: 5, max: 500,
+  edge: 0.0043, ratedEdge: 0.02, compRate: 0.3, buyins: [200, 300, 500], house: { en: 'Silver Lantern', ko: '실버 랜턴' },
+};
 const DENOMS = [1000, 500, 100, 25, 5, 1, 0.5];
 const DEAL_MS = 260;
 
@@ -30,13 +54,14 @@ export function breakdown(amount: number): number[] {
 
 interface Stats { rounds: number; handle: number; mistakes: number; missCost: number; result: number; }
 
-export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void) {
+export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: BjVenue = SILVER_LANTERN_BJ, H: BjHooks = {}) {
+  const RULES = V.rules, MIN = V.min, MAX = V.max, EDGE = V.edge, RATED_EDGE = V.ratedEdge, COMP_RATE = V.compRate;
   stage.innerHTML = '';
   const root = el('div', 'screen felt');
   stage.append(root);
   const [svgText, zones] = await Promise.all([
-    fetch('assets/tables/blackjack_silver_lantern.svg').then(r => r.text()),
-    fetch('assets/tables/blackjack_silver_lantern.zones.json').then(r => r.json() as Promise<Zones>),
+    fetch(`assets/tables/${V.svg}.svg`).then(r => r.text()),
+    fetch(`assets/tables/${V.svg}.zones.json`).then(r => r.json() as Promise<Zones>),
   ]);
   root.innerHTML = svgText;
   const seat = zones.seats.find(s => s.seat === zones.playerSeat)!;
@@ -67,6 +92,11 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   const coachBtn = el('button', 'btn small') as HTMLButtonElement;
   coachBtn.onclick = () => { coachOn = !coachOn; sfx('ui_click'); draw(); };
   top.append(coachBtn);
+  const missionBox = el('div', 'missionbox'); ui.append(missionBox);
+  let toke = 0; let tipped = 0; let startBank = 0; let budgetDone = false;
+  const tokeBtn = el('button', 'btn small') as HTMLButtonElement;
+  tokeBtn.onclick = () => { if (busy || round || rail < 1 || toke) return; toke = 1; rail -= 1; sfx('chip_bet'); H.onTip?.('dealer'); draw(); };
+  if (H.tips) top.append(tokeBtn);
 
   let msgTimer = 0;
   function say(s: string, ms = 1800) {
@@ -264,7 +294,14 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     if (coachNote) coachBox.append(el('div', 'note', coachNote));
   }
 
-  function draw() { drawHud(); drawRail(); drawBetChips(); drawActions(); drawCoach(); drawTotals(); }
+  function draw() {
+    drawHud(); drawRail(); drawBetChips(); drawActions(); drawCoach(); drawTotals();
+    missionBox.style.display = H.status ? '' : 'none';
+    if (H.status) missionBox.textContent = H.status();
+    tokeBtn.textContent = lang === 'ko' ? '딜러 몫 $1 걸기' : 'Bet $1 for the dealer';
+    tokeBtn.disabled = busy || !!round || !!toke || rail < 1;
+    if (toke) { const img = el('img', 'chip') as HTMLImageElement; img.src = 'assets/chips/sl_1.svg'; img.style.left = `${seat.x}px`; img.style.top = `${seat.y + 58}px`; img.style.width = img.style.height = '30px'; img.style.margin = '-15px 0 0 -15px'; chipLayer.append(img); }
+  }
 
   // ---------------------------------------------------------------- round flow
   async function startRound() {
@@ -316,6 +353,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     busy = true;
     const ctx = round.context();
     const best = coachPick(ctx);
+    { const ht = handTotal(ctx.cards); H.onDecision?.({ soft: ht.soft, pair: ctx.canSplit, total: ht.total, best, chosen: a }); }
     if (a !== best) {
       const evs = actionEvs(S, ctx);
       const loss = Math.max(0, (evs[best] ?? 0) - (evs[a] ?? 0)) * round.current.bet;
@@ -366,6 +404,12 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       if (round.insuranceNet > 0) back += round.insurance + round.insuranceNet;
     }
     if (round.dealerBlackjack) lines.unshift(t('dealerBj'));
+    if (toke) { // 딜러 몫: 첫 손이 이기면 딜러가 가져가고(상금도 딜러 것), 지면 하우스가, 비기면 돌아온다
+      const r0 = round.hands[0].result;
+      if (r0 === 'push') rail += toke; else tipped += toke;
+      if (r0 === 'win' || r0 === 'blackjack') lines.push(lang === 'ko' ? '딜러: “딜러들을 대신해 감사합니다.”' : 'Dealer: “Thank you for the dealers.”');
+      toke = 0;
+    }
     stats.result += round.net;
     say(lines.join('  ·  '), 2600);
     if (back > 0) sfx('chip_pot');
@@ -378,6 +422,43 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     round = null;
     if (lastBet <= rail) { bet = lastBet; rail -= lastBet; } // 같은 금액을 다시 올려 둔다 (지우기로 뺄 수 있다)
     busy = false; draw();
+    H.onRound?.({ net: round2(stats.result), rounds: stats.rounds, handle: stats.handle, result: stats.result });
+    if (H.tips && stats.rounds % 10 === 0) await cocktail();
+    if (H.budget && !budgetDone) await checkBudget();
+    draw();
+  }
+
+  /** 칵테일 서버가 열 판마다 들른다. 팁은 결과에 영향이 없다 */
+  function cocktail(): Promise<void> {
+    return new Promise(res => {
+      const ko = lang === 'ko';
+      const m = el('div', 'modal'); const p = el('div', 'panel');
+      p.append(el('h3', '', ko ? '마리솔' : 'Marisol'), el('p', '', ko ? '“뭐 좀 마실래요? 음료는 공짜예요.”' : '“Can I get you anything? Drinks are on the house.”'));
+      const row = el('div', 'row');
+      const pick = (kind: 'drink' | 'ticket' | 'skip' | 'none', cost: number) => () => { if (rail < cost) return; rail -= cost; tipped += cost; H.onTip?.(kind); m.remove(); draw(); res(); };
+      row.append(btn(ko ? '커피, 팁 $1 칩' : 'Coffee, $1 chip tip', 'gold', pick('drink', 1), undefined, rail >= 1),
+        btn(ko ? '커피, 40센트 슬롯 티켓으로 팁' : 'Coffee, tip a 40¢ slot ticket', '', pick('ticket', 0.4)),
+        btn(ko ? '커피, 팁 없이' : 'Coffee, no tip', '', pick('skip', 0)),
+        btn(ko ? '괜찮아요' : 'No thanks', '', pick('none', 0)));
+      p.append(row); m.append(p); ui.append(m);
+    });
+  }
+
+  /** 정한 손실 한도와 시간을 확인한다 */
+  function checkBudget(): Promise<void> {
+    const b = H.budget!; const ko = lang === 'ko';
+    const lost = startBank - (rail + bet);
+    const hitLimit = lost >= b.loss, timeUp = stats.rounds >= b.rounds;
+    if (!hitLimit && !timeUp) return Promise.resolve();
+    return new Promise(res => {
+      const m = el('div', 'modal'); const p = el('div', 'panel');
+      p.append(el('h3', '', hitLimit ? (ko ? '손실 한도에 닿았다' : 'You hit your loss limit') : (ko ? '두 시간이 지났다' : 'Two hours are up')),
+        el('p', '', hitLimit ? (ko ? `정한 한도 ${money(b.loss)}를 다 썼다.` : `You set ${money(b.loss)} and it is gone.`) : (ko ? '정한 시간이 됐다.' : 'This is the time you set.')));
+      const row = el('div', 'row');
+      row.append(btn(ko ? '일어선다' : 'Stand up', 'gold', () => { budgetDone = true; m.remove(); H.onBudget?.(hitLimit ? 'limit' : 'time'); res(); void leave(); }),
+        btn(ko ? '조금만 더' : 'Just a little more', 'red', () => { budgetDone = true; m.remove(); H.onBudget?.('broke'); res(); }));
+      p.append(row); m.append(p); ui.append(m);
+    });
   }
 
   // ---------------------------------------------------------------- buy-in and leaving
@@ -387,12 +468,12 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       const m = el('div', 'modal'); const p = el('div', 'panel');
       p.append(el('h3', '', t('buyinTitle')), el('p', '', t('buyinBody')), el('p', '', t('buyinRule', { min: money(MIN), need: money(need) })), el('p', '', t('buyinWallet', { wallet: money(wallet.cash) })));
       const row = el('div', 'row');
-      for (const amt of [200, 300, 500]) {
+      for (const amt of V.buyins) {
         row.append(btn(t('buyinBtn', { amt: money(amt) }), amt === need ? 'gold' : '', async () => {
           wallet.cash -= amt; m.remove(); sfx('bill_count');
           say(t('dealerChange', { amt: money(amt) }), 1200); await sleep(1100);
           say(t('pitOk'), 900); await sleep(800);
-          rail += amt; sfx('chip_riffle'); draw(); resolve(); // 칩은 총액으로 들고, 보일 때만 나눈다
+          rail += amt; startBank = amt; sfx('chip_riffle'); draw(); resolve(); // 칩은 총액으로 들고, 보일 때만 나눈다
         }, undefined, wallet.cash >= amt));
       }
       p.append(row); m.append(p); ui.append(m);
@@ -407,7 +488,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     const expected = stats.handle * EDGE + stats.missCost;
     const theo = avg * stats.rounds * RATED_EDGE;
     const L = (a: string, b: string, sub?: string) => { const d = el('div', 'line'); d.append(el('span', '', a), el('b', '', b)); p.append(d); if (sub) p.append(el('div', 'sub', sub)); };
-    p.append(el('h3', '', '— ' + t('receipt').toUpperCase() + ' —'), el('div', 'sub', 'SILVER LANTERN · BLACKJACK $5–$500 · 6D S17 DAS 3:2'), el('hr'));
+    p.append(el('h3', '', '— ' + t('receipt').toUpperCase() + ' —'), el('div', 'sub', V.header), el('hr'));
     L(t('rounds'), String(stats.rounds));
     L(t('timeAt'), t('minutes', { n: Math.round(hours * 60) }));
     L(t('handle'), money(round2(stats.handle)));
@@ -417,8 +498,9 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     L(t('expected'), '−' + money(round2(expected)), t('expectedNote', { edge: (EDGE * 100).toFixed(2), miss: money(round2(stats.missCost)), n: stats.mistakes }));
     L(t('luck'), (stats.result + expected >= 0 ? '+' : '') + money(round2(stats.result + expected)), t('luckNote'));
     p.append(el('hr'));
-    L(t('theo'), money(round2(theo)), t('theoNote'));
+    L(t('theo'), money(round2(theo)), t('theoNote', { house: lang === 'ko' ? V.house.ko : V.house.en, pct: (RATED_EDGE * 100).toFixed(1).replace(/\.0$/, '') }));
     L(t('comp'), money(round2(theo * COMP_RATE)), t('compNote'));
+    if (tipped) L(lang === 'ko' ? '팁 (딜러·서버)' : 'Tips (dealers and server)', money(round2(tipped)));
     p.append(el('hr'));
     const row = el('div', 'row');
     row.append(btn(t('cashOut'), 'gold', () => { wallet.cash += rail; rail = 0; sfx('bill_count'); m.remove(); onExit(); }));

@@ -1,50 +1,58 @@
 // 실버 랜턴 더블 제로 룰렛. 칩 단위를 고르고 레이아웃을 눌러 건다: 숫자 한가운데는 스트레이트, 경계선은 스플릿,
 // 교차점은 코너, 맨 아래 줄 아래쪽 경계는 스트리트(교차점이면 식스라인). 바깥 베팅은 각 칸.
 import { Xoshiro128, cryptoSeed } from '../core/rng';
-import { allowed, coverage, houseEdge, Pocket, RED, RouletteBet, spin, WHEELS } from '../games/roulette';
+import { allowed, coverage, houseEdge, Pocket, RED, RouletteBet, spin, WheelType, WHEELS } from '../games/roulette';
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
 import { buyin, button, chipPile, L, makeSay, railSelector, receipt, tr } from './tablekit';
 
-const WHEEL = 'double' as const;
-const MIN = 5, MAX_STRAIGHT = 100, MAX_OUTSIDE = 1000;
 const SPINS_PER_HOUR = 40;
-/** 실버 랜턴이 룰렛 손님을 평가하는 엣지 = 실제 더블 제로 엣지 (게임 속 정책) */
-const RATED_EDGE = 0.0526, COMP_RATE = 0.3;
+export interface RouletteVenue {
+  svg: string; wheel: WheelType; header: string;
+  min: number; maxStraight: number; maxOutside: number;
+  /** 손님 등급에 쓰는 엣지 = 그 휠의 실제 엣지 (게임 속 정책) */
+  ratedEdge: number; compRate: number; buyins: number[];
+}
+export const SILVER_LANTERN_ROULETTE: RouletteVenue = {
+  svg: 'roulette_double_silver_lantern', wheel: 'double', header: 'SILVER LANTERN · ROULETTE 0/00 · $5 MIN',
+  min: 5, maxStraight: 100, maxOutside: 1000, ratedEdge: 0.0526, compRate: 0.3, buyins: [200, 300, 500],
+};
 
 interface Zones { wheel: [number, number, number]; cell: [number, number]; grid: [number, number]; cells: Record<string, [number, number, number, number]>; }
 interface Spot { key: string; bet: RouletteBet; x: number; y: number; amount: number; }
 
 const S = {
-  placeBets: { en: 'Pick a chip, then tap the layout. Inside bets total $5+, each outside bet $5+.', ko: '칩을 고르고 레이아웃을 누르세요. 인사이드는 합계 $5 이상, 아웃사이드는 하나에 $5 이상.' },
+  placeBets: { en: 'Pick a chip, then tap the layout. Inside bets must total the table minimum; each outside bet must meet it.', ko: '칩을 고르고 레이아웃을 누르세요. 인사이드는 합계가, 아웃사이드는 하나하나가 테이블 최소 이상이어야 합니다.' },
   spin: { en: 'Spin', ko: '스핀' }, clear: { en: 'Clear', ko: '지우기' }, rebet: { en: 'Same bets', ko: '같은 베팅' },
   leave: { en: 'Color up & leave', ko: '칩 바꾸고 일어서기' }, topLine: { en: 'Top line 0-00-1-2-3', ko: '탑 라인 0-00-1-2-3' },
+  firstFour: { en: 'First four 0-1-2-3', ko: '퍼스트 포 0-1-2-3' },
   noMore: { en: '“No more bets.”', ko: '“노 모어 벳.”' },
-  insideMin: { en: 'Inside bets must total at least $5.', ko: '인사이드 베팅은 합계 $5 이상이어야 합니다.' },
-  outsideMin: { en: 'Each outside bet must be at least $5.', ko: '아웃사이드 베팅은 하나에 $5 이상이어야 합니다.' },
+  insideMin: { en: 'Inside bets must total at least {m}.', ko: '인사이드 베팅은 합계 {m} 이상이어야 합니다.' },
+  outsideMin: { en: 'Each outside bet must be at least {m}.', ko: '아웃사이드 베팅은 하나에 {m} 이상이어야 합니다.' },
   overMax: { en: 'That is over the table maximum.', ko: '테이블 최대 베팅을 넘습니다.' },
   topLineWarn: { en: 'Top line is the worst bet on this table: 7.89% house edge. Everything else here is 5.26%.', ko: '탑 라인은 이 테이블에서 가장 나쁜 베팅입니다: 하우스 엣지 7.89%. 나머지는 모두 5.26%.' },
   win: { en: 'Winner {n}! You win {amt}.', ko: '{n} 당첨! {amt}를 땄습니다.' },
   lose: { en: '{n}. You lose {amt}.', ko: '{n}. {amt}를 잃었습니다.' },
   even: { en: '{n}. You broke even.', ko: '{n}. 본전입니다.' },
   coach: { en: 'Nina’s coaching', ko: '니나의 코칭' },
-  coachText: { en: 'Every bet on this wheel has the same edge, 5.26%, except the top line (7.89%). Betting more numbers does not make it safer; it just spreads the same loss around.', ko: '이 휠의 모든 베팅은 하우스 엣지가 5.26%로 같다. 탑 라인(7.89%)만 예외. 숫자를 많이 덮는다고 안전해지지 않는다. 같은 손실을 나눠 가질 뿐이다.' },
+  coachText: { en: 'Every bet on this wheel has the same edge, {e}%{x}. Betting more numbers does not make it safer; it just spreads the same loss around.', ko: '이 휠의 모든 베팅은 하우스 엣지가 {e}%로 같다{x}. 숫자를 많이 덮는다고 안전해지지 않는다. 같은 손실을 나눠 가질 뿐이다.' },
   rail: { en: 'Chips on the rail', ko: '레일 위 칩' }, onLayout: { en: 'On the layout', ko: '레이아웃 위' }, last: { en: 'Last numbers', ko: '지난 숫자' },
   spins: { en: 'Spins', ko: '스핀 수' },
-  expectedNote: { en: 'Every bet at 5.26% (top line 7.89%)', ko: '모든 베팅 5.26% (탑 라인 7.89%)' },
-  theoNote: { en: 'Silver Lantern rates roulette at the real double-zero edge, 5.26%', ko: '실버 랜턴은 룰렛을 실제 더블 제로 엣지 5.26%로 계산' },
+  expectedNote: { en: 'Each bet at its exact edge for this wheel', ko: '베팅마다 이 휠의 정확한 엣지' },
+  theoNote: { en: 'Rated at the wheel’s real edge', ko: '휠의 실제 엣지로 계산' },
   lastNote: { en: 'Past numbers do not predict the next one. Every spin is new.', ko: '지난 숫자는 다음 숫자를 알려 주지 않는다. 스핀은 매번 새것이다.' },
 };
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 
-export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void) {
+export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: RouletteVenue = SILVER_LANTERN_ROULETTE) {
+  const WHEEL = V.wheel, MIN = V.min, MAX_STRAIGHT = V.maxStraight, MAX_OUTSIDE = V.maxOutside, RATED_EDGE = V.ratedEdge, COMP_RATE = V.compRate;
   stage.innerHTML = '';
   const root = el('div', 'screen felt'); stage.append(root);
   const [svgText, wheelText, z] = await Promise.all([
-    fetch('assets/tables/roulette_double_silver_lantern.svg').then(r => r.text()),
-    fetch('assets/tables/wheel_double.svg').then(r => r.text()),
-    fetch('assets/tables/roulette_double_silver_lantern.zones.json').then(r => r.json() as Promise<Zones>),
+    fetch(`assets/tables/${V.svg}.svg`).then(r => r.text()),
+    fetch(`assets/tables/wheel_${V.wheel}.svg`).then(r => r.text()),
+    fetch(`assets/tables/${V.svg}.zones.json`).then(r => r.json() as Promise<Zones>),
   ]);
   root.innerHTML = svgText;
   const [wx, wy, wr] = z.wheel;
@@ -93,7 +101,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     }
     for (const [k, [cx, cy, w, h]] of Object.entries(z.cells)) {
       if (Math.abs(x - cx) > w / 2 || Math.abs(y - cy) > h / 2) continue;
-      if (k === '0' || k === '00') return { key: 'n' + k, bet: { kind: 'straight', n: k === '0' ? 0 : '00' }, x: cx, y: cy };
+      if (k === '0' || k === '00' || k === '000') return { key: 'n' + k, bet: { kind: 'straight', n: k === '0' ? 0 : k }, x: cx, y: cy };
       const m = /^(column|dozen)(\d)$/.exec(k);
       if (m) return m[1] === 'column' ? { key: k, bet: { kind: 'column', c: +m[2] as 1 | 2 | 3 }, x: cx, y: cy } : { key: k, bet: { kind: 'dozen', d: +m[2] as 1 | 2 | 3 }, x: cx, y: cy };
       if (['red', 'black', 'odd', 'even', 'low', 'high'].includes(k)) return { key: k, bet: { kind: k as 'red' }, x: cx, y: cy };
@@ -141,18 +149,19 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     r1.append(button(tr(S.clear), '', () => { rail += onLayout; spots = []; sfx('chip_bet'); draw(); }, !busy && onLayout > 0),
       button(tr(S.rebet), '', () => rebet(), !busy && lastSpots.length > 0 && spots.length === 0 && rail >= lastSpots.reduce((a, s) => a + s.amount, 0)));
     const r2 = el('div', 'row');
-    r2.append(button(tr(S.topLine), 'small', () => { say(tr(S.topLineWarn), 3500); addBet('basket', { kind: 'basket' }, gx, gy, sel.value); }, !busy),
-      button(tr(S.spin), 'gold', () => void doSpin(), !busy && onLayout > 0));
+    if (WHEEL === 'double') r2.append(button(tr(S.topLine), 'small', () => { say(tr(S.topLineWarn), 3500); addBet('basket', { kind: 'basket' }, gx, gy, sel.value); }, !busy));
+    if (WHEEL === 'single') r2.append(button(tr(S.firstFour), 'small', () => addBet('firstFour', { kind: 'firstFour' }, gx, gy + 3 * ch, sel.value), !busy));
+    r2.append(button(tr(S.spin), 'gold', () => void doSpin(), !busy && onLayout > 0));
     const r3 = el('div', 'row'); r3.append(button(tr(S.leave), 'red', () => leave(), !busy));
     actions.append(r1, r2, r3);
-    coach.innerHTML = ''; coach.append(el('h4', '', tr(S.coach)), el('div', '', tr(S.coachText)));
+    coach.innerHTML = ''; coach.append(el('h4', '', tr(S.coach)), el('div', '', f(S.coachText, { e: (houseEdge({ kind: 'red' }, WHEEL) * 100).toFixed(2), x: WHEEL === 'double' ? tr({ en: ', except the top line (7.89%)', ko: ' (탑 라인 7.89%만 예외)' }) : '' })));
   }
   function rebet() { for (const s of lastSpots) addBet(s.key, s.bet, s.x, s.y, s.amount); }
 
   function validate(): string | null {
     const inside = spots.filter(s => !isOutside(s.bet)).reduce((a, s) => a + s.amount, 0);
-    if (inside > 0 && inside < MIN) return tr(S.insideMin);
-    if (spots.some(s => isOutside(s.bet) && s.amount < MIN)) return tr(S.outsideMin);
+    if (inside > 0 && inside < MIN) return f(S.insideMin, { m: money(MIN) });
+    if (spots.some(s => isOutside(s.bet) && s.amount < MIN)) return f(S.outsideMin, { m: money(MIN) });
     return null;
   }
 
@@ -189,7 +198,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
   function leave() {
     rail += spots.reduce((a, s) => a + s.amount, 0); spots = []; draw();
     receipt(ui, {
-      header: 'SILVER LANTERN · ROULETTE 0/00 · $5 MIN',
+      header: V.header,
       rounds: stats.rounds, perHour: SPINS_PER_HOUR, roundsLabel: S.spins,
       handle: stats.handle, result: stats.result, expected: stats.expected, expectedNote: tr(S.expectedNote),
       theoEdge: RATED_EDGE, compRate: COMP_RATE, theoNote: S.theoNote,
@@ -198,7 +207,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
 
   draw();
   say(tr(S.placeBets), 0);
-  rail += await buyin(ui, MIN, wallet, [200, 300, 500], say);
+  rail += await buyin(ui, MIN, wallet, V.buyins, say);
   say(tr(S.placeBets), 3000);
   draw();
 }
