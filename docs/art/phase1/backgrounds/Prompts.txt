@@ -1,0 +1,54 @@
+# 배경 – 1920x1080, 사람 없이
+# 스타일: 2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A
+# 네거티브: child, teen, school uniform, chibi, nudity, lingerie, cleavage focus, real casino names, real logos, brand names, readable text, letters, numbers on signs, watermark, signature, extra fingers, fused hands, 3D, photorealistic, blurry
+
+[art/bg/aurelian_entrance.png] 아우렐리안 입구 (밤)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. grand modern luxury resort entrance at night on a desert boulevard, gold and cream facade, valet porte-cochere, fountains, palm trees, no signage text.
+
+[art/bg/aurelian_floor.png] 아우렐리안 메인 플로어 (밤)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. vast luxurious casino floor, high ceilings, crystal chandeliers, indoor plants and flowing water, rows of blackjack and roulette tables with green felt, golden light, open playground layout.
+
+[art/bg/aurelian_gilded.png] 길디드 룸 (하이리밋)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. intimate high-limit gaming salon, gold art deco details, single-zero roulette wheel, few blackjack tables, private bar, separate cashier window, quiet soft light.
+
+[art/bg/aurelian_cage.png] 아우렐리안 케이지
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. grand marble casino cashier cage with brass bars, several windows, velvet ropes.
+
+[art/bg/aurelian_suite.png] 아우렐리안 스위트 (새벽)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. luxury hotel suite at dawn, floor-to-ceiling window over a glowing resort strip, messy bed, empty champagne flutes, empty chip tray.
+
+[art/bg/lantern_exterior.png] 실버 랜턴 외관 (밤)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. small old downtown casino exterior at night under a giant curved LED canopy street, vintage neon lantern-shaped sign without letters, worn but charming.
+
+[art/bg/lantern_pit.png] 실버 랜턴 메인 피트
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. small cozy downtown casino pit, low ceiling, vintage carpet, four blackjack tables, one craps table, one roulette table, neon accents.
+
+[art/bg/lantern_cage.png] 실버 랜턴 케이지
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. old-fashioned cashier cage with brass bars and wooden counter, chip racks behind glass.
+
+[art/bg/lantern_slots.png] 실버 랜턴 슬롯 구역
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. rows of slot machines with blank glowing screens, low ceiling, maze-like aisles, ticket kiosk.
+
+[art/bg/lantern_vpbar.png] 실버 랜턴 비디오 포커 바
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. casino bar with video poker machines set into the bar top, bartender station, neon glow.
+
+[art/bg/lantern_keno.png] 실버 랜턴 키노 라운지
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. retro keno lounge, rows of seats, big number board with blank lit circles, crayons and blank tickets.
+
+[art/bg/nina_office.png] 니나 사무실
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. cramped casino owner office, old wooden desk, framed vintage casino photos, security monitors, papers, small lantern lamp.
+
+[art/bg/fremont_street.png] 프리몬트 거리 (밤)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. pedestrian street under a giant curved LED canopy with abstract colorful lights, vintage neon signs without letters.
+
+[art/bg/fremont_shop.png] 프리몬트 소형 카지노
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. tiny street-level casino with electronic table game terminals and one cheap blackjack table, bright and loud.
+
+[art/bg/golden_spur_pit.png] 골든 스퍼 피트
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. old western-themed downtown casino, dark wood, brass rails, steer horns on the wall, busy craps table, vintage chandeliers.
+
+[art/bg/lottie_apartment.png] 로티의 주간 임대 아파트
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. small weekly-rental studio, cheap furniture, open suitcase of designer clothes, window with downtown neon.
+
+[art/bg/resale_shop.png] 명품 리세일 숍
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. background art only, no people, wide establishing shot, 16:9. upscale secondhand luxury store, glass cases with handbags without logos, bright clean light.

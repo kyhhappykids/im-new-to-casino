@@ -1,0 +1,7 @@
+{
+ "casino": "aurelian_gilded",
+ "wheel": "single",
+ "min": 100,
+ "maxStraight": 1000,
+ "maxOutside": 20000
+}

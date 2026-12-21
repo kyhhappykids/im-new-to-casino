@@ -1,0 +1,27 @@
+# 컷인 – 1920x1080. 효과 글자(BLACKJACK! 등)는 Claude가 코드로 얹음
+# 스타일: 2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A
+# 네거티브: child, teen, school uniform, chibi, nudity, lingerie, cleavage focus, real casino names, real logos, brand names, readable text, letters, numbers on signs, watermark, signature, extra fingers, fused hands, 3D, photorealistic, blurry
+
+[art/cutin/lottie_blackjack.png] 블랙잭!
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. dramatic cut-in panel, 16:9, strong diagonal composition, empty band at top for an effect word added later, no text. Lottie slamming down an ace and a king of spades with a triumphant grin, dynamic angle, speed lines.
+
+[art/cutin/lottie_bust.png] 버스트
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. dramatic cut-in panel, 16:9, strong diagonal composition, empty band at top for an effect word added later, no text. Lottie clutching her head as a third card flips, comic despair, speed lines.
+
+[art/cutin/lottie_roulette_hit.png] 룰렛 적중
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. dramatic cut-in panel, 16:9, strong diagonal composition, empty band at top for an effect word added later, no text. Lottie leaping up pointing at a roulette wheel, ball in the pocket, chips flying.
+
+[art/cutin/lottie_hot_roll.png] 크랩스 핫롤
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. dramatic cut-in panel, 16:9, strong diagonal composition, empty band at top for an effect word added later, no text. Lottie throwing dice with one hand, crowd cheering behind her, dice glowing.
+
+[art/cutin/lottie_seven_out.png] 세븐 아웃
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. dramatic cut-in panel, 16:9, strong diagonal composition, empty band at top for an effect word added later, no text. Lottie frozen in horror as dice show a losing roll, table groaning in the background.
+
+[art/cutin/lottie_jackpot.png] 잭팟
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. dramatic cut-in panel, 16:9, strong diagonal composition, empty band at top for an effect word added later, no text. Lottie in front of a slot machine with lights exploding, hands on cheeks, coins of light.
+
+[art/cutin/lottie_royal.png] 로열 플러시
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. dramatic cut-in panel, 16:9, strong diagonal composition, empty band at top for an effect word added later, no text. close-up of Lottie's wide eyes reflected in a video poker screen, golden glow.
+
+[art/cutin/lottie_natural9.png] 내추럴 9
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. dramatic cut-in panel, 16:9, strong diagonal composition, empty band at top for an effect word added later, no text. Lottie flipping a baccarat card dramatically, golden aura, elegant.

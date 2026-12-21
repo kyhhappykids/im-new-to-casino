@@ -1,0 +1,14 @@
+{
+ "classic_bars": {
+  "denom": 1,
+  "targetRtp": 0.925,
+  "src": "src/games/slots.ts CLASSIC_BARS"
+ },
+ "lucky_lantern": {
+  "denom": 0.01,
+  "lines": 20,
+  "maxBetPerLine": 15,
+  "targetRtp": 0.892,
+  "src": "src/games/slots.ts LUCKY_LANTERN"
+ }
+}

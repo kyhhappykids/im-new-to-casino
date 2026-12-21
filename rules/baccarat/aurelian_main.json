@@ -1,0 +1,9 @@
+{
+ "casino": "aurelian",
+ "variant": "mini",
+ "decks": 8,
+ "commission": 0.05,
+ "tiePays": 8,
+ "min": 25,
+ "max": 10000
+}

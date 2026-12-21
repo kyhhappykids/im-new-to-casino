@@ -1,0 +1,19 @@
+{
+ "casino": "silver_lantern",
+ "game": "jacks_or_better",
+ "paytable": [
+  800,
+  50,
+  25,
+  9,
+  6,
+  4,
+  3,
+  2,
+  1
+ ],
+ "denoms": [
+  0.25,
+  1
+ ]
+}

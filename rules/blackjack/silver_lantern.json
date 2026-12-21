@@ -1,0 +1,24 @@
+{
+ "casino": "silver_lantern",
+ "placard": {
+  "min": 5,
+  "max": 500,
+  "text": "BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON ALL 17s"
+ },
+ "minBySchedule": {
+  "weekday": 5,
+  "friSatNight": 10
+ },
+ "rules": {
+  "decks": 6,
+  "penetration": 0.75,
+  "hitSoft17": false,
+  "blackjackPays": 1.5,
+  "das": true,
+  "maxHands": 4,
+  "resplitAces": false,
+  "hitSplitAces": false,
+  "surrender": "none",
+  "peek": true
+ }
+}

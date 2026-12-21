@@ -1,0 +1,19 @@
+{
+ "casino": "aurelian",
+ "game": "jacks_or_better",
+ "paytable": [
+  800,
+  50,
+  25,
+  8,
+  5,
+  4,
+  3,
+  2,
+  1
+ ],
+ "denoms": [
+  1,
+  5
+ ]
+}

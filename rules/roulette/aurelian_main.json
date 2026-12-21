@@ -1,0 +1,8 @@
+{
+ "casino": "aurelian",
+ "wheel": "triple",
+ "min": 15,
+ "maxStraight": 200,
+ "maxOutside": 5000,
+ "note": "프롤로그의 트리플 제로"
+}

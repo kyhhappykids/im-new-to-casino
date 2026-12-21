@@ -1,0 +1,7 @@
+{
+ "casino": "silver_lantern",
+ "wheel": "double",
+ "min": 5,
+ "maxStraight": 100,
+ "maxOutside": 1000
+}

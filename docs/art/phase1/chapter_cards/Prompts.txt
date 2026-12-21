@@ -1,0 +1,33 @@
+# 챕터 카드 0~9장 – 1920x1080, 글자 없이
+# 스타일: 2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A
+# 네거티브: child, teen, school uniform, chibi, nudity, lingerie, cleavage focus, real casino names, real logos, brand names, readable text, letters, numbers on signs, watermark, signature, extra fingers, fused hands, 3D, photorealistic, blurry
+
+[art/chapters/ch00.png] 0장 Happy 21st
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Happy 21st', setting luxury resort casino, featuring Lottie.
+
+[art/chapters/ch01.png] 1장 Downtown
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Downtown', setting downtown neon casino, featuring Lottie.
+
+[art/chapters/ch02.png] 2장 The Cage
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'The Cage', setting downtown neon casino, featuring Lottie.
+
+[art/chapters/ch03.png] 3장 Read the Sign
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Read the Sign', setting downtown neon casino, featuring Lottie.
+
+[art/chapters/ch04.png] 4장 Basic Strategy
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Basic Strategy', setting downtown neon casino, featuring Lottie.
+
+[art/chapters/ch05.png] 5장 Splits and Doubles
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Splits and Doubles', setting downtown neon casino, featuring Lottie.
+
+[art/chapters/ch06.png] 6장 Tip Your Dealer
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Tip Your Dealer', setting downtown neon casino, featuring Lottie.
+
+[art/chapters/ch07.png] 7장 Players Card
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Players Card', setting downtown neon casino, featuring Lottie.
+
+[art/chapters/ch08.png] 8장 Thirty Days
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Thirty Days', setting downtown neon casino, featuring Lottie.
+
+[art/chapters/ch09.png] 9장 Paid in Full
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 chapter title card, single strong composition, empty left third for a title, theme 'Paid in Full', setting downtown neon casino, featuring Lottie.

@@ -1,0 +1,51 @@
+# 이벤트 CG – 1920x1080. 인물 시트를 참고 이미지로 넣을 것
+# 스타일: 2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A
+# 네거티브: child, teen, school uniform, chibi, nudity, lingerie, cleavage focus, real casino names, real logos, brand names, readable text, letters, numbers on signs, watermark, signature, extra fingers, fused hands, 3D, photorealistic, blurry
+
+[art/cg/cg_001_ch0.png] (0장) 생일 리무진 도착
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Lottie in her champagne birthday dress stepping out of a white limousine at the luxury resort entrance at night, arms raised in excitement, limo driver holding the door.
+
+[art/cg/cg_002_ch0.png] (0장) 사이드벳 칩 더미
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Lottie at a crowded blackjack table piling chips on side bet circles, dealer neutral, other players exchanging worried looks.
+
+[art/cg/cg_003_ch0.png] (0장) 트리플 제로
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. close-up of a roulette wheel with three green zero pockets, ball resting in green, Lottie behind with shocked face, crowd groaning.
+
+[art/cg/cg_004_ch0.png] (0장) 마커 서류
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Victor smiling smoothly, sliding a blank document and pen across a gold-trimmed table toward tipsy Lottie in the high-limit salon, Theodore watching in the background.
+
+[art/cg/cg_005_ch0.png] (0장) 새벽의 스위트
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Lottie on the floor of a luxury suite at dawn in her rumpled dress, staring at her phone, empty chip tray beside her.
+
+[art/cg/cg_006_ch1.png] (1장) 프리몬트에서 니나와 재회
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Nina in leather jacket finding exhausted Lottie with a suitcase under the glowing LED canopy street, half amused half worried.
+
+[art/cg/cg_007_ch2.png] (2장) 케이지의 카르멘
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Carmen behind brass cage bars counting chips with precise hands, Lottie watching through the window.
+
+[art/cg/cg_008_ch3.png] (3장) 표지판 확대경 (코믹)
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. comedic: Lottie in denim jacket peering at a small blank table limit sign with a magnifying glass, Nina facepalming.
+
+[art/cg/cg_009_ch4.png] (4장) 첫 3:2 블랙잭
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Lottie at a small blackjack table thinking hard, Nina leaning over her shoulder whispering, dealer smiling.
+
+[art/cg/cg_010_ch5.png] (5장) 스플릿
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. close-up of Lottie splitting a pair of eights into two hands on green felt, chips beside each, determined.
+
+[art/cg/cg_011_ch6.png] (6장) 마리솔에게 첫 팁
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Marisol holding a drink tray, Lottie handing her a dollar chip with a shy smile beside a slot bank.
+
+[art/cg/cg_012_ch7.png] (7장) 플레이어스 카드
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Lottie holding up a blank plastic players club card proudly at a desk, Nina giving thumbs up.
+
+[art/cg/cg_013_ch8.png] (8장) 아버지의 전화
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Lottie on a video call in her tiny apartment, her stern father in a small inset window, tears held back.
+
+[art/cg/cg_014_ch8.png] (8장) 리세일 숍
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Lottie placing designer handbags without logos on a glass counter, bittersweet and determined.
+
+[art/cg/cg_015_ch9.png] (9장) 상환 영수증
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. Lottie at a cashier window holding a blank receipt, relieved tears, Nina's hand on her shoulder.
+
+[art/cg/cg_016_chflash.png] (flash장) 회상: 개업 날의 살
+2D anime cel-shaded illustration, clean confident line art, flat colors with simple 2-tone shading, no gradients, no gloss, no 3D render, bright modern anime style matching the 'I'm New to Hold'em Poker!' series, adult body proportions, warm casino lighting, accents burgundy #63031B, ochre gold #F7B04D, cream #FCE8CB, felt green #1E5E3A. 16:9 event illustration. sepia flashback: Sal in a 1970s suit opening the Silver Lantern doors under vintage neon, proud.

@@ -1,0 +1,24 @@
+{
+ "casino": "aurelian",
+ "placard": {
+  "min": 15,
+  "max": 1000,
+  "text": "BLACKJACK PAYS 6 TO 5 · DEALER HITS SOFT 17"
+ },
+ "minBySchedule": {
+  "weekday": 15,
+  "friSatNight": 25
+ },
+ "rules": {
+  "decks": 6,
+  "penetration": 0.75,
+  "hitSoft17": true,
+  "blackjackPays": 1.2,
+  "das": true,
+  "maxHands": 4,
+  "resplitAces": false,
+  "hitSplitAces": false,
+  "surrender": "none",
+  "peek": true
+ }
+}
