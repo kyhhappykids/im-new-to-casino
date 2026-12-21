@@ -238,16 +238,16 @@
 
 *[cg: CG-032]*
 
-- _In seat three, a man of about eighty sets his cards the way other people do crosswords: slowly, in pen. He has a pair of jacks, a pair of fours, an ace and two small cards._
-  _3번 자리, 여든쯤 된 남자가 다른 사람들이 십자말풀이를 하듯 카드를 세팅한다. 천천히, 볼펜으로. 잭 페어, 4 페어, 에이스 하나, 작은 카드 두 장._
-- **Lottie** _(neutral)_: Two pair. Keep them together in the five?
-  **로티**: 투 페어. 다섯 장에 같이 두나?
-- **Theodore Blackwood** _(smile)_: The house way says split them. Jacks in the five, fours in the two. A pair in the low hand wins a lot of pushes back. The dealer must always set the house way. The player may do as he likes.
-  **시어도어 블랙우드**: 하우스 웨이는 나누라고 한다. 잭은 다섯 장에, 4는 두 장에. 두 장 손의 페어는 푸시를 승리로 많이 바꿔 준다. 딜러는 언제나 하우스 웨이로 세팅해야 한다. 손님은 마음대로 해도 되고.
-  > **Nina’s note** The dealer sets every hand by the casino’s posted “house way.” Players may set their own, and may ask the dealer to set it the house way for them. A common rule: split two pair unless both pairs are small and you hold an ace for the low hand.
-  > **니나의 주석** 딜러는 카지노가 정한 “하우스 웨이”대로 모든 손을 세팅한다. 손님은 직접 세팅해도 되고, 딜러에게 하우스 웨이로 대신 세팅해 달라고 할 수도 있다. 흔한 규칙: 투 페어는 나누되, 두 페어가 모두 작고 낮은 손에 둘 에이스가 있으면 함께 둔다.
-- _He splits them. The dealer has a pair of tens and king-queen. His jacks beat the tens. His fours beat king-queen, because any pair beats no pair. Two wins. He pays his five percent and nods at nobody._
-  _그는 나눈다. 딜러는 10 페어와 킹-퀸. 잭 페어가 10 페어를 이긴다. 4 페어는 킹-퀸을 이긴다. 페어는 페어 없는 손을 언제나 이기니까. 두 손 승리. 그는 5퍼센트를 내고, 아무에게도 아닌 쪽으로 고개를 끄덕인다._
+- _In seat three, a man of about eighty sets his cards the way other people do crosswords: slowly, in pen. Three fours, a pair of fives, a six and the joker. A full house._
+  _3번 자리, 여든쯤 된 남자가 다른 사람들이 십자말풀이를 하듯 카드를 세팅한다. 천천히, 볼펜으로. 4 세 장, 5 페어, 6 한 장, 그리고 조커. 풀하우스._
+- **Lottie** _(neutral)_: A full house. Keep it together in the five?
+  **로티**: 풀하우스네. 다섯 장에 그대로 두나?
+- **Theodore Blackwood** _(smile)_: The house way says split it. Fours in the five, fives in the two. A pair in the low hand turns a lot of pushes into wins. The dealer must always set the house way. The player may do as he likes.
+  **시어도어 블랙우드**: 하우스 웨이는 나누라고 한다. 4 세 장은 다섯 장에, 5 페어는 두 장에. 두 장 손의 페어는 푸시를 승리로 많이 바꿔 준다. 딜러는 언제나 하우스 웨이로 세팅해야 한다. 손님은 마음대로 해도 되고.
+  > **Nina’s note** The dealer sets every hand by the casino’s posted “house way.” Players may set their own, and may ask the dealer to set it the house way for them. A common rule: split a full house, three of a kind in the five-card hand and the pair in the two-card hand.
+  > **니나의 주석** 딜러는 카지노가 정한 “하우스 웨이”대로 모든 손을 세팅한다. 손님은 직접 세팅해도 되고, 딜러에게 하우스 웨이로 대신 세팅해 달라고 할 수도 있다. 흔한 규칙: 풀하우스는 나눠서, 트리플은 다섯 장 손에, 페어는 두 장 손에 둔다.
+- _He splits it. The dealer has a pair of tens and king-queen. His three fours beat the tens. His fives beat king-queen, because any pair beats no pair. Two wins. He pays his five percent and nods at nobody._
+  _그는 나눈다. 딜러는 10 페어와 킹-퀸. 4 트리플이 10 페어를 이긴다. 5 페어는 킹-퀸을 이긴다. 페어는 페어 없는 손을 언제나 이기니까. 두 손 승리. 그는 5퍼센트를 내고, 아무에게도 아닌 쪽으로 고개를 끄덕인다._
 - **Lottie** _(smile)_: He has been here for three hours and he is up fifteen dollars.
   **로티**: 세 시간째 앉아 있는데 15달러 땄어.
 - **Theodore Blackwood** _(neutral)_: He comes every Tuesday and Saturday. He has a players card that pays for his lunch. He has never once raised his voice. That man is the best customer in this building, and nobody upstairs knows his name.
