@@ -1,4 +1,5 @@
-import { Card, bjValue, Shoe } from '../core/cards';
+import { Card, bjValue, rankOf, Shoe, suitOf } from '../core/cards';
+import { buildVariantStrategy } from './bjvariants';
 
 export interface BjRules {
   decks: number;
@@ -11,11 +12,22 @@ export interface BjRules {
   hitSplitAces: boolean;
   surrender: 'none' | 'late';
   peek: boolean;            // 딜러가 블랙잭 확인
+  /** 변형: 스패니시 21(10 없는 덱·보너스·플레이어 21 승리·아무 때나 더블), 프리 벳(공짜 더블·스플릿, 딜러 22 푸시) */
+  variant?: 'spanish21' | 'freebet';
+  /** 연속 셔플 기계: 판마다 카드가 돌아가서 슈가 줄지 않는다 */
+  csm?: boolean;
 }
 /** 실버 랜턴 기본 규칙 */
 export const LANTERN_RULES: BjRules = { decks: 6, penetration: 0.75, hitSoft17: false, blackjackPays: 1.5, das: true, maxHands: 4, resplitAces: false, hitSplitAces: false, surrender: 'none', peek: true };
 /** 스트립 중저가 6:5 테이블 */
 export const SIX_FIVE_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, blackjackPays: 1.2 };
+/** 파라다이스 풀사이드: 6덱 6:5 H17, 연속 셔플 기계 */
+export const POOL_RULES: BjRules = { ...SIX_FIVE_RULES, csm: true };
+/** 파라다이스 스패니시 21: 6덱(48장) H17, 3:2, 늦은 항복, 에이스 재스플릿·스플릿 에이스 히트, 리더블 없음 */
+export const SPANISH21_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, resplitAces: true, hitSplitAces: true, surrender: 'late', variant: 'spanish21' };
+/** 파라다이스 프리 벳: 6덱 H17, 3:2, 하드 9~11 공짜 더블, 10 빼고 공짜 스플릿, 딜러 22 푸시 */
+export const FREEBET_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, variant: 'freebet' };
+export const makeShoe = (r: BjRules, rng: import('../core/rng').Rng) => new Shoe(r.decks, r.csm ? 1 : r.penetration, rng, r.variant === 'spanish21');
 
 export interface HandTotal { total: number; soft: boolean; }
 export function handTotal(cards: Card[]): HandTotal {
@@ -78,6 +90,7 @@ export interface StrategyTables {
 }
 
 export function buildStrategy(rules: BjRules): StrategyTables {
+  if (rules.variant) return buildVariantStrategy(rules);
   const dd: Record<number, number[]> = {};
   for (const u of VALS) dd[u] = dealerDist(u, rules);
   const standEv = (u: number, t: number) => {
@@ -155,7 +168,15 @@ export function strategyChart(S: StrategyTables) {
 // ------------------------------------------------------------
 export type Decider = (ctx: DecisionContext) => Action;
 export type HandResult = 'blackjack' | 'win' | 'push' | 'lose' | 'bust' | 'surrender';
-export interface BjHand { cards: Card[]; bet: number; done: boolean; fromSplit: boolean; surrendered: boolean; doubled: boolean; result?: HandResult; net?: number; }
+export interface BjHand {
+  cards: Card[]; bet: number; done: boolean; fromSplit: boolean; surrendered: boolean; doubled: boolean; result?: HandResult; net?: number;
+  /** 처음 건 한 단위. 더블·스플릿은 이만큼 더 건다 */
+  unit: number;
+  /** 프리 벳: 하우스가 대신 걸어 준 금액(노란 래머). 이기면 받고, 져도 잃지 않는다 */
+  free: number;
+  /** 스패니시 21 보너스 이름 (지급에 반영됨) */
+  bonus?: string;
+}
 export type Phase = 'insurance' | 'player' | 'settled';
 
 export class BlackjackRound {
@@ -174,7 +195,7 @@ export class BlackjackRound {
   constructor(private shoe: Shoe, public readonly rules: BjRules, bet: number) {
     const p = [shoe.draw()], d = [shoe.draw()]; p.push(shoe.draw()); d.push(shoe.draw());
     this.dealer = d;
-    this.hands = [{ cards: p, bet, done: false, fromSplit: false, surrendered: false, doubled: false }];
+    this.hands = [{ cards: p, bet, done: false, fromSplit: false, surrendered: false, doubled: false, unit: bet, free: 0 }];
     this.dealerBlackjack = isBlackjack(d);
     // 업카드가 에이스면 딜러는 피크 전에 인슈어런스를 묻는다 (블랙잭이 있는 손님에게는 이븐 머니)
     if (rules.peek && bjValue(d[0]) === 11) { this.phase = 'insurance'; return; }
@@ -198,7 +219,7 @@ export class BlackjackRound {
     const playerBj = isBlackjack(p);
     if ((r.peek && (upV === 11 || upV === 10) && this.dealerBlackjack) || playerBj) {
       const h = this.hands[0]; const bet = h.bet;
-      if (this.dealerBlackjack) { h.result = playerBj ? 'push' : 'lose'; h.net = playerBj ? 0 : -bet; }
+      if (this.dealerBlackjack && !(playerBj && r.variant === 'spanish21')) { h.result = playerBj ? 'push' : 'lose'; h.net = playerBj ? 0 : -bet; }
       else { h.result = 'blackjack'; h.net = bet * r.blackjackPays; }
       h.done = true; this.net = h.net + this.insuranceNet; this.holeRevealed = true; this.phase = 'settled';
       return;
@@ -216,9 +237,10 @@ export class BlackjackRound {
     const two = h.cards.length === 2;
     const isPair = two && bjValue(h.cards[0]) === bjValue(h.cards[1]);
     const sa = this.splitAces(h);
+    const anyCards = r.variant === 'spanish21' && h.cards.length >= 2 && !h.doubled; // 스패니시 21: 카드 수 상관없이 더블
     return {
       cards: h.cards, up: this.up,
-      canDouble: two && (!h.fromSplit || r.das) && !sa,
+      canDouble: (two || anyCards) && (!h.fromSplit || r.das) && !sa,
       canSplit: isPair && this.hands.length < r.maxHands && (!sa || r.resplitAces),
       canSurrender: two && !h.fromSplit && this.hands.length === 1 && r.surrender === 'late',
     };
@@ -230,18 +252,28 @@ export class BlackjackRound {
     return a;
   }
 
+  /** 프리 벳에서 이 행동을 하우스 돈으로 하는지 (하드 9~11 더블, 10을 뺀 페어 스플릿) */
+  isFree(a: Action): boolean {
+    if (this.rules.variant !== 'freebet' || this.phase !== 'player') return false;
+    const h = this.current; if (h.cards.length !== 2) return false;
+    if (a === 'double') { const { total, soft } = handTotal(h.cards); return !soft && total >= 9 && total <= 11; }
+    if (a === 'split') return bjValue(h.cards[0]) === bjValue(h.cards[1]) && bjValue(h.cards[0]) !== 10;
+    return false;
+  }
+
   act(a: Action) {
     if (this.phase !== 'player') throw new Error('round is over');
     if (!this.legal().includes(a)) throw new Error('illegal action ' + a);
     const h = this.current;
+    const free = this.isFree(a);
     if (a === 'stand') h.done = true;
     else if (a === 'hit') h.cards.push(this.shoe.draw());
-    else if (a === 'double') { h.bet *= 2; h.doubled = true; h.cards.push(this.shoe.draw()); h.done = true; }
+    else if (a === 'double') { if (free) h.free += h.unit; else h.bet += h.unit; h.doubled = true; h.cards.push(this.shoe.draw()); h.done = true; }
     else if (a === 'surrender') { h.surrendered = true; h.done = true; }
     else if (a === 'split') {
       const second = h.cards.pop()!;
       h.fromSplit = true;
-      this.hands.splice(this.active + 1, 0, { cards: [second], bet: h.bet, done: false, fromSplit: true, surrendered: false, doubled: false });
+      this.hands.splice(this.active + 1, 0, { cards: [second], bet: free ? 0 : h.unit, free: free ? h.unit : 0, unit: h.unit, done: false, fromSplit: true, surrendered: false, doubled: false });
       h.cards.push(this.shoe.draw());
     }
     this.advance();
@@ -274,13 +306,17 @@ export class BlackjackRound {
       }
     }
     const dt = handTotal(d).total;
+    const sp = r.variant === 'spanish21', fb = r.variant === 'freebet';
     this.net = 0;
     for (const h of this.hands) {
       const t = handTotal(h.cards).total;
+      const won = h.bet + h.free; // 프리 벳의 래머는 이길 때만 받는다
       if (h.surrendered) { h.result = 'surrender'; h.net = -h.bet / 2; }
       else if (t > 21) { h.result = 'bust'; h.net = -h.bet; }
       else if (this.dealerBlackjack) { h.result = 'lose'; h.net = -h.bet; } // 피크 없는 규칙에서만
-      else if (dt > 21 || t > dt) { h.result = 'win'; h.net = h.bet; }
+      else if (fb && dt === 22) { h.result = 'push'; h.net = 0; }       // 딜러 22는 푸시
+      else if (sp && t === 21) { h.result = 'win'; const b = spanishBonus(h, this.up); h.bonus = b?.name; h.net = b ? (b.flat ?? h.bet * b.mult) : h.bet; } // 플레이어 21은 언제나 승리
+      else if (dt > 21 || t > dt) { h.result = 'win'; h.net = won; }
       else if (t < dt) { h.result = 'lose'; h.net = -h.bet; }
       else { h.result = 'push'; h.net = 0; }
       this.net += h.net;
@@ -289,6 +325,35 @@ export class BlackjackRound {
     this.active = this.hands.length - 1;
     this.phase = 'settled';
   }
+}
+
+/**
+ * 스패니시 21 보너스 21 (더블·스플릿한 손에는 없다):
+ * 다섯 장 21 3:2, 여섯 장 2:1, 일곱 장 이상 3:1. 6-7-8 또는 7-7-7: 섞이면 3:2, 같은 무늬 2:1, 스페이드 3:1.
+ * 슈퍼 보너스: 같은 무늬 7-7-7에 딜러 업카드도 같은 무늬 7이면 $5~$24 베팅에 $1,000, $25 이상에 $5,000.
+ */
+export function spanishBonus(h: Pick<BjHand, 'cards' | 'bet' | 'doubled' | 'fromSplit'>, up: Card): { name: string; mult: number; flat?: number } | null {
+  if (h.doubled || h.fromSplit || handTotal(h.cards).total !== 21) return null;
+  const n = h.cards.length;
+  let best: { name: string; mult: number; flat?: number } | null = null;
+  const take = (b: { name: string; mult: number; flat?: number }) => { if (!best || (b.flat ?? b.mult * h.bet) > (best.flat ?? best.mult * h.bet)) best = b; };
+  if (n === 3) {
+    const r = h.cards.map(c => rankOf(c)).sort((a, b) => a - b);
+    const s = h.cards.map(suitOf);
+    const is678 = r[0] === 6 && r[1] === 7 && r[2] === 8, is777 = r[0] === 7 && r[2] === 7;
+    if (is678 || is777) {
+      const suited = s[0] === s[1] && s[1] === s[2];
+      const kind = is777 ? '7-7-7' : '6-7-8';
+      if (is777 && suited && rankOf(up) === 7 && suitOf(up) === s[0] && h.bet >= 5) take({ name: 'super', mult: 0, flat: h.bet >= 25 ? 5000 : 1000 });
+      else if (suited && s[0] === 0) take({ name: kind + ' spades', mult: 3 });
+      else if (suited) take({ name: kind + ' suited', mult: 2 });
+      else take({ name: kind, mult: 1.5 });
+    }
+  }
+  if (n === 5) take({ name: '5-card 21', mult: 1.5 });
+  else if (n === 6) take({ name: '6-card 21', mult: 2 });
+  else if (n >= 7) take({ name: '7-card 21', mult: 3 });
+  return best;
 }
 
 export interface RoundLog { player: Card[][]; dealer: Card[]; net: number; }

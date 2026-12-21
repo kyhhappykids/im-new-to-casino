@@ -1,9 +1,9 @@
 // 실버 랜턴 블랙잭 테이블 한 자리. 엔진(src/games/blackjack.ts)을 한 단계씩 움직이며 그린다.
 // 흐름: 바이인 → 베팅 → 딜 → (인슈어런스) → 플레이어 행동 → 딜러 → 정산 → 다시 베팅 … → 컬러 업 → 현실 영수증
-import { Card, cardStr, Shoe } from '../core/cards';
+import { Card, cardStr } from '../core/cards';
 import { Xoshiro128, cryptoSeed } from '../core/rng';
 import {
-  Action, actionEvs, BjRules, BlackjackRound, buildStrategy, handTotal, isBlackjack, LANTERN_RULES,
+  Action, actionEvs, BjRules, BlackjackRound, buildStrategy, handTotal, isBlackjack, LANTERN_RULES, makeShoe,
 } from '../games/blackjack';
 import { basicStrategyDecider } from '../games/blackjackDecider';
 import { el, sleep } from './dom';
@@ -70,7 +70,8 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   root.append(chipLayer, cardLayer, ui);
 
   const rng = new Xoshiro128(cryptoSeed());
-  const shoe = new Shoe(RULES.decks, RULES.penetration, rng);
+  const shoe = makeShoe(RULES, rng);
+  const SIZE = shoe.size;
   const S = buildStrategy(RULES);
   const coachPick = basicStrategyDecider(RULES);
 
@@ -107,18 +108,19 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   }
 
   function drawHud() {
-    const left = Math.max(0, shoe.remaining - Math.round(RULES.decks * 52 * (1 - RULES.penetration)));
+    const left = RULES.csm ? SIZE : Math.max(0, shoe.remaining - Math.round(SIZE * (1 - RULES.penetration)));
     hud.innerHTML = '';
     hud.append(
       line(t('rail'), money(rail)), line(t('wallet'), money(wallet.cash)), line(t('yourBet'), money(currentBetTotal())),
-      el('div', '', `${t('shoe')}: ${t('cardsLeft', { n: left })}`),
+      el('div', '', RULES.csm ? (lang === 'ko' ? '연속 셔플 기계: 판마다 섞는다' : 'Continuous shuffler: every hand') : `${t('shoe')}: ${t('cardsLeft', { n: left })}`),
     );
     const bar = el('div', 'shoebar'); const fill = el('i');
-    fill.style.width = `${(100 * left) / (RULES.decks * 52 * RULES.penetration)}%`;
+    fill.style.width = RULES.csm ? '100%' : `${(100 * left) / (SIZE * RULES.penetration)}%`;
     bar.append(fill); hud.append(bar);
   }
   function line(a: string, b: string) { const d = el('div', '', a); d.append(el('b', '', b)); return d; }
   function currentBetTotal() { return round ? round.hands.reduce((s, h) => s + h.bet, 0) + round.insurance : bet; }
+  const lammers: { x: number; y: number; amt: number }[] = [];
 
   function drawRail() {
     railBox.innerHTML = '';
@@ -150,10 +152,16 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       const n = round.hands.length;
       round.hands.forEach((h, i) => {
         const hx = handX(i, n);
-        spots.push({ amt: h.doubled ? h.bet / 2 : h.bet, x: hx, y: seat.y });
-        if (h.doubled) spots.push({ amt: h.bet / 2, x: hx + 40, y: seat.y + 22 });
+        const paidDouble = h.doubled && h.bet > h.unit - 1e-9 && h.bet >= 2 * h.unit - 1e-9;
+        spots.push({ amt: paidDouble ? h.bet - h.unit : h.bet, x: hx, y: seat.y });
+        if (paidDouble) spots.push({ amt: h.unit, x: hx + 40, y: seat.y + 22 });
+        if (h.free > 0) lammers.push({ x: hx + (h.bet > 0 ? 40 : 0), y: seat.y + (h.bet > 0 ? 22 : 0), amt: h.free });
       });
       if (round.insurance) spots.push({ amt: round.insurance, x: seat.x, y: 316 });
+    }
+    for (const lm of lammers.splice(0)) { // 프리 벳: 하우스가 대신 건 노란 래머
+      const d = el('div', 'lammer', lang === 'ko' ? '공짜' : 'FREE'); d.style.left = `${lm.x}px`; d.style.top = `${lm.y}px`; chipLayer.append(d);
+      const lab = el('div', 'betlabel', money(lm.amt)); lab.style.left = `${lm.x}px`; lab.style.top = `${lm.y + 26}px`; chipLayer.append(lab);
     }
     for (const sp of spots) {
       if (sp.amt <= 0) continue;
@@ -264,12 +272,14 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     if (round.phase !== 'player') return;
     const legal = round.legal();
     const best = coachOn ? coachPick(round.context()) : null;
-    const extra = round.current.bet;
-    const can = (a: Action) => legal.includes(a) && (a === 'double' || a === 'split' ? rail >= extra : true);
-    const mk = (a: Action, k: Key, sig: Key) => btn(t(k), best === a ? 'hint' : '', () => void act(a), t(sig), can(a));
+    const extra = round.current.unit;
+    const can = (a: Action) => legal.includes(a) && (a === 'double' || a === 'split' ? round!.isFree(a) || rail >= extra : true);
+    const ko = lang === 'ko';
+    const mk = (a: Action, k: Key, sig: Key) => btn(t(k) + (round!.isFree(a) ? (ko ? ' (공짜)' : ' (free)') : ''), best === a ? 'hint' : '', () => void act(a), t(sig), can(a));
     const r1 = el('div', 'row'); r1.append(mk('hit', 'hit', 'sigHit'), mk('stand', 'stand', 'sigStand'));
     const r2 = el('div', 'row'); r2.append(mk('double', 'double', 'sigDouble'), mk('split', 'split', 'sigSplit'));
     actions.append(r1, r2);
+    if (legal.includes('surrender')) { const r3 = el('div', 'row'); r3.append(btn(ko ? '항복 (절반 돌려받기)' : 'Surrender (half back)', best === 'surrender' ? 'hint' : '', () => void act('surrender'), ko ? '말로: “서렌더”' : 'say “surrender”', true)); actions.append(r3); }
   }
 
   function drawCoach() {
@@ -308,7 +318,8 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   async function startRound() {
     busy = true; coachNote = '';
     lastBet = bet;
-    if (shoe.needsShuffle) { say(t('shuffle'), 1600); sfx('card_shuffle'); await sleep(1700); shoe.reshuffle(); }
+    if (RULES.csm) shoe.reshuffle();
+    else if (shoe.needsShuffle) { say(t('shuffle'), 1600); sfx('card_shuffle'); await sleep(1700); shoe.reshuffle(); }
     round = new BlackjackRound(shoe, RULES, bet);
     bet = 0;
     stats.rounds++;
@@ -361,7 +372,8 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       stats.mistakes++; stats.missCost += loss;
       coachNote = t('mistake', { amt: money(round2(loss)) });
     } else coachNote = t('good');
-    if (a === 'double' || a === 'split') { rail -= round.current.bet; sfx('chip_bet'); }
+    if ((a === 'double' || a === 'split') && !round.isFree(a)) { rail -= round.current.unit; sfx('chip_bet'); }
+    else if (a === 'double' || a === 'split') { sfx('chip_bet'); coachNote += (lang === 'ko' ? ' 하우스가 공짜 래머를 놓았다.' : ' The house puts down a free lammer.'); }
     if (a === 'split') {
       // 둘째 카드는 새 손으로 옮겨 간다: 화면의 카드도 이름을 바꿔 그대로 쓴다
       const hi = round.active; const n = round.hands.length;
@@ -393,7 +405,10 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       stats.handle += h.bet;
       const net = h.net ?? 0;
       if (h.result === 'blackjack') lines.push(t('rBlackjack', { amt: money(net) }));
+      else if (h.result === 'win' && h.bonus) lines.push((lang === 'ko' ? `보너스 21 (${h.bonus})! +` : `Bonus 21 (${h.bonus})! +`) + money(net));
       else if (h.result === 'win') lines.push(t('rWin', { amt: money(net) }));
+      else if (h.result === 'push' && RULES.variant === 'freebet' && handTotal(round.dealer).total === 22) lines.push(lang === 'ko' ? '딜러 22: 푸시' : 'Dealer 22: push');
+      else if (h.result === 'surrender') lines.push(lang === 'ko' ? `항복: −${money(-net)}` : `Surrender: −${money(-net)}`);
       else if (h.result === 'push') lines.push(t('rPush'));
       else if (h.result === 'bust') lines.push(t('rBust', { amt: money(-net) }));
       else lines.push(t('rLose', { amt: money(-net) }));

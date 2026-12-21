@@ -23,12 +23,14 @@ export class Shoe {
   private cards: Card[] = [];
   private pos = 0;
   private cutAt = 0;
-  constructor(public readonly decks: number, public readonly penetration: number, private rng: Rng) {
+  /** spanish: 스패니시 21 덱(10을 뺀 48장) */
+  constructor(public readonly decks: number, public readonly penetration: number, private rng: Rng, public readonly spanish = false) {
     this.reshuffle();
   }
+  get size() { return this.decks * (this.spanish ? 48 : 52); }
   reshuffle() {
     this.cards = [];
-    for (let d = 0; d < this.decks; d++) for (let c = 0; c < 52; c++) this.cards.push(c);
+    for (let d = 0; d < this.decks; d++) for (let c = 0; c < 52; c++) if (!this.spanish || rankOf(c) !== 10) this.cards.push(c);
     shuffle(this.cards, this.rng);
     this.pos = 0;
     this.cutAt = Math.floor(this.cards.length * this.penetration);

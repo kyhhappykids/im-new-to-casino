@@ -134,7 +134,7 @@ def on_curve(r, deg):
     return CX + r * math.cos(math.radians(deg)), CY + r * math.sin(math.radians(deg))
 
 
-def blackjack(house='SILVER LANTERN', pays='3 TO 2', h17=False, placard_lines=(('$5 MIN · $500 MAX', 20), ('Blackjack pays 3 to 2', 15)), felt=('#0f5e3c', '#073523'), tray=None):
+def blackjack(house='SILVER LANTERN', pays='3 TO 2', h17=False, placard_lines=(('$5 MIN · $500 MAX', 20), ('Blackjack pays 3 to 2', 15)), felt=('#0f5e3c', '#073523'), tray=None, rule=None, ins='INSURANCE PAYS 2 TO 1'):
     # Seat 1 (first base) is on the dealer's left, which is the screen's right; seat 7 (third base) is at the left.
     seats_deg = [34 + i * 18.6667 for i in range(7)]
     seats = []
@@ -145,10 +145,10 @@ def blackjack(house='SILVER LANTERN', pays='3 TO 2', h17=False, placard_lines=((
     o.append(arc_path('bjpays', CX, CY, 352, 150, 30))
     o.append(arc_text('bjpays', f'BLACKJACK PAYS {pays}', 30, GOLD, 5))
     o.append(arc_path('dealerrule', CX, CY, 384, 150, 30))
-    o.append(arc_text('dealerrule', 'DEALER MUST HIT SOFT 17' if h17 else 'DEALER MUST DRAW TO 16 AND STAND ON ALL 17s', 16, CREAM, 3, SANS, 800))
+    o.append(arc_text('dealerrule', rule or ('DEALER MUST HIT SOFT 17' if h17 else 'DEALER MUST DRAW TO 16 AND STAND ON ALL 17s'), 16, CREAM, 3, SANS, 800))
     o.append(f'<path d="{band(418, 452, 127, 53)}" fill="none" stroke="{GOLD}" stroke-width="2.5"/>')
     o.append(arc_path('ins', CX, CY, 441, 150, 30))
-    o.append(arc_text('ins', 'INSURANCE PAYS 2 TO 1', 22, GOLD, 6))
+    o.append(arc_text('ins', ins, 22 if len(ins) < 26 else 17, GOLD, 6 if len(ins) < 26 else 3))
     for i, d in enumerate(seats_deg):
         x, y = on_curve(640, d)
         cx_, cy_ = on_curve(510, d)
@@ -478,6 +478,12 @@ def main():
     out['blackjack_aurelian'] = blackjack('THE AURELIAN', '3 TO 2', True, (('$25 MIN · $5,000 MAX', 18), ('Blackjack pays 3 to 2', 15)), ('#3b1e5a', '#1d0c30'), ['#1f7a3f', '#1c1a1d', '#5b2a86', '#e07a1f', '#c9b037', '#8a8f98'])
     out['blackjack_aurelian_party'] = blackjack('THE AURELIAN · PARTY PIT', '6 TO 5', True, (('$15 MIN · $1,000 MAX', 18), ('Blackjack pays 6 to 5', 15)), ('#14405e', '#0a2236'), ['#b3242b', '#1f7a3f', '#1c1a1d', '#5b2a86', '#e07a1f', '#c9b037'])
     out['blackjack_fremont_shop'] = blackjack('COPPER CORNER', '6 TO 5', True, (('$1 MIN · $25 MAX', 20), ('Blackjack pays 6 to 5', 15)), ('#2e5a1f', '#16300c'), ['#f2efe8', '#b3242b', '#1f7a3f', '#1c1a1d', '#5b2a86', '#e07a1f'])
+    PAR = ['#f2efe8', '#b3242b', '#1f7a3f', '#1c1a1d', '#5b2a86', '#e07a1f']
+    out['blackjack_paradise_pool'] = blackjack('PARADISE · POOLSIDE', '6 TO 5', True, (('$25 MIN · $1,000 MAX', 18), ('Continuous shuffle', 15)), ('#0f6b72', '#06393d'), PAR)
+    out['blackjack_paradise_spanish21'] = blackjack('PARADISE · SPANISH 21', '3 TO 2', True, (('$15 MIN · $1,000 MAX', 18), ('Player 21 always wins', 15)), ('#7a1a22', '#3d0b10'), PAR,
+                                                    rule='PLAYER 21 ALWAYS WINS · DEALER HITS SOFT 17', ins='5-CARD 21 PAYS 3 TO 2 · 6-7-8 · 7-7-7 BONUS')
+    out['blackjack_paradise_freebet'] = blackjack('PARADISE · FREE BET', '3 TO 2', True, (('$15 MIN · $1,000 MAX', 18), ('Dealer 22 pushes', 15)), ('#1d4f2a', '#0c2914'), PAR,
+                                                  rule='FREE DOUBLES ON 9 10 11 · FREE SPLITS EXCEPT 10s', ins='DEALER 22 PUSHES ALL BETS')
     out['mini_baccarat_aurelian'] = mini_baccarat()
     out['craps_silver_lantern'] = craps()
     out['craps_golden_spur'] = craps('$5 MIN · $2,000 MAX', 'GOLDEN SPUR · 10x ODDS', ('#5a2a14', '#2e1206'))
