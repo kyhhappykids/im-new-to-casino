@@ -183,5 +183,15 @@
 "ST-key": "art/store/key_visual.png",
 "BG-lantern_exterior_day": "art/bg/lantern_exterior_day.png",
 "BG-fremont_street_day": "art/bg/fremont_street_day.png",
-"BG-gaming_control": "art/bg/gaming_control.png"
+"BG-gaming_control": "art/bg/gaming_control.png",
+"BG-lantern_school": "art/bg/lantern_school.png",
+"CC-10": "art/chapters/ch10.png",
+"CC-11": "art/chapters/ch11.png",
+"CC-12": "art/chapters/ch12.png",
+"CC-13": "art/chapters/ch13.png",
+"CC-14": "art/chapters/ch14.png",
+"CC-15": "art/chapters/ch15.png",
+"CC-16": "art/chapters/ch16.png",
+"CC-17": "art/chapters/ch17.png",
+"CC-18": "art/chapters/ch18.png"
 }

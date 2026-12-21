@@ -9,12 +9,24 @@ import { buyin, button, chipPile, L, makeSay, railSelector, receipt, tr } from '
 const ROLLS_PER_HOUR = 100;
 export interface CrapsVenue { svg: string; header: string; rules: CrapsRules; min: number; max: number; ratedEdge: number; compRate: number; buyins: number[]; oddsText: L; }
 /** 실버 랜턴: $5, 3-4-5배 오즈. 크랩스는 1.5%로 평가 (라인 + 약간의 플레이스 가정, 게임 속 정책) */
+/** 장 미션용 갈고리. 블랙잭의 BjHooks와 같은 방식 */
+export interface CrapsHooks {
+  status?(): string;
+  /** 놓기 전에 불린다. false면 놓지 않는다 */
+  onPlace?(kind: BetKind, amount: number): boolean | void;
+  /** 매 롤이 정산된 뒤. before/after는 퍽 상태, bets는 롤 직전에 걸려 있던 베팅 */
+  onRoll?(info: { roll: [number, number]; before: number | null; after: number | null; bets: CrapsBet[]; net: number; maxOdds: (b: CrapsBet) => number }): void;
+}
 export const SILVER_LANTERN_CRAPS: CrapsVenue = {
   svg: 'craps_silver_lantern', header: 'SILVER LANTERN · CRAPS $5 · 3-4-5x ODDS', rules: RULES_345, min: 5, max: 1000, ratedEdge: 0.015, compRate: 0.3, buyins: [200, 300, 500],
   oddsText: { en: 'Max 3x on 4/10, 4x on 5/9, 5x on 6/8.', ko: '4·10은 3배, 5·9는 4배, 6·8은 5배까지.' },
 };
 
 type Zone = [number, number, number, number];
+export const GOLDEN_SPUR_CRAPS: CrapsVenue = {
+  svg: 'craps_golden_spur', header: 'GOLDEN SPUR · CRAPS $5 · 10x ODDS', rules: { ...RULES_345, maxOdds: { 4: 10, 5: 10, 6: 10, 8: 10, 9: 10, 10: 10 } }, min: 5, max: 2000, ratedEdge: 0.015, compRate: 0.3, buyins: [200, 500, 1000],
+  oddsText: { en: 'Golden Spur allows 10x odds on every point.', ko: '골든 스퍼는 모든 포인트에 10배 오즈까지.' },
+};
 interface Zones { [k: string]: Zone | unknown; puck: Record<string, [number, number]>; }
 
 const S = {
@@ -54,7 +66,7 @@ function call(a: number, b: number, before: number | null): L {
   return { en: `${s}${hard.en}.`, ko: `${s}${hard.ko}.` };
 }
 
-export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: CrapsVenue = SILVER_LANTERN_CRAPS) {
+export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, V: CrapsVenue = SILVER_LANTERN_CRAPS, H: CrapsHooks = {}) {
   const MIN = V.min, MAX = V.max, RATED_EDGE = V.ratedEdge, COMP_RATE = V.compRate;
   stage.innerHTML = '';
   const root = el('div', 'screen felt'); stage.append(root);
@@ -67,7 +79,8 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   root.append(hit, chips, ui);
   const hud = el('div', 'hud small craps'); const msg = el('div', 'msg'); const railBox = el('div', 'railchips'); const actions = el('div', 'actions craps');
   const dice = el('div', 'dicebox');
-  ui.append(hud, msg, railBox, actions, dice);
+  const missionBox = el('div', 'missionbox craps');
+  ui.append(hud, msg, railBox, actions, dice, missionBox);
   const say = makeSay(msg);
 
   const rng = new Xoshiro128(cryptoSeed());
@@ -97,6 +110,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     if ((k === 'come' || k === 'dontCome') && table.point === null) { say(tr(S.comeNeedsPoint), 2500); return; }
     const now = (pending.get(k) ?? 0) + sel.value + table.bets.filter(b => b.kind === k && !b.point).reduce((a, b) => a + b.amount, 0);
     if (now > MAX) { say(tr(S.overMax)); return; }
+    if (H.onPlace?.(k, sel.value) === false) return;
     if ((k === 'place6' || k === 'place8') && (now % 6 !== 0)) say(tr(S.placeUnit), 2200);
     pending.set(k, (pending.get(k) ?? 0) + sel.value);
     rail -= sel.value; sfx('chip_bet'); draw();
@@ -140,6 +154,8 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     const r1 = el('div', 'row');
     r1.append(button('?', 'small', () => say(tr(S.coach) + ': ' + tr(S.coachText), 7000)), button(tr(S.odds), '', addOdds, !busy && table.point !== null), button(tr(S.roll), 'gold', () => void doRoll(), !busy), button(tr(S.leave), 'red', () => leave(), !busy && table.point === null));
     actions.append(r1);
+    missionBox.style.display = H.status ? '' : 'none';
+    if (H.status) missionBox.textContent = H.status();
   }
 
   function showDice(a: number, b: number) {
@@ -166,6 +182,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
       if (!live) continue;
       stats.expected += bt.amount * perRollEdge(bt.kind, edges);
     }
+    const snapshot = table.bets.map(b => ({ ...b }));
     const outs = table.roll([a, b]);
     stats.rounds++;
     sfx('chip_pot', 0.4);
@@ -177,6 +194,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
       else if (o.result === 'push' && !stillUp) rail += o.bet.amount;
     }
     stats.result += net;
+    H.onRoll?.({ roll: [a, b], before, after: table.point, bets: snapshot, net, maxOdds: bt => bt.amount * (V.rules.maxOdds[bt.point ?? 0] ?? 0) });
     say(tr(call(a, b, before)) + (net ? `  ${net > 0 ? '+' : '−'}${money(Math.abs(net))}` : ''), 2400);
     await sleep(900);
     busy = false; draw();

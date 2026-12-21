@@ -12,7 +12,7 @@ import { hasMission, missionDone, startMission } from './missions';
 
 const MANIFEST = ART as Record<string, string>;
 const tx = (x: Text) => (lang === 'ko' ? x.ko : x.en);
-const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney' };
+const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', dusty: '14_dusty', priya: '07_priya', oscar: '29_oscar', joy: '15_joy', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney' };
 const EXTRA: Record<string, string> = { grandma: 'EX-grandma_slots', cashier: 'EX-cage_clerk', pit: 'EX-pitboss', dealer: 'EX-dealer_f', driver: 'EX-limo_driver' };
 
 const UI = {
@@ -23,7 +23,8 @@ const UI = {
   retry: { en: 'Go back to Chapter 8', ko: '8장으로 돌아가기' }, startMission: { en: 'Start the mission', ko: '미션 시작' },
 };
 
-function chapterLabel(ch: Chapter) { return ch.part === 0 ? tx(UI.prologue) : lang === 'ko' ? `${ch.part}부 ${ch.no}장` : `Part ${ch.part} · ${tx(UI.chapter)} ${ch.no}`; }
+/** 장 번호는 전체 통틀어 센다: 1부 1~9장, 2부 10~18장 … (기획서 표) */
+function chapterLabel(ch: Chapter) { const n = (ch.part - 1) * 9 + ch.no; return ch.part === 0 ? tx(UI.prologue) : lang === 'ko' ? `${ch.part}부 ${n}장` : `Part ${ch.part} · ${tx(UI.chapter)} ${n}`; }
 
 /** 장 목록 */
 export function storyMenu(stage: HTMLElement, onBack: () => void) {
@@ -73,7 +74,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
 
   // 장 카드
   const card = el('div', 'chcard');
-  const ccId = `CC-${String(ch.part === 0 ? 0 : ch.no).padStart(2, '0')}`;
+  const ccId = `CC-${String(ch.part === 0 ? 0 : (ch.part - 1) * 9 + ch.no).padStart(2, '0')}`;
   const ccImg = el('img') as HTMLImageElement; ccImg.src = MANIFEST[ccId] ?? ''; ccImg.onerror = () => ccImg.remove();
   card.append(ccImg, el('div', 'cclabel', chapterLabel(ch)), el('div', 'cctitle', tx(ch.title)));
   s.append(card);

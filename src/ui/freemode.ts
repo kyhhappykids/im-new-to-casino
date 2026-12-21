@@ -1,11 +1,10 @@
 // 자유 모드: 라스베이거스 카지노 4곳, 방마다 최소 베팅과 입장 문턱. 지갑은 따로 저장한다.
 // 니나의 40배 규칙을 켜면 "테이블 최소 × 40" (기계는 최대 베팅 한 판 × 40)이 있어야 앉는다. 끄면 한 판 베팅만 있으면 된다.
 import { LANTERN_RULES, SIX_FIVE_RULES } from '../games/blackjack';
-import { RULES_345 } from '../games/craps';
 import { storage } from '../platform/storage';
 import { baccaratScreen } from './baccarat';
 import { blackjackScreen, BjVenue, SILVER_LANTERN_BJ } from './blackjack';
-import { crapsScreen, CrapsVenue, SILVER_LANTERN_CRAPS } from './craps';
+import { crapsScreen, SILVER_LANTERN_CRAPS, GOLDEN_SPUR_CRAPS } from './craps';
 import { el } from './dom';
 import { lang, money } from './i18n';
 import { AURELIAN_VP, classicSlotScreen, lanternSlotScreen, SILVER_LANTERN_VP, videoPokerScreen } from './machines';
@@ -29,10 +28,6 @@ const AUR_PARTY: BjVenue = { svg: 'blackjack_aurelian_party', header: 'THE AUREL
 const COPPER_BJ: BjVenue = { svg: 'blackjack_fremont_shop', header: 'COPPER CORNER · BLACKJACK $1–$25 · 6D H17 6:5', rules: SIX_FIVE_RULES, min: 1, max: 25, edge: 0.0203, ratedEdge: 0.025, compRate: 0.25, buyins: [40, 100, 200], house: { en: 'Copper Corner', ko: '코퍼 코너' } };
 const AUR_ROULETTE: RouletteVenue = { svg: 'roulette_triple_aurelian', wheel: 'triple', header: 'THE AURELIAN · ROULETTE 0/00/000 · $15 MIN', min: 15, maxStraight: 200, maxOutside: 5000, ratedEdge: 0.0769, compRate: 0.3, buyins: [600, 1000, 2000] };
 const GILDED_ROULETTE: RouletteVenue = { svg: 'roulette_single_gilded', wheel: 'single', header: 'THE AURELIAN GILDED ROOM · SINGLE ZERO · $100 MIN', min: 100, maxStraight: 1000, maxOutside: 20000, ratedEdge: 0.027, compRate: 0.35, buyins: [4000, 6000, 10000] };
-const SPUR_CRAPS: CrapsVenue = {
-  svg: 'craps_golden_spur', header: 'GOLDEN SPUR · CRAPS $5 · 10x ODDS', rules: { ...RULES_345, maxOdds: { 4: 10, 5: 10, 6: 10, 8: 10, 9: 10, 10: 10 } }, min: 5, max: 2000, ratedEdge: 0.015, compRate: 0.3, buyins: [200, 500, 1000],
-  oddsText: { en: 'Golden Spur allows 10x odds on every point.', ko: '골든 스퍼는 모든 포인트에 10배 오즈까지.' },
-};
 
 const T = (en: string, ko: string): L => ({ en, ko });
 export const CASINOS: Casino[] = [
@@ -49,7 +44,7 @@ export const CASINOS: Casino[] = [
   { id: 'golden_spur', name: T('Golden Spur', '골든 스퍼'), area: T('Downtown · Fremont Street', '다운타운 · 프리몬트 거리'),
     blurb: T('Dusty McCann’s old-school pit. Famous for 10x odds.', '더스티 맥캔의 옛날식 피트. 10배 오즈로 유명.'),
     rooms: [
-      { name: T('Craps', '크랩스'), min: 5, unit: 5, ruleUnit: 5, edge: 0.0141, rules: T('10x odds', '10배 오즈'), launch: (s, w, b) => void crapsScreen(s, w, b, SPUR_CRAPS) },
+      { name: T('Craps', '크랩스'), min: 5, unit: 5, ruleUnit: 5, edge: 0.0141, rules: T('10x odds', '10배 오즈'), launch: (s, w, b) => void crapsScreen(s, w, b, GOLDEN_SPUR_CRAPS) },
     ] },
   { id: 'copper_corner', name: T('Copper Corner', '코퍼 코너'), area: T('Downtown · Fremont Street', '다운타운 · 프리몬트 거리'),
     blurb: T('A tiny corner casino with $1 blackjack. Read the sign.', '1달러 블랙잭이 있는 모퉁이 소형 카지노. 표지판을 읽자.'),

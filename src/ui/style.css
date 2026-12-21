@@ -253,6 +253,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .room .need { font-size: 12px; color: #ffb0a8; font-weight: 800; }
 .room.locked { opacity: .55; cursor: not-allowed; }
 .missionbox { position: absolute; left: 16px; top: 156px; width: 300px; background: rgba(60,40,10,.9); border: 1px solid var(--gold); border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.4; color: #ffe9a8; font-weight: 700; white-space: pre-line; }
+.missionbox.craps { left: 946px; top: 468px; width: 262px; font-size: 12px; }
 .floormap { background: #1a1018; }
 .floormap .zone { position: absolute; background: rgba(255,255,255,.05); border: 2px dashed rgba(217,180,90,.45); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: var(--gold); cursor: pointer; }
 .floormap .zone:hover { background: rgba(255,255,255,.1); }

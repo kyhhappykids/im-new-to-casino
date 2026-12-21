@@ -410,7 +410,7 @@ def craps(limits='$5 MIN · $1,000 MAX', title='TABLE LIMITS · 3-4-5x ODDS', fe
     yy += 46
     o.append(text(px0 + pw / 2, yy + 40, 'PROPOSITION BETS', 13, GOLD_DIM, SANS, 800, spacing=4))
     o.append(text(px0 + pw / 2, yy + 62, 'one roll unless hardway', 12, CREAM, SANS, 600, spacing=1, extra='fill-opacity=".6"'))
-    o.append(placard(60, 610, [(limits, 16)], 300, 60, title))
+    o.append(placard(940, 590, [(limits, 15)], 276, 54, title))
     zones['size'] = [W, H]
     zones['puck'] = {'off': [170, by + 36], **{str(n): [bx + k * bw + bw / 2, by + 14] for k, (n, _) in enumerate(nums)}}
     zones['note'] = 'One end of a double-end table, seen from the pass line. Props sit in the middle of a real table; here they are on the right.'

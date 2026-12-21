@@ -22,7 +22,7 @@ mkdirSync('docs/script', { recursive: true });
 const parts = new Map<number, string[]>();
 for (const ch of CHAPTERS) {
   const out = parts.get(ch.part) ?? ['# ' + (ch.part === 0 ? 'Prologue' : `Part ${ch.part}`), '', '원문(영어)과 한국어를 나란히 둔다. 게임 데이터는 `src/story/`. `npm run script:md`로 다시 만든다.'];
-  out.push('', `## ${ch.part === 0 ? 'Prologue' : `Chapter ${ch.no}`} — ${ch.title.en} / ${ch.title.ko}`, '', `레슨: ${ch.lessons.join(', ') || '없음'} · 미션: ${ch.mission.ko}`);
+  out.push('', `## ${ch.part === 0 ? 'Prologue' : `Chapter ${(ch.part - 1) * 9 + ch.no}`} — ${ch.title.en} / ${ch.title.ko}`, '', `레슨: ${ch.lessons.join(', ') || '없음'} · 미션: ${ch.mission.ko}`);
   lines(ch.lines, out);
   parts.set(ch.part, out);
 }

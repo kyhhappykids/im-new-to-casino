@@ -5,6 +5,9 @@ import { BJ_LESSONS } from '../lessons/blackjack';
 import { makeTest } from '../lessons';
 import type { Question } from '../lessons';
 import { blackjackScreen, BjHooks, SILVER_LANTERN_BJ } from './blackjack';
+import { crapsScreen, CrapsHooks, GOLDEN_SPUR_CRAPS, SILVER_LANTERN_CRAPS, CrapsVenue } from './craps';
+import { CRAPS_COME_PLACE, CRAPS_CREW, CRAPS_ODDS, ROULETTE_BETS } from '../lessons/tables';
+import type { BetKind } from '../games/craps';
 import { el } from './dom';
 import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
@@ -107,6 +110,48 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p1c2: (stage, back) => cageGame(stage, back),
   p1c3: (stage, back) => signsGame(stage, back),
   p1c9: (stage, back) => certQuiz(stage, back),
+
+  // ---- 2부
+  p2c1: (stage, back) => quizMission(stage, back, 'p2c1', () => CRAPS_CREW.bank.slice(0, 8), { pass: 8, title: T('Craps crew · {n} / {t}', '크랩스 크루 · {n} / {t}') }),
+  // 11장: 패스 라인을 걸고 30번 굴리기
+  p2c2: (stage, back) => crapsMission(stage, back, 'p2c2', SILVER_LANTERN_CRAPS, finish => {
+    let n = 0;
+    return {
+      status: () => f(T('Mission: 30 rolls with a pass line bet working.\nRolls: {n} / 30', '미션: 패스 라인을 건 채로 30번 굴리기.\n굴린 횟수: {n} / 30'), { n }),
+      onRoll: i => { if (i.bets.some(b => b.kind === 'pass')) n++; if (n >= 30) finish(true, T('Thirty rolls on the line. You know the rhythm now: come-out, point, decision.', '라인에 걸고 30번. 이제 리듬을 안다: 컴아웃, 포인트, 결정.')); },
+    };
+  }),
+  // 12장: 포인트 다섯 번 연속 최대 오즈
+  p2c3: (stage, back) => crapsMission(stage, back, 'p2c3', SILVER_LANTERN_CRAPS, finish => {
+    let streak = 0;
+    return {
+      status: () => f(T('Mission: full odds behind the pass line on 5 points in a row (3-4-5x).\nStreak: {n} / 5', '미션: 포인트 5번 연속 패스 라인 뒤 최대 오즈(3-4-5배).\n연속: {n} / 5'), { n: streak }),
+      onRoll: i => {
+        // 포인트가 정해진 상태에서 굴린 롤: 그 순간 패스 라인 오즈가 최대였는지 본다. 포인트가 끝나는 롤에서 센다.
+        if (i.before === null) return;
+        const line = i.bets.find(b => b.kind === 'pass' && b.point);
+        if (!line) { streak = 0; return; }
+        const full = (line.odds ?? 0) >= i.maxOdds(line);
+        if (!full) { streak = 0; return; }
+        if (i.after === null) { streak++; if (streak >= 5) finish(true, T('Five points with full odds. Most of your money on the table had no house edge at all.', '포인트 다섯 번 모두 최대 오즈. 테이블 위 돈 대부분이 하우스 엣지 없이 걸려 있었다.')); }
+      },
+    };
+  }),
+  p2c4: (stage, back) => drillMission(stage, back, 'p2c4', [CRAPS_ODDS, CRAPS_COME_PLACE], { count: 20, mistakes: 0, seconds: 10, title: T('Base dealer drill · {n} / {t}', '베이스 딜러 연습 · {n} / {t}') }),
+  p2c5: (stage, back) => drillMission(stage, back, 'p2c5', [ROULETTE_BETS], { count: 20, mistakes: 0, seconds: 10, title: T('Roulette payouts · {n} / {t}', '룰렛 지급 · {n} / {t}') }),
+  p2c6: (stage, back) => wheelSigns(stage, back),
+  // 16장: 골든 스퍼에서 가운데 베팅 없이 60번
+  p2c7: (stage, back) => crapsMission(stage, back, 'p2c7', GOLDEN_SPUR_CRAPS, finish => {
+    let n = 0;
+    const CENTER: BetKind[] = ['any7', 'anyCraps', 'yo', 'aceDeuce', 'aces', 'boxcars', 'hard4', 'hard6', 'hard8', 'hard10', 'big6', 'big8', 'field'];
+    return {
+      status: () => f(T('Mission: 60 rolls at the Golden Spur. Line, odds, come and place bets only: nothing in the middle, no field, no Big 6/8.\nRolls: {n} / 60', '미션: 골든 스퍼에서 60번. 라인·오즈·컴·플레이스만: 가운데·필드·빅 6/8 금지.\n굴린 횟수: {n} / 60'), { n }),
+      onPlace: k => { if (CENTER.includes(k)) { finish(false, T('Dusty pays his electric bill with that bet. Line and odds only.', '더스티가 그 베팅으로 전기 요금을 낸다. 라인과 오즈만.')); return false; } },
+      onRoll: i => { if (i.bets.length) n++; if (n >= 60) finish(true, T('Sixty rolls and not a dollar in the middle. Dusty says you are no fun at all, and means it as a compliment.', '60번 동안 가운데에 1달러도 안 걸었다. 더스티는 “재미없는 손님”이라며, 칭찬으로 말했다.')); },
+    };
+  }),
+  p2c8: (stage, back) => drillMission(stage, back, 'p2c8', [CRAPS_ODDS, CRAPS_COME_PLACE, ROULETTE_BETS], { count: 20, mistakes: 2, seconds: 12, title: T('Dealer audition · {n} / {t}', '딜러 오디션 · {n} / {t}') }),
+  p2c9: (stage, back) => pastPost(stage, back),
 };
 
 function budgetSetup(stage: HTMLElement, back: () => void) {
@@ -250,6 +295,160 @@ function certQuiz(stage: HTMLElement, back: () => void) {
       };
       opts.append(b);
     });
+  }
+  show();
+}
+
+
+// ---------------------------------------------------------------- 2부: 크랩스 테이블 미션
+function crapsMission(stage: HTMLElement, back: () => void, id: string, venue: CrapsVenue, hooks: (finish: (ok: boolean, text: Txt) => void) => CrapsHooks) {
+  const wallet = { cash: 200 };
+  let ended = false;
+  const retry = () => crapsMission(stage, back, id, venue, hooks);
+  const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete(id); setTimeout(() => result(stage, ok, text, back, retry), 900); };
+  void crapsScreen(stage, wallet, () => { if (!ended) finish(false, T('You left the table before finishing.', '끝내기 전에 일어섰다.')); }, { ...venue, buyins: [200] }, hooks(finish));
+}
+
+// ---------------------------------------------------------------- 고정 문제 퀴즈
+function quizMission(stage: HTMLElement, back: () => void, id: string, make: () => Question[], o: { pass: number; title: L }) {
+  const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
+  const qs = make().map(q => shuffleChoices(q, r)).sort(() => r() - 0.5);
+  let k = 0, score = 0;
+  function show() {
+    stage.innerHTML = '';
+    const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+    const q = qs[k];
+    s.append(el('div', 'proto', f(o.title, { n: k + 1, t: qs.length })), el('h3', 'question', tr(q.q)));
+    const opts = el('div', 'options'); s.append(opts);
+    q.choices.forEach((c, i) => {
+      const b = el('button', 'btn option', tr(c));
+      b.onclick = () => {
+        if (i === q.answer) { score++; sfx('chip_bet'); } else sfx('ui_click');
+        k++;
+        if (k < qs.length) show();
+        else { const ok = score >= o.pass; if (ok) complete(id); result(stage, ok, f(T('Score {s} / {t}. {p} to pass.', '점수 {s} / {t}. {p}개 이상 통과.'), { s: score, t: qs.length, p: o.pass }), back, () => quizMission(stage, back, id, make, o)); }
+      };
+      opts.append(b);
+    });
+  }
+  show();
+}
+function shuffleChoices(q: Question, r: () => number): Question {
+  const idx = q.choices.map((_, i) => i).sort(() => r() - 0.5);
+  return { ...q, choices: idx.map(i => q.choices[i]), answer: idx.indexOf(q.answer) };
+}
+
+// ---------------------------------------------------------------- 지급 연습: 레슨 생성기 문제를 시간 제한 안에
+function drillMission(stage: HTMLElement, back: () => void, id: string, lessons: { generate?: (r: () => number) => Question }[], o: { count: number; mistakes: number; seconds: number; title: L }) {
+  const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
+  const gens = lessons.filter(l => l.generate);
+  let k = 0, wrong = 0; let timer = 0;
+  const retry = () => drillMission(stage, back, id, lessons, o);
+  function end(ok: boolean) {
+    clearInterval(timer);
+    if (ok) complete(id);
+    result(stage, ok, ok
+      ? f(T('{t} payouts, {w} mistake(s). Smooth hands, clean math.', '지급 {t}개, 실수 {w}개. 손도 계산도 깔끔했다.'), { t: o.count, w: wrong })
+      : f(T('{w} mistakes. Allowed: {m}. Slow down and say the payout before you pay it.', '실수 {w}개. 허용: {m}개. 천천히, 지급액을 먼저 말하고 지급하자.'), { w: wrong, m: o.mistakes }), back, retry);
+  }
+  function answer(ok: boolean) {
+    clearInterval(timer);
+    if (!ok) { wrong++; sfx('ui_click'); } else sfx('chip_bet');
+    if (wrong > o.mistakes) { end(false); return; }
+    k++;
+    if (k >= o.count) end(true); else show();
+  }
+  function show() {
+    stage.innerHTML = '';
+    const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+    const q = shuffleChoices(gens[Math.floor(r() * gens.length)].generate!(r), r);
+    let left = o.seconds;
+    const clock = el('div', 'proto');
+    const tick = () => { clock.textContent = f(o.title, { n: k + 1, t: o.count }) + ' · ' + f(T('{s}s · mistakes {w}/{m}', '{s}초 · 실수 {w}/{m}'), { s: left, w: wrong, m: o.mistakes }); };
+    tick();
+    s.append(clock, el('h3', 'question', tr(q.q)));
+    const opts = el('div', 'options'); s.append(opts);
+    q.choices.forEach((c, i) => { const b = el('button', 'btn option', tr(c)); b.onclick = () => answer(i === q.answer); opts.append(b); });
+    const back2 = el('button', 'btn', tr(T('Stop', '그만하기'))); back2.onclick = () => { clearInterval(timer); back(); }; s.append(back2);
+    timer = window.setInterval(() => { left--; if (left <= 0) answer(false); else tick(); }, 1000);
+  }
+  show();
+}
+
+// ---------------------------------------------------------------- 15장: 룰렛 휠 고르기
+function wheelSigns(stage: HTMLElement, back: () => void) {
+  const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
+  const NAMES = [T('Downtown', '다운타운'), T('Center Strip', '스트립 중심가'), T('Locals casino', '현지인 카지노')];
+  let round = 0, good = 0;
+  function show() {
+    stage.innerHTML = '';
+    const s = el('div', 'screen menuscreen'); stage.append(s);
+    s.append(el('div', 'proto', f(T('{c} · casino {n} of 3', '{c} · 카지노 {n} / 3'), { c: tr(NAMES[round]), n: round + 1 })),
+      el('h3', 'question', tr(T('You will bet $25 a spin either way. Which wheel?', '어차피 한 번에 $25를 건다. 어느 휠?'))));
+    // 싱글 제로 휠 하나는 항상 $25 최소 이하로 들어갈 수 있게. 나머지는 더 싼 최소의 더블·트리플
+    const opts = [
+      { zeros: 1, min: [10, 25][Math.floor(r() * 2)] },
+      { zeros: 2, min: [5, 10, 15][Math.floor(r() * 3)] },
+      { zeros: 3, min: [5, 10][Math.floor(r() * 2)] },
+    ];
+    // 세 번 중 한 번은 싱글 제로가 최소 $100이라 못 들어간다: 그때 정답은 더블 제로
+    const singleTooHigh = round === 2;
+    if (singleTooHigh) opts[0].min = 100;
+    const best = singleTooHigh ? 1 : 0;
+    const order = [0, 1, 2].sort(() => r() - 0.5);
+    const row = el('div', 'signrow'); s.append(row);
+    for (const i of order) {
+      const g = opts[i]; const d = el('button', 'tablesign pick');
+      for (const line of [`ROULETTE`, g.zeros === 1 ? 'SINGLE ZERO 0' : g.zeros === 2 ? 'DOUBLE ZERO 0 · 00' : 'TRIPLE ZERO 0 · 00 · 000', `$${g.min} MIN INSIDE`, `$${g.min} MIN OUTSIDE`]) d.append(el('div', '', line));
+      d.onclick = () => {
+        if (i === best) { good++; sfx('chip_bet'); } else sfx('ui_click');
+        round++;
+        if (round >= 3) {
+          const ok = good === 3; if (ok) complete('p2c6');
+          result(stage, ok, ok ? T('Count the green, read the minimum, and skip any wheel you cannot afford to play properly.', '초록을 세고, 최소를 읽고, 제대로 할 수 없는 휠은 건너뛴다.')
+            : T('Fewest zeros wins, as long as the minimum fits your $25 bet. A $100 single-zero wheel is not for a $25 bettor.', '최소 베팅이 $25 안에 들어가는 한 제로가 적은 휠이 이긴다. 최소 $100 싱글 제로는 $25 손님용이 아니다.'), back, () => wheelSigns(stage, back));
+        } else show();
+      };
+      row.append(d);
+    }
+  }
+  show();
+}
+
+// ---------------------------------------------------------------- 18장: 뒤늦은 베팅 잡기
+function pastPost(stage: HTMLElement, back: () => void) {
+  const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
+  const COLORS = [T('Pink', '분홍'), T('Brown', '갈색'), T('Green', '초록'), T('Blue', '파랑')];
+  const ROUNDS = 6; let round = 0, good = 0;
+  function show() {
+    stage.innerHTML = '';
+    const s = el('div', 'screen menuscreen'); stage.append(s);
+    const win = Math.floor(r() * 36) + 1;
+    const cheat = r() < 0.6 ? Math.floor(r() * 4) : -1;
+    s.append(el('div', 'proto', f(T('Roulette shift · spin {n} of {t}', '룰렛 근무 · 스핀 {n} / {t}'), { n: round + 1, t: ROUNDS })));
+    const log = el('div', 'freenote'); s.append(log);
+    const lines: string[] = [];
+    for (let i = 0; i < 4; i++) if (i !== cheat) { const n = Math.floor(r() * 36) + 1; lines.push(f(T('{c} chips: $5 on {n}', '{c} 칩: {n}에 $5'), { c: tr(COLORS[i]), n })); }
+    lines.push(tr(T('You: “No more bets.” (wave)', '나: “노 모어 벳.” (손짓)')));
+    lines.push(f(T('The ball drops into {w}.', '공이 {w}에 떨어진다.'), { w: win }));
+    if (cheat >= 0) lines.push(f(T('{c} chips: $5 slides onto {w}.', '{c} 칩: {w} 위로 $5가 미끄러져 들어온다.'), { c: tr(COLORS[cheat]), w: win }));
+    log.textContent = lines.join('\n'); log.style.whiteSpace = 'pre-line';
+    s.append(el('h3', 'question', tr(T('What do you do?', '어떻게 할까?'))));
+    const opts = el('div', 'options'); s.append(opts);
+    const choices: [L, boolean][] = [
+      [T('Mark the number and pay the table', '숫자를 표시하고 지급한다'), cheat < 0],
+      ...COLORS.map((c, i): [L, boolean] => [f(T('That {c} bet doesn’t play. Call the floor.', '{c} 베팅은 무효. 플로어를 부른다.'), { c: tr(c) }) as unknown as L, cheat === i]),
+    ];
+    for (const [label, right] of choices) {
+      const b = el('button', 'btn option', typeof label === 'string' ? label : tr(label));
+      b.onclick = () => {
+        if (right) { good++; sfx('chip_bet'); } else sfx('ui_click');
+        round++;
+        if (round >= ROUNDS) { const ok = good === ROUNDS; if (ok) complete('p2c9'); result(stage, ok, ok ? T('Six spins, no late chips paid, and no honest player accused.', '스핀 여섯 번, 늦은 칩은 하나도 지급하지 않았고 정직한 손님을 의심하지도 않았다.') : f(T('{g} of {t} right. Only a chip that lands after the ball drops is a past post.', '{t}개 중 {g}개 정답. 공이 떨어진 뒤 놓인 칩만 패스트 포스팅이다.'), { g: good, t: ROUNDS }), back, () => pastPost(stage, back)); }
+        else show();
+      };
+      opts.append(b);
+    }
   }
   show();
 }

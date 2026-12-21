@@ -1,7 +1,8 @@
 import { INTRO_LESSONS } from './intro';
 import { BJ_LESSONS } from './blackjack';
+import { TABLE_LESSONS } from './tables';
 import type { Lesson } from './types';
-export const LESSONS: Lesson[] = [...INTRO_LESSONS, ...BJ_LESSONS];
+export const LESSONS: Lesson[] = [...INTRO_LESSONS, ...BJ_LESSONS, ...TABLE_LESSONS];
 export const LESSON_BY_ID: Record<string, Lesson> = Object.fromEntries(LESSONS.map(l => [l.id, l]));
 export * from './types';
 export { HELPLINE } from './intro';
