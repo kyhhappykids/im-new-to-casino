@@ -11,6 +11,7 @@ import { AURELIAN_VP, BIG_TOP_DW, classicSlotScreen, DESERT_STAR_DW, DESERT_STAR
 import { bigSixScreen, bingoScreen, BURRO_LIVE_KENO, BURRO_VIDEO_KENO, kenoScreen, slotTournamentScreen } from './part3games';
 import { RULES_345 } from '../games/craps';
 import { pokerScreen } from './poker';
+import { PARADISE_FREEBET, PARADISE_POOL_BJ, PARADISE_S21, paiGowScreen, threeCardScreen, uthScreen } from './part4games';
 import { BIG_TOP_STADIUM, rouletteScreen, RouletteVenue, SILVER_LANTERN_ROULETTE } from './roulette';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
@@ -108,7 +109,24 @@ export const CASINOS: Casino[] = [
       { name: T('Slot tournament', '슬롯 토너먼트'), min: 20, unit: 20, ruleUnit: 5, edge: 0.375, rules: T('$20 entry · $2,500 prizes for 200 players', '참가비 $20 · 200명에 상금 $2,500'), launch: (s, w, b) => void slotTournamentScreen(s, w, () => b()) },
       { name: T('Lucky Lantern slot', '럭키 랜턴 슬롯'), min: 0.2, unit: 0.2, ruleUnit: 1, edge: 0.1086, rules: T('1¢ · 20 lines', '1센트 · 20라인'), launch: (s, w, b) => void lanternSlotScreen(s, w, b) },
     ] },
+  { id: 'paradise', name: T('Paradise', '파라다이스'), area: T('Mid-Strip · party resort', '스트립 중앙 · 파티 리조트'),
+    blurb: T('A dayclub pool, a pit of blackjack cousins and poker table games.', '데이클럽 풀장, 블랙잭 사촌들과 포커 테이블 게임의 피트.'),
+    rooms: [
+      { name: T('Poolside blackjack', '풀사이드 블랙잭'), min: 25, unit: 25, ruleUnit: 25, edge: 0.0199, rules: T('6:5 · H17 · continuous shuffler', '6:5 · H17 · 연속 셔플'), launch: (s, w, b) => void blackjackScreen(s, w, b, PARADISE_POOL_BJ) },
+      { name: T('Spanish 21', '스패니시 21'), min: 15, unit: 15, ruleUnit: 15, edge: 0.0091, rules: T('No tens · 21 always wins · bonuses', '10 없음 · 21 항상 승리 · 보너스'), launch: (s, w, b) => void blackjackScreen(s, w, b, PARADISE_S21) },
+      { name: T('Free Bet blackjack', '프리 벳 블랙잭'), min: 15, unit: 15, ruleUnit: 15, edge: 0.0112, rules: T('Free doubles and splits · dealer 22 pushes', '공짜 더블·스플릿 · 딜러 22 푸시'), launch: (s, w, b) => void blackjackScreen(s, w, b, PARADISE_FREEBET) },
+      { name: T('Three Card Poker', '쓰리 카드 포커'), min: 10, unit: 20, ruleUnit: 10, edge: 0.0337, rules: T('Q-6-4 · Pair Plus 1-3-6-30-40', 'Q-6-4 · 페어 플러스 1-3-6-30-40'), launch: (s, w, b) => void threeCardScreen(s, w, b) },
+      { name: T('Ultimate Texas Hold’em', '얼티밋 텍사스 홀덤'), min: 10, unit: 20, ruleUnit: 10, edge: 0.0219, rules: T('2.19% of the Ante with perfect play', '완벽한 전략에서 앤티의 2.19%'), launch: (s, w, b) => void uthScreen(s, w, b) },
+      { name: T('Pai Gow Poker', '파이고우 포커'), min: 25, unit: 25, ruleUnit: 25, edge: 0.0273, rules: T('5% commission · about 41% pushes', '수수료 5% · 푸시 약 41%'), launch: (s, w, b) => void paiGowScreen(s, w, b) },
+    ] },
+  { id: 'belle_riviera', name: T('Belle Riviera', '벨 리비에라'), area: T('The Strip · since 1959', '스트립 · 1959년부터'),
+    blurb: T('Palm-lined drive, blue tiles, thirty poker tables.', '야자수 진입로, 파란 타일, 포커 테이블 서른 개.'),
+    rooms: [
+      { name: T('Poker room: $1/$2 No-Limit', '포커룸: $1/$2 노리밋'), min: 100, unit: 100, ruleUnit: 2.5, edge: 0, rake: true, rules: T('Rake 10% up to $5 · no flop, no drop', '레이크 10% 최대 $5 · 플랍 없으면 안 뗌'), launch: (s, w, b) => void pokerScreen(s, w, b, { logo: 'BELLE RIVIERA', header: 'BELLE RIVIERA POKER ROOM · $1/$2 NO-LIMIT HOLD’EM · RAKE 10% TO $5' }) },
+      { name: T('Blackjack', '블랙잭'), min: 15, unit: 15, ruleUnit: 15, edge: 0.0043, rules: T('3:2 · S17 · 6 decks', '3:2 · S17 · 6덱'), launch: (s, w, b) => void blackjackScreen(s, w, b, BR_BJ) },
+    ] },
 ];
+const BR_BJ: BjVenue = { ...SILVER_LANTERN_BJ, header: 'BELLE RIVIERA · BLACKJACK $15–$2,000 · 6D S17 DAS 3:2', min: 15, max: 2000, buyins: [600, 800, 1000], house: { en: 'Belle Riviera', ko: '벨 리비에라' } };
 
 const UI = {
   title: T('Vegas free mode', '베이거스 자유 모드'), wallet: T('Your wallet', '지갑'), rule: T('Nina’s 40x rule', '니나의 40배 규칙'),

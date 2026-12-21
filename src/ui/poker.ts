@@ -48,15 +48,17 @@ export function rakeFor(pot: number, sawFlop: boolean): { rake: number; drop: nu
   return { rake: Math.min(RAKE_CAP, Math.floor(pot * RAKE_PCT)), drop: pot >= JACKPOT_AT ? JACKPOT_DROP : 0 };
 }
 
-export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void) {
+export interface PokerOpts { logo?: string; header?: string; status?(): string; onHand?(i: { rounds: number; stack: number; buy: number }): void; }
+export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, o: PokerOpts = {}) {
   stage.innerHTML = '';
   const root = el('div', 'screen pokerroom'); stage.append(root);
   const felt = el('div', 'pokerfelt'); root.append(felt);
-  felt.append(el('div', 'feltlogo', 'THE AURELIAN'));
+  felt.append(el('div', 'feltlogo', o.logo ?? 'THE AURELIAN'));
   const boardEl = el('div', 'board'); const potEl = el('div', 'pot'); felt.append(boardEl, potEl);
   const seatsEl: HTMLElement[] = [];
   const msg = el('div', 'msg'); const actions = el('div', 'pactions'); const coach = el('div', 'coachbox pcoach'); const hud = el('div', 'hud small'); const top = el('div', 'topbtns');
-  root.append(msg, actions, coach, hud, top);
+  const missionBox = el('div', 'missionbox'); missionBox.style.display = 'none';
+  root.append(msg, actions, coach, hud, top, missionBox);
   const say = (s: string, ms = 1800) => { msg.textContent = s; msg.classList.add('show'); setTimeout(() => msg.classList.remove('show'), ms); };
 
   const seed = cryptoSeed(); const rng = new Rng(seed);
@@ -201,17 +203,20 @@ export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, 
     stats.rounds++; stats.result += hero.stack - start;
     between = true; await sleep(fast ? 5 : 600); draw();
     hand = null;
+    o.onHand?.({ rounds: stats.rounds, stack: hero.stack, buy });
+    if (o.status) { missionBox.style.display = ''; missionBox.textContent = o.status(); }
   }
 
   function leave() {
     const hero = table.seats.find(x => x.seat === HERO)!;
     const take = hero.stack;
     receipt(root, {
-      header: 'THE AURELIAN POKER ROOM · $1/$2 NO-LIMIT HOLD’EM',
+      header: o.header ?? 'THE AURELIAN POKER ROOM · $1/$2 NO-LIMIT HOLD’EM',
       rounds: stats.rounds, perHour: HANDS_PER_HOUR, roundsLabel: S.hands,
       handle: buy, result: stats.result, expected: stats.rakePaid, expectedNote: f(S.expectedNote, { r: money(stats.rakePaid) }) + (tipped ? (lang === 'ko' ? ` · 딜러 팁 ${money(tipped)}` : ` · dealer tips ${money(tipped)}`) : ''),
       theoEdge: (COMP_PER_HOUR * stats.rounds / HANDS_PER_HOUR) / Math.max(1, buy), compRate: 1, theoNote: S.theoNote,
     }, () => { wallet.cash += take; onExit(); });
   }
   between = true; draw();
+  if (o.status) { missionBox.style.display = ''; missionBox.textContent = o.status(); }
 }

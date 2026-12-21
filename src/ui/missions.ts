@@ -13,6 +13,9 @@ import { bingoScreen, BURRO_LIVE_KENO, BURRO_VIDEO_KENO, kenoScreen, slotTournam
 import { DESERT_STAR_DW, lanternSlotScreen, videoPokerScreen } from './machines';
 import { BIG_TOP_STADIUM, rouletteScreen } from './roulette';
 import { el } from './dom';
+import { PART4_LESSONS, POOL_CSM, S21_BASICS } from '../lessons/part4';
+import { PARADISE_FREEBET, paiGowScreen, threeCardScreen, uthScreen } from './part4games';
+import { pokerScreen } from './poker';
 import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
@@ -205,6 +208,99 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     });
   },
   p3c9: (stage, back) => fieldExam(stage, back),
+
+  // ---- 4부
+  p4c1: (stage, back) => drillMission(stage, back, 'p4c1', [POOL_CSM], { count: 15, mistakes: 1, seconds: 12, title: T('Poolside payouts · {n} / {t}', '풀사이드 지급 · {n} / {t}') }),
+  p4c2: (stage, back) => drillMission(stage, back, 'p4c2', [S21_BASICS], { count: 15, mistakes: 1, seconds: 14, title: T('Spanish 21 payouts · {n} / {t}', '스패니시 21 지급 · {n} / {t}') }),
+  p4c3: (stage, back) => {
+    const wallet = { cash: 600 }; let ended = false; let mistakes = 0, rounds = 0;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p4c3'); result(stage, ok, text, back, () => RUNNERS.p4c3(stage, back)); };
+    void blackjackScreen(stage, wallet, () => { if (!ended) finish(false, T('You left before 30 hands.', '30판 전에 일어섰다.')); }, { ...PARADISE_FREEBET, buyins: [600] }, {
+      status: () => f(T('Mission: 30 hands of Free Bet, at most 2 strategy mistakes.\nHands {r} / 30 · mistakes {m}', '미션: 프리 벳 30판, 전략 실수 2개 이하.\n{r} / 30판 · 실수 {m}'), { r: rounds, m: mistakes }),
+      onDecision: d => { if (d.best !== d.chosen) mistakes++; if (mistakes > 2) finish(false, T('Three mistakes. Take the free doubles on 9–11 and the free splits; the coach shows which.', '실수 셋. 9~11의 공짜 더블과 공짜 스플릿을 챙기자. 코치가 알려 준다.')); },
+      onRound: r => { rounds = r.rounds; if (rounds >= 30) finish(true, f(T('Thirty hands, {m} mistake(s). You took what was free and respected the 22.', '30판, 실수 {m}개. 공짜는 챙기고 22는 존중했다.'), { m: mistakes })); },
+    });
+  },
+  p4c4: (stage, back) => {
+    let hands = 0, wrong = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p4c4'); result(stage, ok, text, back, () => RUNNERS.p4c4(stage, back)); };
+    void threeCardScreen(stage, { cash: 600 }, () => { if (!ended) finish(false, T('You left before 50 hands.', '50판 전에 일어섰다.')); }, undefined, {
+      status: () => f(T('Mission: 50 hands, Q-6-4 rule, no Pair Plus on this 1-3-6-30-40 table.\nHands {h} / 50 · misplays {w}', '미션: 50판, Q-6-4 규칙, 이 1-3-6-30-40 테이블에서 페어 플러스 금지.\n{h} / 50판 · 잘못된 판단 {w}'), { h: hands, w: wrong }),
+      onHand: i => {
+        hands++; if (!i.correct) wrong++;
+        if (i.pp > 0) finish(false, T('Pair Plus on a flush-pays-3 table: 7.28%. Read the flush line first.', '플러시 3 테이블의 페어 플러스: 7.28%. 플러시 줄부터 읽자.'));
+        else if (wrong > 2) finish(false, T('Too many misplays. Q-6-4 or better: play. Worse: fold.', '잘못된 판단이 많다. Q-6-4 이상 플레이, 그보다 나쁘면 폴드.'));
+        else if (hands >= 50) finish(true, f(T('Fifty hands, {w} misplay(s), no Pair Plus. That is the 2% version of this game.', '50판, 잘못된 판단 {w}개, 페어 플러스 없음. 이 게임의 2% 버전이다.'), { w: wrong }));
+      },
+    });
+  },
+  p4c5: (stage, back) => {
+    let hands = 0, missed = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p4c5'); result(stage, ok, text, back, () => RUNNERS.p4c5(stage, back)); };
+    void uthScreen(stage, { cash: 800 }, () => { if (!ended) finish(false, T('You left before 30 hands.', '30판 전에 일어섰다.')); }, {
+      status: () => f(T('Mission: 30 hands; 4x before the flop with every ace and every pair of 3s or better.\nHands {h} / 30 · missed 4x {m}', '미션: 30판, 에이스 전부와 3 이상 페어에서 플랍 전 4배.\n{h} / 30판 · 놓친 4배 {m}'), { h: hands, m: missed }),
+      onHand: i => {
+        hands++; if (i.shouldPre && i.raise !== 4) missed++;
+        if (missed > 1) finish(false, T('Twice you checked a 4x hand. Forget the poker table: the dealer never folds.', '4배 손을 두 번 체크했다. 포커 테이블은 잊자. 딜러는 폴드하지 않는다.'));
+        else if (hands >= 30) finish(true, T('Thirty hands, raised early and big. You played the dealer, not the people.', '30판, 일찍 크게 레이즈했다. 사람이 아니라 딜러를 상대했다.'));
+      },
+    });
+  },
+  p4c6: (stage, back) => {
+    let hands = 0, pushes = 0, fouls = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p4c6'); result(stage, ok, text, back, () => RUNNERS.p4c6(stage, back)); };
+    void paiGowScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before 20 hands.', '20판 전에 일어섰다.')); }, {
+      status: () => f(T('Mission: 20 hands, no foul, at least 5 pushes.\nHands {h} / 20 · pushes {p} · foul attempts {x}', '미션: 20판, 파울 없이, 푸시 5번 이상.\n{h} / 20판 · 푸시 {p} · 파울 시도 {x}'), { h: hands, p: pushes, x: fouls }),
+      onHand: i => {
+        hands++; if (i.result === 'push') pushes++; fouls = i.fouls;
+        if (hands >= 20) finish(fouls === 0 && pushes >= 5, fouls ? T('A foul is caught by the dealer; at a real table the hand would be set the house way or lost. Five cards must beat two.', '파울은 딜러가 잡는다. 실제 테이블이라면 하우스 웨이로 다시 세팅되거나 진다. 다섯 장이 두 장을 이겨야 한다.')
+          : pushes >= 5 ? f(T('Twenty hands, {p} pushes, no fouls. A slow, cheap hour. Mr. Okafor approves.', '20판, 푸시 {p}번, 파울 없음. 느리고 싼 한 시간. 오카포 씨가 인정한다.'), { p: pushes }) : T('Fewer than five pushes. Try the house way: a pair in front turns losses into pushes.', '푸시가 다섯 번이 안 된다. 하우스 웨이를 써 보자. 앞 손의 페어가 패배를 푸시로 바꾼다.'));
+      },
+    });
+  },
+  p4c7: (stage, back) => {
+    let ended = false; let last = { rounds: 0, stack: 0, buy: 0 };
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p4c7'); result(stage, ok, text, back, () => RUNNERS.p4c7(stage, back)); };
+    void pokerScreen(stage, { cash: 300 }, () => { if (!ended) finish(last.rounds >= 60 && last.stack >= last.buy / 2, last.rounds >= 60 ? (last.stack >= last.buy / 2 ? T('Two hours and you kept at least half. Grace owes you nothing; you owe her nothing.', '두 시간, 절반 이상 지켰다. 그레이스에게 빚진 것도, 받을 것도 없다.') : T('Down more than half. Grace said: get up and buy her a coffee.', '절반 넘게 잃었다. 그레이스 말대로 일어나 커피를 사자.')) : T('Two hours is about 60 hands.', '두 시간은 약 60판이다.')); }, {
+      logo: 'BELLE RIVIERA', header: 'BELLE RIVIERA POKER ROOM · $1/$2 NO-LIMIT HOLD’EM · RAKE 10% TO $5',
+      status: () => f(T('Mission: two hours (60 hands) and keep at least half your buy-in.\nHands {h} / 60', '미션: 두 시간(60판), 바이인의 절반 이상 지키기.\n{h} / 60판'), { h: last.rounds }),
+      onHand: i => { last = i; if (i.stack < i.buy / 2) finish(false, T('Down half. Get up and buy Grace a coffee: that was the deal.', '절반을 잃었다. 일어나서 그레이스에게 커피를 사자. 그게 약속이었다.')); else if (i.rounds >= 60) finish(true, T('Sixty hands, more than half your chips. You folded like an adult.', '60판, 칩 절반 이상. 어른처럼 폴드했다.')); },
+    });
+  },
+  p4c8: (stage, back) => quizMission(stage, back, 'p4c8', () => {
+    const r = new Xoshiro128(cryptoSeed()); const R = () => r.next();
+    const jabs: Question[] = [
+      { q: T('Sydney: “Can I take a picture of you in your name tag? For Daddy?”', '시드니: “명찰 단 너 사진 찍어도 돼? 아빠 보여 드리게?”'), choices: [T('“Photos aren’t permitted at the table, ma’am.”', '“테이블에서는 사진 촬영이 안 됩니다, 손님.”'), T('“Go ahead, I don’t care.”', '“찍든지, 상관없어.”'), T('“Put that phone away or I walk.”', '“폰 치워, 아니면 나 간다.”')], answer: 0, why: T('Polite, true, and about the table.', '정중하고, 사실이고, 테이블 얘기다.') },
+      { q: T('Sydney: “Did you ever pay Victor back?”', '시드니: “빅터한테 갚긴 했어?”'), choices: [T('“Insurance, ma’am? The dealer shows an ace.”', '“인슈어런스 하시겠습니까? 딜러 업카드가 에이스입니다.”'), T('“Every cent, early. Ask him.”', '“한 푼도 안 빼고, 기한 전에. 물어봐.”'), T('“That’s none of your business.”', '“네가 상관할 일 아니야.”')], answer: 0, why: T('The dealer’s job is the game. Not one word about the marker.', '딜러의 일은 게임이다. 마커 얘기는 한마디도.') },
+      { q: T('Sydney: “You were always weird.”', '시드니: “넌 원래 이상했어.”'), choices: [T('“Thank you for playing. Good luck this afternoon.”', '“함께해 주셔서 감사합니다. 즐거운 오후 되세요.”'), T('“And you were always mean.”', '“넌 원래 못됐었고.”'), T('Say nothing and turn away.', '아무 말 없이 돌아선다.')], answer: 0, why: T('Thank the player; the table stays yours.', '손님에게 인사하면 테이블은 내 것으로 남는다.') },
+    ];
+    const pays: Question[] = [];
+    for (let i = 0; i < 7; i++) {
+      const bet = [500, 600, 750, 1000, 1500, 2000, 2500][Math.floor(R() * 7)];
+      const bj = R() < 0.5;
+      const right = bj ? bet * 1.5 : bet;
+      pays.push({ q: bj ? T(`Cabana, 3:2. Sydney has blackjack on $${bet.toLocaleString()}. Pay:`, `카바나 3:2. 시드니가 $${bet.toLocaleString()}에 블랙잭. 지급액은?`) : T(`Cabana. Sydney’s $${bet.toLocaleString()} wins 20 to 19. Pay:`, `카바나. 시드니의 $${bet.toLocaleString()}가 20 대 19로 이겼다. 지급액은?`),
+        choices: [right, bj ? bet * 1.2 : bet * 1.5, bj ? bet : bet * 2].map(v => T('$' + v.toLocaleString(), '$' + v.toLocaleString())), answer: 0, why: T(bj ? '3 to 2.' : 'Even money.', bj ? '3 대 2.' : '1 대 1.') });
+    }
+    return [...jabs, ...pays];
+  }, { pass: 10, title: T('Cabana four · {n} / {t}', '4번 카바나 · {n} / {t}') }),
+  p4c9: (stage, back) => {
+    const exam = () => {
+      const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
+      const qs: Question[] = [...PART4_LESSONS.flatMap(l => makeTest(l, r).slice(0, 2)), ...makeTest(PART4_LESSONS[3], r).slice(2, 4)].slice(0, 20);
+      quizMission(stage, back, 'p4c9', () => qs, { pass: 16, title: T('Card-table exam · {n} / {t}', '카드 테이블 시험 · {n} / {t}') });
+    };
+    stage.innerHTML = '';
+    const sc = el('div', 'screen menuscreen lesson'); stage.append(sc);
+    sc.append(el('div', 'proto', tr(T('Belle Riviera satellite · $55 + $10', '벨 리비에라 새틀라이트 · $55 + $10'))), el('h3', 'question', tr(T('Before you sit down, your plan is…', '앉기 전에 정한 계획은?'))));
+    const opts = el('div', 'options'); sc.append(opts);
+    const plans: [L, boolean][] = [[T('$65 from the jar, once. If I bust, I stand up.', '저금통에서 65달러, 한 번. 떨어지면 일어선다.'), true], [T('$65, and re-enter until I win the seat.', '65달러, 자리를 딸 때까지 재참가.'), false], [T('Whatever it takes; it is only poker.', '얼마가 들든. 포커일 뿐인데.'), false]];
+    for (const [txt, ok] of plans.sort(() => Math.random() - 0.5)) {
+      const b = el('button', 'btn option', tr(txt));
+      b.onclick = () => { if (ok) { sfx('chip_bet'); exam(); } else result(stage, false, T('Re-entry is how a $65 evening becomes a $260 evening. Decide the budget first.', '재참가는 65달러 저녁을 260달러 저녁으로 만드는 방법이다. 예산부터 정하자.'), back, () => RUNNERS.p4c9(stage, back)); };
+      opts.append(b);
+    }
+  },
 };
 
 function budgetSetup(stage: HTMLElement, back: () => void) {

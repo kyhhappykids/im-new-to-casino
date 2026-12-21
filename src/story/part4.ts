@@ -8,8 +8,8 @@ import { Chapter } from './types';
 export const P4C1: Chapter = {
   id: 'p4c1', part: 4, no: 1,
   title: { en: 'Paradise Pool', ko: '파라다이스 풀' },
-  lessons: [],
-  mission: { en: 'Deal a weekend shift at the pool without a single payout mistake.', ko: '풀사이드 주말 근무를 지급 실수 없이 마치기.' },
+  lessons: ['pool_csm'],
+  mission: { en: 'Pay 15 poolside payouts (6:5 blackjacks, wins, insurance) with at most one mistake.', ko: '풀사이드 지급 15개(6:5 블랙잭, 승리, 인슈어런스)를 실수 1개 이하로.' },
   lines: [
     { who: 'narr', bg: 'paradise_exterior',
       en: 'The middle of the Strip, Saturday, 10 a.m. Paradise: forty floors of glass, a pool deck the size of a city block, and a line for the dayclub that started at eight.',
@@ -72,8 +72,8 @@ export const P4C1: Chapter = {
 export const P4C2: Chapter = {
   id: 'p4c2', part: 4, no: 2,
   title: { en: 'Spanish 21', ko: '스패니시 21' },
-  lessons: [],
-  mission: { en: 'Pay every Spanish 21 bonus correctly for one shoe.', ko: '한 슈 동안 스패니시 21 보너스를 전부 맞게 지급하기.' },
+  lessons: ['s21_basics'],
+  mission: { en: 'Pay 15 Spanish 21 payouts and bonuses with at most one mistake.', ko: '스패니시 21 지급과 보너스 15개를 실수 1개 이하로.' },
   lines: [
     { who: 'narr', bg: 'paradise_pit',
       en: 'The card pit inside Paradise. Cool air, low lights, and a ring of tables that all look like blackjack and none of them are quite blackjack.',
@@ -133,8 +133,8 @@ export const P4C2: Chapter = {
 export const P4C3: Chapter = {
   id: 'p4c3', part: 4, no: 3,
   title: { en: 'Free Bet', ko: '프리 벳' },
-  lessons: [],
-  mission: { en: 'Explain the dealer-22 rule to three players and deal one shoe of Free Bet.', ko: '손님 세 명에게 딜러 22 규칙을 설명하고 프리 벳 한 슈 딜하기.' },
+  lessons: ['freebet_basics'],
+  mission: { en: 'Play 30 hands of Free Bet with at most two strategy mistakes.', ko: '프리 벳 30판, 전략 실수 2개 이하.' },
   lines: [
     { who: 'narr', bg: 'paradise_pit',
       en: 'Next table. A yellow sign, bigger than the others, with the word FREE on it three times.',
@@ -182,7 +182,7 @@ export const P4C3: Chapter = {
 export const P4C4: Chapter = {
   id: 'p4c4', part: 4, no: 4,
   title: { en: 'Three Cards', ko: '쓰리 카드' },
-  lessons: [],
+  lessons: ['tcp_basics', 'tcp_pairplus'],
   mission: { en: 'Play 50 hands of Three Card Poker with the Q-6-4 rule and no Pair Plus on the bad pay table.', ko: 'Q-6-4 규칙으로 쓰리 카드 포커 50판, 나쁜 배당표의 페어 플러스는 걸지 않기.' },
   lines: [
     { who: 'narr', bg: 'paradise_pit',
@@ -235,8 +235,8 @@ export const P4C4: Chapter = {
 export const P4C5: Chapter = {
   id: 'p4c5', part: 4, no: 5,
   title: { en: 'Hold’em vs the House', ko: '하우스와 하는 홀덤' },
-  lessons: [],
-  mission: { en: 'Play 30 hands of Ultimate Texas Hold’em and raise 4x with every pair and every ace.', ko: '얼티밋 텍사스 홀덤 30판, 모든 페어와 모든 에이스에서 4배 레이즈하기.' },
+  lessons: ['uth_basics'],
+  mission: { en: 'Play 30 hands of Ultimate Texas Hold’em and raise 4x before the flop with every ace and every pair of threes or better.', ko: '얼티밋 텍사스 홀덤 30판, 에이스 전부와 3 이상 페어 전부에서 플랍 전 4배 레이즈하기.' },
   lines: [
     { who: 'narr', bg: 'paradise_pit',
       en: 'Saturday. The ultimate Texas hold’em table has a waiting list. Half the people on it say they play poker at home.',
@@ -278,7 +278,7 @@ export const P4C5: Chapter = {
 export const P4C6: Chapter = {
   id: 'p4c6', part: 4, no: 6,
   title: { en: 'Pai Gow Poker', ko: '파이고우 포커' },
-  lessons: [],
+  lessons: ['paigow_basics'],
   mission: { en: 'Set 20 Pai Gow Poker hands without a foul and push at least five.', ko: '파이고우 포커 20판을 파울 없이 세팅하고 푸시 다섯 번 이상.' },
   lines: [
     { who: 'narr', bg: 'paradise_pit',
@@ -328,7 +328,7 @@ export const P4C6: Chapter = {
 export const P4C7: Chapter = {
   id: 'p4c7', part: 4, no: 7,
   title: { en: 'Belle Riviera', ko: '벨 리비에라' },
-  lessons: [],
+  lessons: ['poker_rake'],
   mission: { en: 'Play two hours of $1/$2 at the Belle Riviera and leave with at least half your buy-in.', ko: '벨 리비에라 $1/$2에서 두 시간 치고 바이인의 절반 이상 가지고 일어서기.' },
   lines: [
     { who: 'narr', bg: 'belle_riviera_exterior',
@@ -378,7 +378,7 @@ export const P4C8: Chapter = {
   id: 'p4c8', part: 4, no: 8,
   title: { en: 'Old Friends', ko: '옛 친구' },
   lessons: [],
-  mission: { en: 'Deal one hour at Sydney’s cabana table without a mistake, and without a single word about the marker.', ko: '시드니의 카바나 테이블에서 실수 없이, 마커 얘기 한마디 없이 한 시간 딜하기.' },
+  mission: { en: 'Deal Sydney’s cabana table: every payout right, and a professional answer to every jab.', ko: '시드니의 카바나 테이블 딜: 지급은 전부 맞게, 도발엔 전부 프로답게.' },
   lines: [
     { who: 'narr', bg: 'paradise_cabana',
       en: 'Saturday, 2 p.m. The private cabanas: a table, a dealer, a minimum of five hundred dollars, and a bottle service menu that does not list prices.',
@@ -428,8 +428,8 @@ export const P4C8: Chapter = {
 export const P4C9: Chapter = {
   id: 'p4c9', part: 4, no: 9,
   title: { en: 'Satellite', ko: '새틀라이트' },
-  lessons: [],
-  mission: { en: 'Enter the $65 satellite with a fixed budget, and stand up when your chips are gone.', ko: '정한 예산으로 65달러 새틀라이트에 나가고, 칩이 떨어지면 일어서기.' },
+  lessons: ['satellite'],
+  mission: { en: 'Set your satellite budget, then pass the card-table exam: 16 of 20.', ko: '새틀라이트 예산을 정하고, 카드 테이블 시험 20문제 중 16개 맞히기.' },
   lines: [
     { who: 'narr', bg: 'belle_riviera_tournament',
       en: 'Monday, 7 p.m. The tournament area of the Belle Riviera. A clock on every wall, ten tables, and a sign that says what everybody is playing for.',

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 350" width="250" height="350"><rect x="1.5" y="1.5" width="247" height="347" rx="16" fill="#FBF7EE" stroke="#D8CFBF" stroke-width="3"/>
+<g font-family="Georgia, serif" font-weight="700" fill="#63031B" font-size="26" text-anchor="middle"><text x="24" y="44" transform="rotate(0)" writing-mode="tb" letter-spacing="2">JOKER</text></g>
+<g transform="rotate(180 125 175)" font-family="Georgia, serif" font-weight="700" fill="#63031B" font-size="26" text-anchor="middle"><text x="24" y="44" writing-mode="tb" letter-spacing="2">JOKER</text></g>
+<g transform="translate(125 180)">
+<path d="M-70 10 C-60 -40 -30 -70 -10 -80 C-20 -50 -12 -20 0 0 C12 -20 20 -50 10 -80 C30 -70 60 -40 70 10 Z" fill="#63031B"/>
+<path d="M-70 10 C-55 -15 -40 -30 -10 -80 C-15 -45 -8 -18 0 0 Z" fill="#F7B04D"/>
+<path d="M70 10 C55 -15 40 -30 10 -80 C15 -45 8 -18 0 0 Z" fill="#1E5E3A"/>
+<circle cx="-70" cy="14" r="11" fill="#F7B04D" stroke="#7a5a10" stroke-width="2"/><circle cx="70" cy="14" r="11" fill="#F7B04D" stroke="#7a5a10" stroke-width="2"/><circle cx="-10" cy="-84" r="10" fill="#F7B04D" stroke="#7a5a10" stroke-width="2"/><circle cx="10" cy="-84" r="10" fill="#F7B04D" stroke="#7a5a10" stroke-width="2"/>
+<rect x="-78" y="10" width="156" height="18" rx="6" fill="#F7B04D" stroke="#7a5a10" stroke-width="2"/>
+</g></svg>

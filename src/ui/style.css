@@ -353,3 +353,26 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bingoboard .bcount { font-size: 16px; opacity: .85; }
 
 .lammer { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6b0, #f2c200 60%, #b88a00); color: #4a3300; font: 800 10px/40px var(--sans, sans-serif); text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.5); z-index: 3; }
+/* 4부 카드 테이블 (쓰리 카드, 얼티밋 홀덤, 파이고우) */
+.ctable { background: radial-gradient(ellipse at 50% 0%, #2a1c22, #0d0a0c 70%); }
+.ctable .cfelt { position: absolute; left: 330px; right: 260px; top: 8px; height: 470px; border-radius: 0 0 340px 340px / 0 0 230px 230px; background: radial-gradient(ellipse at 50% 20%, #1f6b47, #0b3a25 80%); border: 14px solid #4a2c1a; border-top: none; box-shadow: inset 0 0 40px rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.6); }
+.ctable.tcp .cfelt { background: radial-gradient(ellipse at 50% 20%, #1f3f8a, #0c1d48 80%); }
+.ctable.paigow .cfelt { background: radial-gradient(ellipse at 50% 20%, #1d5a36, #0a2c19 80%); }
+.ctable .ctitle { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font: 800 14px/1 var(--sans, sans-serif); letter-spacing: 4px; color: #f7b04d; opacity: .8; }
+.ctable .crow { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.ctable .crow.cr-dealer { top: 34px; } .ctable .crow.cr-board { top: 150px; } .ctable .crow.cr-player { top: 262px; }
+.ctable .ccard { width: 66px; height: 92px; border-radius: 6px; box-shadow: 0 3px 8px rgba(0,0,0,.45); transition: transform .15s; }
+.ctable .ccard.dim { opacity: .55; }
+.ctable .ccard.pick { cursor: pointer; } .ctable .ccard.pick.up { transform: translateY(-22px); box-shadow: 0 0 0 3px #f7b04d, 0 6px 14px rgba(0,0,0,.5); }
+.ctable .ccard.pick.hw:not(.up) { box-shadow: 0 0 0 2px rgba(159,224,181,.8), 0 3px 8px rgba(0,0,0,.45); }
+.ctable .chand { margin-left: 10px; padding: 4px 10px; border-radius: 10px; background: rgba(0,0,0,.45); color: #ffe9a8; font-weight: 800; font-size: 14px; }
+.ctable .pgset { display: flex; gap: 6px; align-items: center; } .ctable .pgset i { width: 22px; }
+.ctable .ccircles { position: absolute; left: 0; right: 0; top: 372px; display: flex; justify-content: center; gap: 26px; }
+.ctable .ccircle { position: relative; width: 92px; height: 92px; border-radius: 50%; border: 3px solid #e8c77a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 12px; color: #e8c77a; font-size: 12px; text-align: center; }
+.ctable .ccircle b { letter-spacing: 1px; } .ctable .ccircle span { font-size: 10px; opacity: .8; }
+.ctable .ccircle.live { cursor: pointer; background: rgba(255,233,168,.08); } .ctable .ccircle.live:hover { background: rgba(255,233,168,.18); }
+.ctable .ccircle .pile { position: absolute; left: 50%; top: 60px; }
+.ctable .csign { position: absolute; left: 16px; top: 12px; width: 296px; padding: 10px 14px; border-radius: 10px; background: #1a1012; border: 2px solid #b8913f; color: #f3e3b3; font: 700 12px/1.6 var(--sans, sans-serif); letter-spacing: 1px; text-align: center; }
+.ctable .csign div:first-child { font-size: 15px; color: #f7b04d; }
+.ctable .coachbox { bottom: 96px; }
+.ctable .msg { top: 480px; }
