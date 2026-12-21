@@ -424,9 +424,9 @@ export const P2C8: Chapter = {
   lessons: ['craps_etiquette'],
   mission: { en: 'Pass the dealer audition: 20 payouts from craps and roulette, no more than two mistakes.', ko: '딜러 오디션 통과: 크랩스·룰렛 지급 20개, 실수 2개 이하.' },
   lines: [
-    { who: 'narr', bg: 'lantern_pit',
-      en: 'Friday, 4 p.m. The real pit, a real table, and three people Lottie must deal to: Nina, Otis, and Dusty McCann, who drove two blocks to watch.',
-      ko: '금요일 오후 4시. 진짜 피트, 진짜 테이블, 그리고 로티가 딜해야 할 세 사람: 니나, 오티스, 그리고 두 블록을 차로 와서 구경하는 더스티 맥캔.' },
+    { who: 'narr', bg: 'lantern_school',
+      en: 'Friday, 4 p.m. The training room, swept and quiet, a fresh layout on the old table, and three people Lottie must deal to: Nina, Otis, and Dusty McCann, who drove two blocks to watch.',
+      ko: '금요일 오후 4시. 깨끗이 치운 조용한 연습실, 낡은 테이블에 새로 깐 레이아웃, 그리고 로티가 딜해야 할 세 사람: 니나, 오티스, 그리고 두 블록을 차로 와서 구경하는 더스티 맥캔.' },
     { who: 'otis', face: 'stern',
       en: 'We will be bad players. Rude, slow, wrong. Deal the game and keep it safe.',
       ko: '우린 나쁜 손님이 될 거다. 무례하고, 느리고, 틀리고. 게임을 진행하고 안전하게 지켜라.' },

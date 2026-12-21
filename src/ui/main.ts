@@ -45,3 +45,7 @@ function academyMenu() {
 }
 
 title();
+
+// ?debug: 개발용 훅 (컷인 미리보기)
+import { cutin as debugCutin } from './tablekit';
+if (typeof location !== 'undefined' && location.search.includes('debug')) (window as unknown as Record<string, unknown>).__cutin = debugCutin;

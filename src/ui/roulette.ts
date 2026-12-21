@@ -5,7 +5,7 @@ import { allowed, coverage, houseEdge, Pocket, RED, RouletteBet, spin, WheelType
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { buyin, button, chipPile, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
 
 const SPINS_PER_HOUR = 40;
 export interface RouletteVenue {
@@ -186,6 +186,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
       if (wins.includes(result)) { net += s.amount * payout; rail += s.amount * (payout + 1); } else net -= s.amount;
     }
     stats.rounds++; stats.result += net; past.push(result);
+    if (spots.some(sp => sp.bet.kind === 'straight' && coverage(sp.bet).wins.includes(result))) void cutin(ui, 'roulette_hit');
     say(net > 0 ? f(S.win, { n: String(result), amt: money(net) }) : net < 0 ? f(S.lose, { n: String(result), amt: money(-net) }) : f(S.even, { n: String(result) }), 2600);
     // 돌리 표시 후 지운다
     const cell = z.cells[String(result)];

@@ -21,7 +21,7 @@
 | `art/characters`, `art/bg` | 인물 시트 32장(니나 A·웨이·아마라·시드니 수정본), 스탠딩 76장, 배경 20장 — 검수 완료, 게임에 바로 뜬다 |
 | `assets/tables`, `chips` | 1차 테이블 레이아웃 6종 + 좌표, 룰렛 휠 3종, 실버 랜턴 칩 6종 |
 | `docs/art/phase1_step2` | 2차 그림 키트(완료): 배경 20장 + 스탠딩 76장 |
-| `docs/art/step3` | 3차 그림 키트 92장: 로티 딜러 의상, 2부 스탠딩·배경, CG 22, 컷인 8, 챕터 카드 19, 슬롯 22, 키 비주얼 (`python3 tools/art_kit_step3.py`) |
+| `docs/art/step3` | 3차 그림 키트 92장(들어옴, 다시 그릴 것은 REDO.txt): 로티 딜러 의상, 2부 스탠딩·배경, CG 22, 컷인 8, 챕터 카드 19, 슬롯 22, 키 비주얼 (`python3 tools/art_kit_step3.py`) |
 | `docs/art/phase2` | 2부 그림 목록: 배경 2장, 챕터 카드 9장, 스탠딩 11장(프리야·오스카·조이) |
 | `docs/script` | 대본 읽기용 사본 (`npm run script:md`) |
 

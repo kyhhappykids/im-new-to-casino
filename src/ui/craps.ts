@@ -4,7 +4,7 @@ import { BetKind, CrapsBet, CrapsRules, CrapsTable, exactEdges, rollDice, RULES_
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { buyin, button, chipPile, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
 
 const ROLLS_PER_HOUR = 100;
 export interface CrapsVenue { svg: string; header: string; rules: CrapsRules; min: number; max: number; ratedEdge: number; compRate: number; buyins: number[]; oddsText: L; }
@@ -194,6 +194,9 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
       else if (o.result === 'push' && !stillUp) rail += o.bet.amount;
     }
     stats.result += net;
+    const passBet = snapshot.find(bt => bt.kind === 'pass');
+    if (passBet && before !== null && a + b === before) void cutin(ui, 'hot_roll');
+    else if (passBet && before !== null && a + b === 7) void cutin(ui, 'seven_out');
     H.onRoll?.({ roll: [a, b], before, after: table.point, bets: snapshot, net, maxOdds: bt => bt.amount * (V.rules.maxOdds[bt.point ?? 0] ?? 0) });
     say(tr(call(a, b, before)) + (net ? `  ${net > 0 ? '+' : '−'}${money(Math.abs(net))}` : ''), 2400);
     await sleep(900);

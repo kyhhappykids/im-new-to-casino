@@ -8,7 +8,7 @@ import ART from '../story/art_manifest.json';
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { button, L, receipt, tr } from './tablekit';
+import { button, cutin, L, receipt, tr } from './tablekit';
 
 const MANIFEST = ART as Record<string, string>;
 /** 그림 파일이 실제로 있는지 한 번만 확인한다. 없으면 글자 자리표시를 쓴다 (매 스핀 404를 내지 않게) */
@@ -171,6 +171,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
     if (pay) sfx('chip_pot', 0.5);
     ui.coach.append(el('div', cost > 1e-9 ? 'bad' : 'good', cost > 1e-9 ? f(S.yourHold, { ev: evs[mask].toFixed(3), c: cost.toFixed(3) }) : '✓'));
     if (pay) say(`${tr(HAND_NAMES[h])}: ${pay}`, 1600);
+    if (h === 'royal') void cutin(stage, 'royal');
   }
   function cashOut() {
     const amt = credits * DENOM; credits = 0; draw();
@@ -224,6 +225,7 @@ export async function classicSlotScreen(stage: HTMLElement, wallet: { cash: numb
     for (let k = 0; k < 8; k++) { show(last.map(() => (['R7', 'B7', 'BAR3', 'BAR2', 'BAR1', 'CHERRY', 'BLANK'] as ClassicSym[])[rng.int(7)])); await sleep(60); }
     last = res.symbols; show(last);
     win = res.win * coins; credits += win; stats.result += win - coins;
+    if (win >= coins * 50) void cutin(stage, 'jackpot');
     if (win) { sfx('chip_pot', 0.5); say(`${tr(S.win)} ${win}`); }
     busy = false; draw();
   }
@@ -284,6 +286,7 @@ export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: numb
     for (const lw of res.lineWins) LINES[lw.line].forEach((row, reel) => cells.add(`${reel},${row}`));
     show(res.window, cells);
     win = res.win; cents += win; stats.result += (win - total()) / 100;
+    if (win >= total() * 50) void cutin(stage, 'jackpot');
     if (win > 0) { stats.hits++; sfx('chip_pot', 0.4); }
     if (win > 0 && win < total()) { stats.ldw++; say(f(S.lossDisguised, { w: money(win / 100), b: money(total() / 100) }), 2000); }
     else if (win > 0) say(`${tr(S.win)} ${money(win / 100)}`, 1600);

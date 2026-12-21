@@ -1,5 +1,6 @@
 // 테이블 화면들이 같이 쓰는 조각: 칩 더미, 레일 칩 고르기, 바이인, 현실 영수증.
-import { el, sleep } from './dom';
+import { el, fast, sleep } from './dom';
+import MANIFEST_CUT from '../story/art_manifest.json';
 import { lang, money, t } from './i18n';
 import { sfx } from './sound';
 
@@ -117,4 +118,30 @@ export function makeSay(msg: HTMLElement) {
     clearTimeout(timer);
     if (ms > 0) timer = window.setTimeout(() => msg.classList.remove('show'), ms);
   };
+}
+
+// ---------------------------------------------------------------- 컷인
+const CUT_WORD: Record<string, L> = {
+  blackjack: { en: 'BLACKJACK!', ko: '블랙잭!' }, bust: { en: 'BUST', ko: '버스트' },
+  roulette_hit: { en: 'STRAIGHT UP!', ko: '스트레이트 적중!' }, hot_roll: { en: 'WINNER!', ko: '포인트 적중!' },
+  seven_out: { en: 'SEVEN OUT', ko: '세븐 아웃' }, jackpot: { en: 'BIG WIN!', ko: '빅 윈!' },
+  royal: { en: 'ROYAL FLUSH!', ko: '로열 플러시!' }, natural9: { en: 'NATURAL 9!', ko: '내추럴 9!' },
+};
+const lastCut: Record<string, number> = {};
+/**
+ * 결과 컷인. 같은 컷인은 90초에 한 번만 (버스트처럼 자주 나는 것이 지겹지 않게). ?fast면 건너뛴다.
+ * 그림이 없으면 글자만 띠로 보인다.
+ */
+export async function cutin(ui: HTMLElement, key: keyof typeof CUT_WORD | string): Promise<void> {
+  if (fast) return;
+  const now = Date.now(); if (lastCut[key] && now - lastCut[key] < 90_000) return;
+  lastCut[key] = now;
+  const src = (MANIFEST_CUT as Record<string, string>)[`CUT-${key}`];
+  const box = el('div', 'cutin');
+  if (src) { const img = el('img') as HTMLImageElement; img.src = src; img.onerror = () => img.remove(); box.append(img); }
+  box.append(el('div', 'cutword', tr(CUT_WORD[key] ?? { en: key, ko: key })));
+  ui.append(box);
+  box.onclick = () => box.remove();
+  await new Promise(r => setTimeout(r, 1500));
+  box.classList.add('out'); await new Promise(r => setTimeout(r, 300)); box.remove();
 }

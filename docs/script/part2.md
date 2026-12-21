@@ -48,6 +48,9 @@
   **오티스**: 테이블에서 떠날 때마다 손뼉을 한 번 치고 두 손바닥을 앞뒤로 카메라에 보여 준다. “내 손에는 아무것도 없다”는 뜻이다.
   > **Nina’s note** Dealers “clear their hands” when they leave a table: palms up and turned over, so surveillance can see they are not carrying chips.
   > **니나의 주석** 딜러는 테이블을 떠날 때 “손을 턴다”: 손바닥을 펴서 뒤집어 보여, 칩을 들고 나가지 않는다는 걸 감시실이 보게 한다.
+
+*[cg: CG-017]*
+
 - _Lottie claps and shows her palms. Otis makes her do it eleven more times until it looks like she means it._
   _로티는 손뼉을 치고 손바닥을 보인다. 오티스는 진심으로 보일 때까지 열한 번을 더 시킨다._
 
@@ -127,6 +130,9 @@
   **니나**: 오즈는 엣지가 있는 라인 베팅을 먼저 걸어야만 얹을 수 있어. 테이블 위 돈은 늘고, 라인 엣지는 그대로고, 손님은 기분 좋게 더 오래 있어. 양쪽 다 괜찮은 거래야.
 - **Otis**: Ten-dollar line, point is six. Five times odds is fifty. Six comes: the line pays ten, the odds pay sixty. Say it.
   **오티스**: 라인 10달러, 포인트 6. 5배 오즈면 50. 6이 나오면: 라인은 10, 오즈는 60을 준다. 말해 봐.
+
+*[cg: CG-018]*
+
 - **Lottie** _(determined)_: Ten for the line. Sixty for the odds. Six to five on fifty is sixty.
   **로티**: 라인 10. 오즈 60. 50에 6 대 5면 60.
 - **Otis** _(laughing)_: And on the four?
@@ -137,6 +143,9 @@
   **오티스**: 그래서 3, 4, 5배인 거다. 어느 포인트가 나와도 똑같이 준다. 딜러들이 좋아하지. 계산이 쉬우니까.
   > **Nina’s note** With 3-4-5x odds, a full-odds win pays six times the line bet on every point.
   > **니나의 주석** 3-4-5배 오즈에서는 어느 포인트가 나와도 최대 오즈 승리가 라인 베팅의 6배를 준다.
+
+*[bg: lantern_school]*
+
 - **Priya** _(serious)_: So a ten-dollar line with full odds puts sixty dollars on the table, and the house edge on the whole thing drops to…
   **프리야**: 그러면 라인 10달러에 최대 오즈면 테이블에 60달러가 올라가고, 전체 하우스 엣지는…
 - **Priya** _(smile)_: About 0.37 percent. On the money at risk. The edge on the line stays 1.41, but it is a small slice of what you are betting.
@@ -219,6 +228,9 @@
   **로티**: 그럼 내 분홍 칩은 1달러고 저 사람 분홍 칩은 5달러일 수도 있어?
 - **Nina**: Never two pinks at one table at once. That is the whole point of colors. And you never take them out of the pit.
   **니나**: 한 테이블에 분홍이 둘일 수는 없어. 색을 쓰는 이유가 그거야. 그리고 그 칩은 절대 피트 밖으로 못 가져가.
+
+*[cg: CG-019]*
+
 - _Nina sets a stack of twenty chips on the layout, cuts it into four stacks of five with one finger, and pushes them out in a single motion._
   _니나가 칩 스무 개를 레이아웃에 올리고, 손가락 하나로 다섯 개씩 네 줄로 자른 다음, 한 번에 밀어낸다._
 - **Nina** _(smile)_: Cutting chips. You never count one at a time. You cut by fives, and you push in stacks a player can count from their seat.
@@ -297,6 +309,9 @@
   **오스카 덴**: 하드 식스. 봐. 내가 맞추면, 내가 조절해. 30년이야.
 - **Dusty McCann** _(laughing)_: Oscar Den. Best customer I’ve got and a wonderful man. He has been controlling those dice since 1994, and they haven’t noticed.
   **더스티 맥캔**: 오스카 덴. 우리 집 최고의 손님이고 좋은 사람이다. 1994년부터 저 주사위를 조절하고 있는데, 주사위들은 아직 눈치를 못 챘지.
+
+*[cg: CG-020]*
+
 - _The dice hit the wall. Four and three._
   _주사위가 벽을 맞는다. 4와 3._
 - **Oscar Den** _(surprised)_: Hand slipped. Bad air in here tonight.
@@ -307,6 +322,9 @@
   **오스카 덴**: 이길 때지, 아가씨. 이길 때.
   > **Nina’s note** “Dice control” claims have never been shown to beat the house in a controlled test. Casinos require dice to hit the far wall, which randomises the throw.
   > **니나의 주석** “주사위 조절”이 통제된 실험에서 하우스를 이긴 적은 없다. 카지노는 주사위가 맞은편 벽을 맞도록 요구하고, 그 때문에 던짐은 무작위가 된다.
+
+*[bg: golden_spur_pit]*
+
 - **Dusty McCann** _(smile)_: Folks like Oscar make this table feel like a party. Let them. Just don’t learn your math from him.
   **더스티 맥캔**: 오스카 같은 사람들 덕분에 이 테이블이 잔치 같다. 그냥 둬라. 다만 그 사람한테 수학을 배우진 마.
 - **Dusty McCann** _(serious)_: Now. The middle of my table. Hardways, any seven, yo-eleven. Pretty pictures, big numbers. That is where I pay the electric bill.
@@ -328,10 +346,10 @@
 
 레슨: craps_etiquette · 미션: 딜러 오디션 통과: 크랩스·룰렛 지급 20개, 실수 2개 이하.
 
-*[bg: lantern_pit]*
+*[bg: lantern_school]*
 
-- _Friday, 4 p.m. The real pit, a real table, and three people Lottie must deal to: Nina, Otis, and Dusty McCann, who drove two blocks to watch._
-  _금요일 오후 4시. 진짜 피트, 진짜 테이블, 그리고 로티가 딜해야 할 세 사람: 니나, 오티스, 그리고 두 블록을 차로 와서 구경하는 더스티 맥캔._
+- _Friday, 4 p.m. The training room, swept and quiet, a fresh layout on the old table, and three people Lottie must deal to: Nina, Otis, and Dusty McCann, who drove two blocks to watch._
+  _금요일 오후 4시. 깨끗이 치운 조용한 연습실, 낡은 테이블에 새로 깐 레이아웃, 그리고 로티가 딜해야 할 세 사람: 니나, 오티스, 그리고 두 블록을 차로 와서 구경하는 더스티 맥캔._
 - **Otis** _(stern)_: We will be bad players. Rude, slow, wrong. Deal the game and keep it safe.
   **오티스**: 우린 나쁜 손님이 될 거다. 무례하고, 느리고, 틀리고. 게임을 진행하고 안전하게 지켜라.
 - **Dusty McCann** _(laughing)_: Hey sweetheart, here, take the dice from my hand.
@@ -350,6 +368,9 @@
   _로티는 네 번의 손놀림으로 레이아웃을 정리하고, 니나의 돈 컴 베팅을 지급하고, 퍽을 OFF로 돌린다. 오티스는 시계를 보고 아무 말도 하지 않는다. 그게 이번 주 그가 한 말 중 가장 다정한 말이다._
 - **Priya** _(smile)_: I passed too! The roulette half. I paid a split with seventeen chips and I didn’t even count them.
   **프리야**: 나도 통과했어! 룰렛 쪽. 스플릿을 칩 17개로 지급했는데 세지도 않았어.
+
+*[cg: CG-021]*
+
 - _Forty minutes. Two mistakes, both caught by Lottie before anyone said anything. When it ends she claps and shows her palms without being told._
   _40분. 실수 두 번, 둘 다 누가 말하기 전에 로티가 스스로 잡아냈다. 끝나자 시키지 않았는데도 손뼉을 치고 손바닥을 보인다._
 - **Dusty McCann** _(smile)_: If she doesn’t want to work here, I’ll hire her Monday.
@@ -380,6 +401,9 @@
 
 - _Upstairs, behind a door with no sign, a wall of screens. Joy Nakamura rewinds the overhead view frame by frame._
   _위층, 표지판 없는 문 뒤에 화면으로 된 벽. 조이 나카무라가 머리 위 카메라 영상을 한 프레임씩 되감는다._
+
+*[cg: CG-022]*
+
 - **Joy Nakamura** _(serious)_: There. Ball in the pocket at 21:14:07. Brown chip leaves his hand at 21:14:08. You called it from the table in under a second.
   **조이 나카무라**: 여기. 21시 14분 07초에 공이 칸에 들어가. 갈색 칩이 손을 떠난 게 21시 14분 08초. 넌 테이블에서 1초도 안 돼서 잡았어.
 - **Lottie** _(troubled)_: I wasn’t sure. I almost paid it.

@@ -9,6 +9,7 @@ import { basicStrategyDecider } from '../games/blackjackDecider';
 import { el, sleep } from './dom';
 import { lang, money, t, Key } from './i18n';
 import { sfx } from './sound';
+import { cutin } from './tablekit';
 
 export interface BjVenue {
   svg: string;            // assets/tables/<svg>.svg 와 .zones.json
@@ -398,6 +399,8 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       else lines.push(t('rLose', { amt: money(-net) }));
       back += h.bet + net;  // 이긴 손은 원금과 상금, 푸시는 원금
     }
+    if (round.hands.some(h => h.result === 'blackjack')) await cutin(ui, 'blackjack');
+    else if (round.hands.some(h => h.result === 'bust')) await cutin(ui, 'bust');
     if (round.insurance) {
       stats.handle += round.insurance;
       lines.push(round.insuranceNet > 0 ? t('rInsWin', { amt: money(round.insuranceNet) }) : t('rInsLose', { amt: money(round.insurance) }));
