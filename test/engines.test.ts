@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Xoshiro128 } from '../src/core/rng';
 import { Shoe, parseCard as P } from '../src/core/cards';
-import { settle, coverage, houseEdge, WHEELS } from '../src/games/roulette';
+import { settle, coverage, houseEdge, WHEELS, RED } from '../src/games/roulette';
 import { CrapsTable, passWinProb } from '../src/games/craps';
 import { bankerDraws, settleBaccarat, BacHand } from '../src/games/baccarat';
 import { handTotal, buildStrategy, bestAction, LANTERN_RULES, SIX_FIVE_RULES, playRound } from '../src/games/blackjack';
@@ -135,4 +135,39 @@ describe('비디오 포커 빠른 최적화', () => {
       for (let m = 0; m < 32; m++) expect(a[m]).toBeCloseTo(b[m], 9);
     }
   }, 60000);
+});
+
+describe('roulette wheels', () => {
+  for (const [k, w] of Object.entries(WHEELS)) {
+    it(k + ': every number once, colours alternate', () => {
+      const nums = w.filter((p): p is number => typeof p === 'number' && p > 0);
+      expect(new Set(nums).size).toBe(36);
+      expect(w.length).toBe(k === 'single' ? 37 : k === 'double' ? 38 : 39);
+      for (let i = 0; i < w.length; i++) {
+        const a = w[i], b = w[(i + 1) % w.length];
+        if (typeof a === 'number' && a > 0 && typeof b === 'number' && b > 0) expect(RED.has(a)).not.toBe(RED.has(b));
+      }
+    });
+  }
+});
+
+import { BlackjackRound } from '../src/games/blackjack';
+describe('blackjack insurance', () => {
+  it('pays 2 to 1 on dealer blackjack, loses half the bet otherwise', () => {
+    const shoe = new Shoe(6, 0.75, new Xoshiro128(7));
+    let seen = 0;
+    for (let i = 0; i < 20000 && seen < 200; i++) {
+      if (shoe.needsShuffle) shoe.reshuffle();
+      const r = new BlackjackRound(shoe, LANTERN_RULES, 10);
+      if (r.phase !== 'insurance') continue;
+      seen++;
+      r.insure(true);
+      expect(r.insurance).toBe(5);
+      expect(r.insuranceNet).toBe(r.dealerBlackjack ? 10 : -5);
+      while ((r.phase as string) === 'player') r.act('stand');
+      const hands = r.hands.reduce((s, h) => s + (h.net ?? 0), 0);
+      expect(r.net).toBeCloseTo(hands + r.insuranceNet);
+    }
+    expect(seen).toBeGreaterThan(50);
+  });
 });

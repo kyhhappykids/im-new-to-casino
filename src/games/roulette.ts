@@ -4,12 +4,12 @@ import { Rng } from '../core/rng';
 export type Pocket = number | '00' | '000';
 export type WheelType = 'single' | 'double' | 'triple';
 
-// 실제 휠 숫자 배치 (시계 방향)
-const SINGLE: Pocket[] = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,1,33,20,14,31,9,22,18,29,7,28,12,35,3,26];
+// 실제 휠 숫자 배치 (시계 방향). 숫자 칸은 빨강·검정이 번갈아 나온다 (test/engines.test.ts에서 확인).
+// 출처: 위키백과 Roulette "wheel number sequence". 트리플 제로는 유럽식 순서에 0·000·00을 붙여 놓은 배치
+// (freeroulettedoc.com, roulette.team 일치. 2016년 베네시안이 처음 들였다). 현지 사진 대조는 아직.
+const SINGLE: Pocket[] = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const DOUBLE: Pocket[] = [0,28,9,26,30,11,7,20,32,17,5,22,34,15,3,24,36,13,1,'00',27,10,25,29,12,8,19,31,18,6,21,33,16,4,23,35,14,2];
-// TODO(고증): 트리플 제로 휠의 실제 숫자 배치는 현지 사진으로 확인 전까지 임시값이다.
-// 확률 계산에는 칸 개수(39)만 쓰므로 하우스 엣지에는 영향이 없다. 휠 그림에만 쓰인다.
-const TRIPLE: Pocket[] = [...DOUBLE.slice(0, 19), '000', ...DOUBLE.slice(19)];
+const TRIPLE: Pocket[] = [0,'000','00',...SINGLE.slice(1)];
 
 export const WHEELS: Record<WheelType, Pocket[]> = { single: SINGLE, double: DOUBLE, triple: TRIPLE };
 export const RED = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);

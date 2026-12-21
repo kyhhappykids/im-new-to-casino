@@ -149,67 +149,162 @@ export function strategyChart(S: StrategyTables) {
 }
 
 // ------------------------------------------------------------
-// 한 판 진행 엔진
+// 한 판 진행: 화면은 BlackjackRound를 한 단계씩 움직이고, 시뮬레이션은 playRound로 한 번에 돌린다.
+// 두 경로가 같은 코드를 쓰므로 검증한 엣지가 그대로 게임에 적용된다.
 // ------------------------------------------------------------
 export type Decider = (ctx: DecisionContext) => Action;
-export interface RoundLog { player: Card[][]; dealer: Card[]; net: number; }
+export type HandResult = 'blackjack' | 'win' | 'push' | 'lose' | 'bust' | 'surrender';
+export interface BjHand { cards: Card[]; bet: number; done: boolean; fromSplit: boolean; surrendered: boolean; doubled: boolean; result?: HandResult; net?: number; }
+export type Phase = 'insurance' | 'player' | 'settled';
 
-export function playRound(shoe: Shoe, rules: BjRules, decide: Decider, bet = 1): RoundLog {
-  const p = [shoe.draw()], d = [shoe.draw()]; p.push(shoe.draw()); d.push(shoe.draw());
-  const up = d[0];
-  const upV = bjValue(up);
-  const dealerBj = isBlackjack(d);
-  const playerBj = isBlackjack(p);
-  if (rules.peek && (upV === 11 || upV === 10) && dealerBj) return { player: [p], dealer: d, net: playerBj ? 0 : -bet };
-  if (playerBj) return { player: [p], dealer: d, net: dealerBj ? 0 : bet * rules.blackjackPays };
+export class BlackjackRound {
+  hands: BjHand[];
+  dealer: Card[];
+  active = 0;
+  phase: Phase = 'player';
+  net = 0;
+  dealerBlackjack = false;
+  /** 딜러 홀 카드를 보여 줘도 되는지 */
+  holeRevealed = false;
+  /** 인슈어런스 걸린 금액 (본 베팅의 절반). 0이면 안 걸었다 */
+  insurance = 0;
+  insuranceNet = 0;
 
-  interface H { cards: Card[]; bet: number; done: boolean; fromSplit: boolean; surrendered?: boolean; }
-  const hands: H[] = [{ cards: p, bet, done: false, fromSplit: false }];
-  for (let i = 0; i < hands.length; i++) {
-    const h = hands[i];
-    const splitAces = h.fromSplit && bjValue(h.cards[0]) === 11;
-    while (!h.done) {
-      if (h.cards.length === 1) h.cards.push(shoe.draw());
-      const { total } = handTotal(h.cards);
-      if (total >= 21) { h.done = true; break; }
-      const two = h.cards.length === 2;
-      const isPair = two && bjValue(h.cards[0]) === bjValue(h.cards[1]);
-      const canSplit = isPair && hands.length < rules.maxHands && (!splitAces || rules.resplitAces);
-      if (splitAces && !rules.hitSplitAces && !canSplit) { h.done = true; break; }
-      const a = decide({ cards: h.cards, up, canDouble: two && (!h.fromSplit || rules.das) && !splitAces, canSplit, canSurrender: two && !h.fromSplit && hands.length === 1 && rules.surrender === 'late' });
-      if (a === 'stand') h.done = true;
-      else if (a === 'hit') h.cards.push(shoe.draw());
-      else if (a === 'double') { h.bet *= 2; h.cards.push(shoe.draw()); h.done = true; }
-      else if (a === 'surrender') { h.surrendered = true; h.done = true; }
-      else if (a === 'split') {
-        const second = h.cards.pop()!;
-        h.fromSplit = true;
-        hands.splice(i + 1, 0, { cards: [second], bet: h.bet, done: false, fromSplit: true });
-        h.cards.push(shoe.draw());
-        if (bjValue(h.cards[0]) === 11 && !rules.hitSplitAces) {
-          const again = bjValue(h.cards[1]) === 11 && rules.resplitAces && hands.length < rules.maxHands;
-          if (!again) h.done = true;
-        }
+  constructor(private shoe: Shoe, public readonly rules: BjRules, bet: number) {
+    const p = [shoe.draw()], d = [shoe.draw()]; p.push(shoe.draw()); d.push(shoe.draw());
+    this.dealer = d;
+    this.hands = [{ cards: p, bet, done: false, fromSplit: false, surrendered: false, doubled: false }];
+    this.dealerBlackjack = isBlackjack(d);
+    // 업카드가 에이스면 딜러는 피크 전에 인슈어런스를 묻는다 (블랙잭이 있는 손님에게는 이븐 머니)
+    if (rules.peek && bjValue(d[0]) === 11) { this.phase = 'insurance'; return; }
+    this.afterInsurance();
+  }
+
+  /** 인슈어런스: 본 베팅의 절반, 딜러 블랙잭이면 2:1. 기본 전략은 언제나 거절 */
+  insure(take: boolean) {
+    if (this.phase !== 'insurance') throw new Error('no insurance now');
+    if (take) {
+      this.insurance = this.hands[0].bet / 2;
+      this.insuranceNet = this.dealerBlackjack ? this.insurance * 2 : -this.insurance;
+    }
+    this.phase = 'player';
+    this.afterInsurance();
+  }
+
+  private afterInsurance() {
+    const p = this.hands[0].cards; const r = this.rules;
+    const upV = bjValue(this.dealer[0]);
+    const playerBj = isBlackjack(p);
+    if ((r.peek && (upV === 11 || upV === 10) && this.dealerBlackjack) || playerBj) {
+      const h = this.hands[0]; const bet = h.bet;
+      if (this.dealerBlackjack) { h.result = playerBj ? 'push' : 'lose'; h.net = playerBj ? 0 : -bet; }
+      else { h.result = 'blackjack'; h.net = bet * r.blackjackPays; }
+      h.done = true; this.net = h.net + this.insuranceNet; this.holeRevealed = true; this.phase = 'settled';
+      return;
+    }
+    this.advance();
+  }
+
+  get up(): Card { return this.dealer[0]; }
+  get current(): BjHand { return this.hands[this.active]; }
+
+  private splitAces(h: BjHand) { return h.fromSplit && bjValue(h.cards[0]) === 11; }
+
+  context(): DecisionContext {
+    const h = this.current; const r = this.rules;
+    const two = h.cards.length === 2;
+    const isPair = two && bjValue(h.cards[0]) === bjValue(h.cards[1]);
+    const sa = this.splitAces(h);
+    return {
+      cards: h.cards, up: this.up,
+      canDouble: two && (!h.fromSplit || r.das) && !sa,
+      canSplit: isPair && this.hands.length < r.maxHands && (!sa || r.resplitAces),
+      canSurrender: two && !h.fromSplit && this.hands.length === 1 && r.surrender === 'late',
+    };
+  }
+  legal(): Action[] {
+    if (this.phase !== 'player') return [];
+    const c = this.context(); const a: Action[] = ['hit', 'stand'];
+    if (c.canDouble) a.push('double'); if (c.canSplit) a.push('split'); if (c.canSurrender) a.push('surrender');
+    return a;
+  }
+
+  act(a: Action) {
+    if (this.phase !== 'player') throw new Error('round is over');
+    if (!this.legal().includes(a)) throw new Error('illegal action ' + a);
+    const h = this.current;
+    if (a === 'stand') h.done = true;
+    else if (a === 'hit') h.cards.push(this.shoe.draw());
+    else if (a === 'double') { h.bet *= 2; h.doubled = true; h.cards.push(this.shoe.draw()); h.done = true; }
+    else if (a === 'surrender') { h.surrendered = true; h.done = true; }
+    else if (a === 'split') {
+      const second = h.cards.pop()!;
+      h.fromSplit = true;
+      this.hands.splice(this.active + 1, 0, { cards: [second], bet: h.bet, done: false, fromSplit: true, surrendered: false, doubled: false });
+      h.cards.push(this.shoe.draw());
+    }
+    this.advance();
+  }
+
+  /** 끝난 손은 넘기고, 스플릿한 한 장짜리 손에는 카드를 주고, 다 끝나면 딜러 차례와 정산 */
+  private advance() {
+    while (this.active < this.hands.length) {
+      const h = this.hands[this.active];
+      if (!h.done) {
+        if (h.cards.length === 1) h.cards.push(this.shoe.draw());
+        if (handTotal(h.cards).total >= 21) h.done = true;
+        else if (this.splitAces(h) && !this.rules.hitSplitAces && !this.context().canSplit) h.done = true;
+      }
+      if (!h.done) return;
+      this.active++;
+    }
+    this.finish();
+  }
+
+  private finish() {
+    this.holeRevealed = true;
+    const d = this.dealer; const r = this.rules;
+    const live = this.hands.some(h => !h.surrendered && handTotal(h.cards).total <= 21);
+    if (live) {
+      while (true) {
+        const { total, soft } = handTotal(d);
+        if (total > 17 || (total === 17 && !(soft && r.hitSoft17))) break;
+        d.push(this.shoe.draw());
       }
     }
-  }
-  const live = hands.some(h => !h.surrendered && handTotal(h.cards).total <= 21);
-  if (live) {
-    while (true) {
-      const { total, soft } = handTotal(d);
-      if (total > 17 || (total === 17 && !(soft && rules.hitSoft17))) break;
-      d.push(shoe.draw());
+    const dt = handTotal(d).total;
+    this.net = 0;
+    for (const h of this.hands) {
+      const t = handTotal(h.cards).total;
+      if (h.surrendered) { h.result = 'surrender'; h.net = -h.bet / 2; }
+      else if (t > 21) { h.result = 'bust'; h.net = -h.bet; }
+      else if (this.dealerBlackjack) { h.result = 'lose'; h.net = -h.bet; } // 피크 없는 규칙에서만
+      else if (dt > 21 || t > dt) { h.result = 'win'; h.net = h.bet; }
+      else if (t < dt) { h.result = 'lose'; h.net = -h.bet; }
+      else { h.result = 'push'; h.net = 0; }
+      this.net += h.net;
     }
+    this.net += this.insuranceNet;
+    this.active = this.hands.length - 1;
+    this.phase = 'settled';
   }
-  const dt = handTotal(d).total;
-  let net = 0;
-  for (const h of hands) {
-    if (h.surrendered) { net -= h.bet / 2; continue; }
-    const t = handTotal(h.cards).total;
-    if (t > 21) net -= h.bet;
-    else if (dealerBj) net -= h.bet; // 피크 없는 규칙에서만 도달
-    else if (dt > 21 || t > dt) net += h.bet;
-    else if (t < dt) net -= h.bet;
-  }
-  return { player: hands.map(h => h.cards), dealer: d, net };
+}
+
+export interface RoundLog { player: Card[][]; dealer: Card[]; net: number; }
+export function playRound(shoe: Shoe, rules: BjRules, decide: Decider, bet = 1): RoundLog {
+  const r = new BlackjackRound(shoe, rules, bet);
+  if (r.phase === 'insurance') r.insure(false);
+  while (r.phase === 'player') r.act(decide(r.context()));
+  return { player: r.hands.map(h => h.cards), dealer: r.dealer, net: r.net };
+}
+
+/** 코치용: 행동별 기대값 (무한 덱 근사, 1단위 베팅 기준) */
+export function actionEvs(S: StrategyTables, ctx: DecisionContext): Partial<Record<Action, number>> {
+  const u = bjValue(ctx.up); const { total, soft } = handTotal(ctx.cards);
+  const o: Partial<Record<Action, number>> = { stand: S.ev(u, total, soft, 'stand') };
+  if (total < 21) o.hit = S.ev(u, total, soft, 'hit');
+  if (ctx.canDouble) o.double = S.ev(u, total, soft, 'double');
+  if (ctx.canSplit) o.split = S.splitEv(u, bjValue(ctx.cards[0]));
+  if (ctx.canSurrender) o.surrender = -0.5;
+  return o;
 }
