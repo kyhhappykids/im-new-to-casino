@@ -51,7 +51,7 @@ export function reputationTarget(p: Plan): number {
   if (p.crapsOdds === '10x') r += 5;
   if (p.vp === '8/5') r -= 10;
   // 0.06 → 0, 0.08 → −5, 0.10 → −10. 가격 스티커를 붙이면 슬롯 홀드도 손님 눈에 보이니 두 배로 반응한다
-  r -= (p.slotHold - 0.06) * 250 * (p.priceTags ? 1.5 : 1);
+  r -= (p.slotHold - 0.06) * 250 * (p.priceTags ? 1.8 : 1); // 명판에 보유율이 적혀 있으면 손님이 알아본다: 조인 기계는 평판을 더 깎는다
   if (p.priceTags) r += 14;
   if (p.promo === 'lessons') r += 6;
   if (p.promo === 'freeplay') r += 3;

@@ -46,3 +46,15 @@ describe('poker rake', () => {
     expect(rakeFor(400, true)).toEqual({ rake: 5, drop: 1 });
   });
 });
+
+describe('generated questions', () => {
+  it('never show the same choice twice', async () => {
+    const { LESSONS } = await import('../src/lessons');
+    const { Xoshiro128 } = await import('../src/core/rng');
+    const r = new Xoshiro128(11);
+    for (const l of LESSONS) {
+      if (!l.generate) continue;
+      for (let i = 0; i < 150; i++) { const q = l.generate(() => r.next()); const ss = q.choices.map(c => c.en); expect(new Set(ss).size, `${l.id}: ${ss.join(' | ')}`).toBe(ss.length); }
+    }
+  });
+});

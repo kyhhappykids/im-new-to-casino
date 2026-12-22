@@ -1,6 +1,6 @@
 // 8부 레슨 7개: 문제 도박 대응 의무, 시간당 비용, 테이블 예의, 도박사의 파산, 네바다 라이선스, 세션 한도, 하우스가 이기는 이유.
 // 출처는 src/story/part8.ts 머리말. 엣지는 이 게임의 엔진 계산값(실버 랜턴 3:2 0.43%, 6:5 2.03% 등).
-import { Lesson, Question, Text } from './types';
+import { Lesson, Question, Text, spread } from './types';
 
 const T = (en: string, ko: string): Text => ({ en, ko });
 const Q = (q: Text, choices: Text[], answer: number, why: Text): Question => ({ q, choices, answer, why });
@@ -54,7 +54,7 @@ export const GAME_COST: Lesson = {
     const g = pick(r, GAMES); const bet = g.h >= 600 ? pick(r, [0.5, 1, 1.25, 2, 3, 5]) : pick(r, [5, 10, 15, 25, 50, 100]);
     const c = bet * g.h * g.e;
     return Q(T(`${g.n.en}: ${$(bet)} a bet, about ${g.h} decisions an hour, edge ${(g.e * 100).toFixed(2)}%. Average cost per hour?`, `${g.n.ko}: 한 번에 ${$(bet)}, 시간당 약 ${g.h}번, 엣지 ${(g.e * 100).toFixed(2)}%. 시간당 평균 비용은?`),
-      opts($(c), [$(c * 10), $(c / 10), $(bet * g.e), $(c * 2), $(c / 2)]), 0, T(`${$(bet)} × ${g.h} × ${(g.e * 100).toFixed(2)}% = ${$(c)}.`, `${$(bet)} × ${g.h} × ${(g.e * 100).toFixed(2)}% = ${$(c)}.`));
+      [$(c), ...spread(c, [c * 10, c / 10, bet * g.e, c * 2, c / 2, c * 3]).map($)].map(same), 0, T(`${$(bet)} × ${g.h} × ${(g.e * 100).toFixed(2)}% = ${$(c)}.`, `${$(bet)} × ${g.h} × ${(g.e * 100).toFixed(2)}% = ${$(c)}.`));
   },
 };
 
@@ -98,7 +98,7 @@ export const GAMBLERS_RUIN: Lesson = {
     const i = stake / unit; const pr = reachProb(g.p, i, 2 * i);
     const fmt = (x: number) => pct0(x);
     return Q(T(`You have ${$(stake)} and stop at ${$(stake * 2)} or $0, betting ${$(unit)} at a time on ${g.n.en}. Chance of reaching ${$(stake * 2)}?`, `${$(stake)}을 가지고 ${$(stake * 2)} 또는 $0에서 멈춘다. ${g.n.ko}에 한 번에 ${$(unit)}씩. ${$(stake * 2)}에 닿을 확률은?`),
-      opts(fmt(pr), Math.random() < 0.5 ? [fmt(pr / 2), fmt(pr / 4), fmt(pr * 0.7), fmt(Math.min(0.99, pr * 2)), fmt(Math.min(0.5, pr + 0.2))] : [fmt(Math.min(0.5, pr + 0.2)), fmt(0.5), fmt(pr / 2), fmt(Math.min(0.99, pr * 2)), fmt(g.p)]), 0,
+      [fmt(pr), ...spread(pr, [pr / 2, pr / 4, pr * 0.7, Math.min(0.99, pr * 2), Math.min(0.5, pr + 0.2), 0.5, g.p], pr >= 0.01 ? 0.01 : 0.001).map(fmt)].map(same), 0,
       T(i === 1 ? 'One bet: exactly the chance of winning it.' : `${i} units to reach ${2 * i}: the edge gets ${i === 1 ? 1 : 'many'} chances. Fewer, bigger bets give a better chance.`, i === 1 ? '한 번이면 그 판을 이길 확률 그대로.' : `${i}단위로 ${2 * i}단위까지: 엣지가 여러 번 일한다. 적고 큰 베팅일수록 확률이 높다.`));
   },
 };
@@ -165,7 +165,7 @@ export const WHY_HOUSE_WINS: Lesson = {
     if (r() < 0.5) {
       const loss = n * bet * g.e;
       return Q(T(`${n.toLocaleString('en-US')} bets of ${$(bet)} on ${g.n.en} (edge ${(g.e * 100).toFixed(2)}%). Expected loss?`, `${g.n.ko}에 ${$(bet)}씩 ${n.toLocaleString('en-US')}번 (엣지 ${(g.e * 100).toFixed(2)}%). 예상 손실은?`),
-        opts($(loss), [$(loss * 10), $(loss / 10), $(bet * g.e), $(n * bet)]), 0, T('Bets × size × edge.', '횟수 × 금액 × 엣지.'));
+        [$(loss), ...spread(loss, [loss * 10, loss / 10, bet * g.e, n * bet, loss * 2]).map($)].map(same), 0, T('Bets × size × edge.', '횟수 × 금액 × 엣지.'));
     }
     const p = normCdf(-g.e * Math.sqrt(n)); // 짝수 배당, 판당 표준편차 약 1단위
     const band = (x: number) => (x > 0.4 ? T('About 45–50%', '약 45~50%') : x > 0.25 ? T('About 30–40%', '약 30~40%') : x > 0.1 ? T('About 10–25%', '약 10~25%') : x > 0.01 ? T('About 1–10%', '약 1~10%') : T('Practically zero', '사실상 0'));

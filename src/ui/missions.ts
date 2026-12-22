@@ -97,7 +97,7 @@ function dress(s: HTMLElement, face = 'neutral') {
   const tag = el('div', 'qwho', tr(scene.name)); s.prepend(tag);
 }
 export function startMission(stage: HTMLElement, chapterId: string, back: () => void) {
-  coachMode.after = true; scene = sceneOf(chapterId);
+  coachMode.after = true; scene = sceneOf(chapterId); temptPending = false;
   RUNNERS[chapterId]?.(stage, () => { coachMode.after = false; back(); });
 }
 
@@ -566,7 +566,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
           if (k !== null) tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why)); }
           if (hands >= 20 && !hit) finish(true, T('Twenty hands, never past either line. You color up and stand up from the chair where it all began. Nobody notices. That is the point.', '20판, 어느 선도 넘지 않았다. 칩을 바꾸고 모든 게 시작된 그 의자에서 일어선다. 아무도 알아차리지 못한다. 그게 핵심이다.'));
         },
-        onLeave: () => { if (hit && !ended) { finish(true, hit === 'loss' ? f(T('Down {l}, exactly where the napkin said to stop, and you stopped. No marker, no ATM.', '냅킨이 멈추라고 한 바로 그 −{l}에서, 멈췄다. 마커도, 인출기도 없이.'), { l: money(stopLoss) }) : f(T('Up {w}, and you left with it. The hardest stop in the building is the one while you are winning.', '+{w}, 그리고 그걸 들고 일어섰다. 이 건물에서 가장 어려운 멈춤은 이기고 있을 때의 멈춤이다.'), { w: money(stopWin) })); return true; } },
+        onLeave: () => { if (temptPending) return true; if (hit && !ended) { finish(true, hit === 'loss' ? f(T('Down {l}, exactly where the napkin said to stop, and you stopped. No marker, no ATM.', '냅킨이 멈추라고 한 바로 그 −{l}에서, 멈췄다. 마커도, 인출기도 없이.'), { l: money(stopLoss) }) : f(T('Up {w}, and you left with it. The hardest stop in the building is the one while you are winning.', '+{w}, 그리고 그걸 들고 일어섰다. 이 건물에서 가장 어려운 멈춤은 이기고 있을 때의 멈춤이다.'), { w: money(stopWin) })); return true; } },
       });
     });
   },
@@ -579,14 +579,14 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       title: T('The Rest of the Year', '나머지 한 해'), brief: T('Thirty-nine more weeks of the Silver Lantern: the ledger Lottie carries to the family table. Over a longer stretch, luck matters less and the plan matters more.', '실버 랜턴의 39주 더. 로티가 가족의 식탁에 들고 가는 장부. 기간이 길수록 운은 덜, 계획은 더 중요해진다.'),
       weeks: 39, start, withFine: false, paidUp: true, locked: ['bj', 'priceTags', 'slotHold', 'vp'], target: 1.75, hideExpected: true,
       events: [
-        { week: 13, title: T('The slot tech, before the holidays', '연휴 앞, 슬롯 기술자'), text: T('“Everybody tightens for December. Let me raise the par to ten percent. Nobody can tell from the stool.”', '“12월엔 다들 조여요. 보유율을 10%로 올리죠. 의자에 앉아선 아무도 몰라요.”'),
-          options: [{ label: T('Keep the hold where it is', '보유율은 그대로'), change: {} }, { label: T('Raise it to 10% for the season', '시즌 동안 10%로'), change: { slotHold: 0.1, platesOff: true } }] },
+        ...(start.slotHold >= 0.1 ? [] : [        { week: 13, title: T('The slot tech, before the holidays', '연휴 앞, 슬롯 기술자'), text: T(`“Everybody tightens for December. Let me raise the par from ${Math.round(start.slotHold * 100)}% to ten. Nobody can tell from the stool.”`, `“12월엔 다들 조여요. 보유율을 ${Math.round(start.slotHold * 100)}%에서 10%로 올리죠. 의자에 앉아선 아무도 몰라요.”`),
+          options: [{ label: T('Keep the hold where it is', '보유율은 그대로'), change: {} }, { label: T('Raise it to 10% for the season', '시즌 동안 10%로'), change: { slotHold: 0.1 as MgmtState['slotHold'], platesOff: true } }] }]),
         { week: 26, title: T('A bus-tour operator', '버스 관광 업체'), text: T('“Forty coaches a month. All I need is comps on their actual losses, so my people feel looked after.”', '“한 달에 버스 마흔 대. 우리 손님들 실제 손실에 콤프만 주시면 돼요. 대접받는 기분 들게.”'),
           options: [{ label: T('Comps stay on theo', '콤프는 띠오 기준 그대로'), change: {} }, { label: T('Comp their losses', '손실에 콤프'), change: { comps: 'losses' } }, { label: T('Spend $15k more a month on marketing instead', '대신 마케팅에 월 $15k 더'), change: { marketing: 35000 } }] },
       ],
       status: () => tr(T('Mission: ratio 1.75 or better, no compliance findings.', '미션: 비율 1.75 이상, 준법 지적 없음.')),
       onRun: (q, s) => {
-        if (s.platesOff) { result(stage, false, T('The plates on every machine still say 8%. The slots held 10%. The ratio looks lovely, and the first player who reads the plate calls the Board. The promise was the price on every door.', '모든 기계의 명판은 아직 8%라고 말한다. 슬롯은 10%를 가져갔다. 비율은 예쁘지만, 명판을 읽은 첫 손님이 보드에 전화한다. 약속은 모든 문에 붙은 가격이었다.'), back, () => RUNNERS.p8c9(stage, back)); return; }
+        if (s.platesOff) { result(stage, false, T('The plates on every machine still show the old hold. The slots held 10%. The ratio looks lovely, and the first player who reads the plate calls the Board. The promise was the price on every door.', '모든 기계의 명판은 아직 예전 보유율을 말한다. 슬롯은 10%를 가져갔다. 비율은 예쁘지만, 명판을 읽은 첫 손님이 보드에 전화한다. 약속은 모든 문에 붙은 가격이었다.'), back, () => RUNNERS.p8c9(stage, back)); return; }
         const ok = q.dscr >= 1.75 && q.findings.length === 0 && s.bj === '3:2' && s.priceTags;
         if (ok) complete('p8c9');
         result(stage, ok, ok ? f(T('Ratio {d} over thirty-nine weeks. A green ledger, a profitable year, and the price on every door.', '39주 비율 {d}. 초록 장부, 흑자인 한 해, 그리고 모든 문에 붙은 가격.'), { d: q.dscr.toFixed(2) })
@@ -870,20 +870,25 @@ function crapsMission(stage: HTMLElement, back: () => void, id: string, venue: C
 // ---------------------------------------------------------------- 고정 문제 퀴즈
 /** 판돈을 지키는 미션의 유혹: 테이블이 말을 건다. 맞는 답 하나, 틀리면 미션 실패 */
 interface Tempt { who: L; says: L | string; good: L; bad: L[]; why: L }
-function tempt(stage: HTMLElement, x: Tempt, onBad: (why: L) => void) {
+/** 유혹이 떠 있거나 곧 뜰 예정이면 true: 그동안은 일어설 수 없다 (유혹을 피해 도망가지 못하게) */
+export let temptPending = false;
+function tempt(stage: HTMLElement, x: Tempt, onBad: (why: L) => void, delay = 1100) {
   const rng = new Xoshiro128(cryptoSeed());
+  const screen = stage.querySelector('.screen');
+  temptPending = true;
   setTimeout(() => {
+    if (!screen || !stage.contains(screen)) { temptPending = false; return; } // 이미 화면을 떠났다
     const m = el('div', 'modal'); const p = el('div', 'panel tempt');
     p.append(el('h3', '', tr(x.who)), el('p', '', typeof x.says === 'string' ? x.says : tr(x.says)));
     const row = el('div', 'options');
     const all: [L, boolean][] = [[x.good, true], ...x.bad.map((b): [L, boolean] => [b, false])];
     for (const [lbl, ok] of all.sort(() => rng.next() - 0.5)) {
       const b = el('button', 'btn option', tr(lbl));
-      b.onclick = () => { answerFx(b, ok); m.remove(); if (!ok) onBad(x.why); };
+      b.onclick = () => { answerFx(b, ok); m.remove(); temptPending = false; if (!ok) onBad(x.why); };
       row.append(b);
     }
-    p.append(row); m.append(p); stage.querySelector('.screen')?.append(m);
-  }, 1100);
+    p.append(row); m.append(p); screen.append(m);
+  }, delay);
 }
 /** 이번 판에 띄울 유혹: 연속이면 연속 유혹(아직 안 나왔으면), 아니면 예정된 판에 아직 안 나온 것 하나. 같은 유혹은 한 번만 */
 function nextTempt(used: Set<number>, streak: boolean, scheduled: boolean): number | null {

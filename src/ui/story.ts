@@ -12,7 +12,7 @@ import { lessonScreen } from './lesson';
 import { hasMission, missionDone, startMission } from './missions';
 import { blackjackScreen } from './blackjack';
 import { SPEAKER_NUM } from './speakers';
-import { freeRecord } from './freemode';
+import { freeMode, freeRecord } from './freemode';
 import { SIX_FIVE_RULES } from '../games/blackjack';
 
 /** 대본 중간에 직접 치는 판. 끝나면 done()으로 읽기에 돌아온다 */
@@ -34,7 +34,7 @@ const UI = {
   read: { en: 'Read', ko: '읽기' }, mission: { en: 'Mission', ko: '미션' }, lessons: { en: 'Lessons', ko: '레슨' },
   passed: { en: 'passed', ko: '통과' }, chapterDone: { en: 'Chapter complete', ko: '장 완료' }, next: { en: 'Next chapter', ko: '다음 장' },
   back: { en: 'Back', ko: '뒤로' }, prologue: { en: 'Prologue', ko: '프롤로그' }, chapter: { en: 'Chapter', ko: '장' },
-  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' }, record: { en: 'Your own record', ko: '나의 기록' }, marker: { en: 'Marker · $25,000', ko: '마커 · $25,000' }, due: { en: 'due in {n} days', ko: '{n}일 남음' }, paid: { en: 'PAID, early', ko: '상환 완료, 기한 전' }, gap: { en: 'The true ending needs every part’s final mission and at least 54 missions ({n} so far). Missing finales:', ko: '트루 엔딩에는 각 부의 마지막 미션 전부와 미션 54개 이상이 필요하다 (지금 {n}개). 남은 마지막 미션:' }, recMissions: { en: 'Missions cleared: {m} of {t}', ko: '통과한 미션: {t}개 중 {m}개' }, recLessons: { en: 'Academy lessons passed: {p} of {t}', ko: '통과한 아카데미 레슨: {t}개 중 {p}개' }, recCard: { en: 'Your Vegas Players Card: {tier} · {h} hours at the tables · overall {net}', ko: '나의 베이거스 플레이어스 카드: {tier} · 테이블 {h}시간 · 전체 결과 {net}' }, auto: { en: 'Auto', ko: '자동' }, log: { en: 'Log', ko: '지난 대사' }, menu: { en: 'Chapters', ko: '장 목록' }, skip: { en: 'Skip the mission for now', ko: '미션은 나중에' }, reward: { en: 'First clear: +$200 trip money for Vegas free mode', ko: '첫 통과: 베이거스 자유 모드 여행 자금 +$200' },
+  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' }, record: { en: 'Your own record', ko: '나의 기록' }, seeEnding: { en: 'See the ending', ko: '엔딩 보기' }, credits: { en: 'Thank you for playing', ko: '플레이해 주셔서 고맙습니다' }, stillOpen: { en: 'Vegas is still open', ko: '베이거스는 아직 열려 있다' }, marker: { en: 'Marker · $25,000', ko: '마커 · $25,000' }, due: { en: 'due in {n} days', ko: '{n}일 남음' }, paid: { en: 'PAID, early', ko: '상환 완료, 기한 전' }, gap: { en: 'The true ending needs every part’s final mission and at least 54 missions ({n} so far). Missing finales:', ko: '트루 엔딩에는 각 부의 마지막 미션 전부와 미션 54개 이상이 필요하다 (지금 {n}개). 남은 마지막 미션:' }, recMissions: { en: 'Missions cleared: {m} of {t}', ko: '통과한 미션: {t}개 중 {m}개' }, recLessons: { en: 'Academy lessons passed: {p} of {t}', ko: '통과한 아카데미 레슨: {t}개 중 {p}개' }, recCard: { en: 'Your Vegas Players Card: {tier} · {h} hours at the tables · overall {net}', ko: '나의 베이거스 플레이어스 카드: {tier} · 테이블 {h}시간 · 전체 결과 {net}' }, auto: { en: 'Auto', ko: '자동' }, log: { en: 'Log', ko: '지난 대사' }, menu: { en: 'Chapters', ko: '장 목록' }, skip: { en: 'Skip the mission for now', ko: '미션은 나중에' }, reward: { en: 'First clear: +$200 trip money for Vegas free mode', ko: '첫 통과: 베이거스 자유 모드 여행 자금 +$200' },
 };
 
 /** 장 번호는 전체 통틀어 센다: 1부 1~9장, 2부 10~18장 … (기획서 표) */
@@ -67,7 +67,7 @@ export function storyMenu(stage: HTMLElement, onBack: () => void) {
     btns.append(rb);
     if (hasMission(ch.id)) {
       const mb = el('button', 'btn small' + (missionDone(ch.id) ? ' passed' : ''), tx(UI.mission) + (missionDone(ch.id) ? ' ✓' : '')) as HTMLButtonElement;
-      mb.disabled = !open; mb.onclick = () => startMission(stage, ch.id, () => storyMenu(stage, onBack));
+      mb.disabled = !open; mb.onclick = () => startMission(stage, ch.id, () => (ch.finalEnding && missionDone(ch.id) && prog.done.includes(ch.id) ? resolveFinal(stage, ch, () => storyMenu(stage, onBack)) : storyMenu(stage, onBack)));
       btns.append(mb);
     }
     for (const id of ch.lessons) {
@@ -246,7 +246,7 @@ function chapterEnd(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   const p = el('div', 'panel wide');
   p.append(el('h4', '', tx(UI.mission)), el('p', '', tx(ch.mission)));
   const pending = hasMission(ch.id) && !missionDone(ch.id);
-  if (hasMission(ch.id)) { const mb = el('button', 'btn ' + (pending ? 'gold big' : ''), tx(UI.startMission) + (missionDone(ch.id) ? ' ✓' : '')); mb.onclick = () => startMission(stage, ch.id, () => chapterEnd(stage, ch, onDone)); p.append(mb); if (pending) p.append(el('div', 'reward', tx(UI.reward))); }
+  if (hasMission(ch.id)) { const mb = el('button', 'btn ' + (pending ? 'gold big' : ''), tx(UI.startMission) + (missionDone(ch.id) ? ' ✓' : '')); mb.onclick = () => startMission(stage, ch.id, () => (ch.finalEnding && missionDone(ch.id) ? resolveFinal(stage, ch, onDone) : chapterEnd(stage, ch, onDone))); p.append(mb); if (pending) p.append(el('div', 'reward', tx(UI.reward))); }
   if (ch.lessons.length) {
     p.append(el('h4', '', tx(UI.lessons)));
     const row = el('div', 'row');
@@ -255,6 +255,7 @@ function chapterEnd(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   }
   s.append(p);
   const row = el('div', 'row');
+  if (ch.finalEnding && loadProgress().done.includes(ch.id)) { const eb = el('button', 'btn gold', tx(UI.seeEnding)); eb.onclick = () => resolveFinal(stage, ch, onDone); row.append(eb); }
   const idx = CHAPTERS.indexOf(ch);
   if (idx + 1 < CHAPTERS.length) { const nb = el('button', pending ? 'btn small' : 'btn gold', tx(pending ? UI.skip : UI.next)); nb.onclick = () => reader(stage, CHAPTERS[idx + 1], onDone); row.append(nb); }
   const back = el('button', 'btn', tx(UI.back)); back.onclick = onDone; row.append(back);
@@ -265,6 +266,8 @@ function endingScreen(stage: HTMLElement, id: string, ch: Chapter, retry: (() =>
   const e = ENDINGS[id];
   stage.innerHTML = '';
   const s = el('div', 'screen ending' + (cont ? ' true' : '')); stage.append(s);
+  // 트루 엔딩은 마지막 CG 위에
+  if (id === ch.finalEnding && MANIFEST['CG-064']) { s.style.backgroundImage = `linear-gradient(rgba(10,6,12,.72), rgba(10,6,12,.88)), url(${MANIFEST['CG-064']})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; }
   s.append(el('h2', '', tx(e.title)), el('p', '', tx(e.text)));
   if (cont) {
     // 트루 엔딩: 이 이야기 속 로티가 아니라, 플레이어 자신의 기록
@@ -272,7 +275,8 @@ function endingScreen(stage: HTMLElement, id: string, ch: Chapter, retry: (() =>
     const rec = el('div', 'record');
     rec.append(el('h4', '', tx(UI.record)),
       el('div', '', tx(UI.recMissions).replace('{m}', String(prog.missions?.length ?? 0)).replace('{t}', String(CHAPTERS.filter(c => hasMission(c.id)).length))),
-      el('div', '', tx(UI.recLessons).replace('{p}', String(prog.passed.length)).replace('{t}', String(Object.keys(LESSON_BY_ID).length))));
+      // 레슨은 아카데미 시험을 통과했거나, 그 레슨이 열린 장의 미션을 통과했으면 배운 것으로 센다
+      el('div', '', tx(UI.recLessons).replace('{p}', String(new Set([...prog.passed, ...CHAPTERS.filter(c => (prog.missions ?? []).includes(c.id)).flatMap(c => c.lessons)]).size)).replace('{t}', String(Object.keys(LESSON_BY_ID).length))));
     if (fs) rec.append(el('div', '', tx(UI.recCard).replace('{tier}', fs.tier).replace('{h}', fs.hours).replace('{net}', fs.net)));
     if (gap) {
       rec.append(el('div', 'gapnote', tx(UI.gap).replace('{n}', String(gap.count))));
@@ -283,5 +287,12 @@ function endingScreen(stage: HTMLElement, id: string, ch: Chapter, retry: (() =>
     s.append(rec);
   }
   if (retry) { const b = el('button', 'btn gold', tx(UI.retry).replace('{n}', String((ch.part - 1) * 9 + ch.no))); b.onclick = retry; s.append(b); }
-  if (cont) { const b = el('button', 'btn gold', tx(UI.cont)); b.onclick = cont; s.append(b); }
+  if (cont) {
+    const row = el('div', 'row');
+    if (id === ch.finalEnding) {
+      row.append(el('div', 'credits', tx(UI.credits)));
+      const fm = el('button', 'btn gold', tx(UI.stillOpen)); fm.onclick = () => freeMode(stage, cont); row.append(fm);
+    }
+    const b = el('button', id === ch.finalEnding ? 'btn' : 'btn gold', tx(UI.cont)); b.onclick = cont; row.append(b); s.append(row);
+  }
 }
