@@ -50,8 +50,14 @@ export const P7C1: Chapter = {
       en: 'Richard folds his hands. The waiter leaves without being asked. It is her turn to do the arithmetic.',
       ko: '리처드가 손을 깍지 낀다. 웨이터가 말없이 물러난다. 이제 그녀가 계산할 차례다.' },
     { who: 'narr',
-      en: 'The dessert plates go. Richard signs for a dinner that cost him nothing, and the card for the Gilded Invitational stays on her side of the table.',
-      ko: '디저트 접시가 치워진다. 리처드가 아무것도 들지 않은 저녁값에 서명하고, 길디드 인비테이셔널 카드는 그녀 쪽에 남는다.' },
+      en: 'The dessert plates go. Richard signs for a dinner that cost him nothing. The card for the Gilded Invitational stays on her side of the table.',
+      ko: '디저트 접시가 치워진다. 리처드가 아무것도 들지 않은 저녁값에 서명한다. 길디드 인비테이셔널 카드는 그녀 쪽에 남는다.' },
+    { who: 'narr', when: ['stake', 'deposited'],
+      en: 'Downstairs, her Stake is already counted into the Aurelian cage as front money. Richard looks very pleased.',
+      ko: '아래층에서는 그녀의 스테이크가 이미 예치금으로 아우렐리안 케이지에 들어가 있다. 리처드는 아주 흡족해 보인다.' },
+    { who: 'narr', when: ['victor', 'line'],
+      en: 'Victor tucks a signed credit application into his inside pocket. Richard looks very pleased.',
+      ko: '빅터가 서명된 크레딧 신청서를 안주머니에 넣는다. 리처드는 아주 흡족해 보인다.' },
   ],
 };
 

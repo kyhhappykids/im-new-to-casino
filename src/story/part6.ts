@@ -192,7 +192,7 @@ export const P6C4: Chapter = {
     { who: 'narr', play: 'mission',
       en: 'Nina and Joy both look at Lottie. Eleven at night, nine days late, and it is her call.',
       ko: '니나와 조이가 둘 다 로티를 본다. 밤 11시, 9일 늦었고, 이제 그녀가 정할 차례다.' },
-    { who: 'joy', face: 'smile',
+    { who: 'joy', unless: ['scene_p6c4', 'fail'], face: 'smile',
       en: 'Most owners hope nobody notices. You know what happens to cameras that protect the house? They also protect the customer who says the dealer shorted him. That screen is for both sides of the table.',
       ko: '대부분 사장은 아무도 모르길 바라. 하우스를 지키는 카메라가 어떻게 되는지 알아? 딜러가 덜 줬다고 말하는 손님도 지켜 줘. 저 화면은 테이블 양쪽 모두를 위한 거야.' },
     { who: 'joy', when: ['scene_p6c4', 'fail'],

@@ -1110,7 +1110,8 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
     const rng = new Xoshiro128(cryptoSeed());
     const order = b.options.map((_, i) => i).sort(() => rng.next() - 0.5);
     let left = b.seconds ?? 0; const clock = el('div', 'stimer');
-    if (left) { clock.textContent = f(T('{s}s', '{s}초'), { s: left }); s.append(clock, el('div', 'stimeout', f(T('No answer in time = “{o}”', '시간 안에 못 고르면 = “{o}”'), { o: tr(b.options[b.options.length - 1].label) }))); timer = window.setInterval(() => { left--; clock.textContent = f(T('{s}s', '{s}초'), { s: left }); if (left <= 0) pick(b.options.length - 1); }, 1000); }
+    const startClock = () => { timer = window.setInterval(() => { left--; clock.textContent = f(T('{s}s', '{s}초'), { s: left }); if (left <= 0) pick(b.options.length - 1); }, 1000); };
+    if (left) { clock.textContent = f(T('{s}s', '{s}초'), { s: left }); s.append(clock, el('div', 'stimeout', f(T('No answer in time = “{o}”', '시간 안에 못 고르면 = “{o}”'), { o: tr(b.options[b.options.length - 1].label) }))); startClock(); }
     const pick = (i: number) => {
       clearInterval(timer);
       const o = b.options[i];
@@ -1133,11 +1134,12 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
     const stop = el('button', 'btn small sstop', tr(midChapter ? T('Walk away (counts as not complete)', '자리 뜨기 (미완료로 처리)') : T('Stop', '그만하기')));
     stop.onclick = () => {
       if (!midChapter) { clearInterval(timer); markFail(); back(); return; }
+      clearInterval(timer); // 묻는 동안 시계는 멈춘다
       const cm = el('div', 'modal'); const cp = el('div', 'panel');
       cp.append(el('h3', '', tr(T('Walk away from this scene?', '이 장면에서 자리를 뜰까요?'))), el('p', '', tr(T('The story will go on as if it did not go well. You can try the scene again later from the end of the chapter.', '이야기는 잘 안 풀린 쪽으로 이어진다. 나중에 장 끝에서 이 장면을 다시 할 수 있다.'))));
       const row = el('div', 'row');
       const yes = el('button', 'btn', tr(T('Walk away', '자리 뜨기'))); yes.onclick = () => { clearInterval(timer); markFail(); cm.remove(); result(stage, false, T('You stepped away before the scene was done. The chapter carries on without it; the mission waits at the end of the chapter.', '장면이 끝나기 전에 자리를 떴다. 장은 그대로 이어지고, 미션은 장 끝에서 기다린다.'), back, retry, 'narr'); };
-      const no = el('button', 'btn gold', tr(T('Stay', '남기'))); no.onclick = () => cm.remove();
+      const no = el('button', 'btn gold', tr(T('Stay', '남기'))); no.onclick = () => { cm.remove(); if (left > 0 && b.seconds) startClock(); };
       row.append(no, yes); cp.append(row); cm.append(cp); s.append(cm);
     };
     s.append(stop);

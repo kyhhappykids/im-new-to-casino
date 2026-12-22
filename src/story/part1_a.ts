@@ -235,8 +235,8 @@ export const P1C3: Chapter = {
   mission: { en: 'Walk Fremont Street and find a blackjack table that pays 3 to 2.', ko: '프리몬트 거리를 걸으며 블랙잭 3 대 2 테이블 찾기.' },
   lines: [
     { who: 'nina', face: 'smile', bg: 'fremont_street',
-      en: 'Tonight’s lesson is a walk. Five casinos, one block. You read every sign before you sit.',
-      ko: '오늘 레슨은 산책이야. 한 블록에 카지노 다섯 곳. 앉기 전에 표지판을 전부 읽는 거야.' },
+      en: 'Tonight’s lesson is a walk. Four casinos, one block. You read every sign before you sit.',
+      ko: '오늘 레슨은 산책이야. 한 블록에 카지노 네 곳. 앉기 전에 표지판을 전부 읽는 거야.' },
     { who: 'lottie', face: 'troubled',
       en: 'Signs. My specialty.',
       ko: '표지판. 내 특기지.' },

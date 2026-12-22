@@ -259,11 +259,11 @@ function lanternRooms(base: Room[]): Room[] {
   });
 }
 /** 여행 리허설: 돌아가며 나오는 브리프. 예산을 따로 떼어 두고, 그 돈을 다 잃으면 실패. 통과하면 콤프와 기록 */
-interface Brief { name: L; text: L; budget: number; hours: number; price: number; casinos?: string[]; minTable?: number; game?: { name: string; hours: number; label: L }; reward: 'buffet' | 'show' }
+interface Brief { name: L; text: L; budget: number; hours: number; price: number; casinos?: string[]; minTable?: number; game?: { name: string; hours: number; label: L }; reward: 'buffet' | 'show' | 'suite' }
 const BRIEFS: Brief[] = [
   { name: T('Downtown weekend', '다운타운 주말'), text: T('Fremont Street only. $300 set aside, two hours, an average price under 1.5%.', '프리몬트 스트리트만. 따로 뗀 $300, 두 시간, 평균 가격 1.5% 미만.'), budget: 300, hours: 2, price: 0.015, casinos: ['silver_lantern', 'golden_spur', 'copper_corner'], reward: 'buffet' },
   { name: T('A night on the Strip', '스트립의 밤'), text: T('Strip casinos only, tables only, $15 minimum or more (machines and the poker room do not count). $600 set aside, two hours, an average price under 2%.', '스트립 카지노만, 테이블만, 최소 $15 이상 (기계와 포커룸은 안 셈). 따로 뗀 $600, 두 시간, 평균 가격 2% 미만.'), budget: 600, hours: 2, price: 0.02, casinos: ['aurelian', 'paradise', 'belle_riviera', 'palazzo_lumen', 'big_top'], minTable: 15, reward: 'show' },
-  { name: T('The dice trip', '주사위 여행'), text: T('Any two casinos, at least an hour of craps, $400 set aside, two and a half hours in all, average price under 1%.', '아무 카지노 두 곳, 크랩스 최소 한 시간, 따로 뗀 $400, 모두 두 시간 반, 평균 가격 1% 미만.'), budget: 400, hours: 2.5, price: 0.01, game: { name: 'raps', hours: 1, label: T('craps', '크랩스') }, reward: 'buffet' },
+  { name: T('The dice trip', '주사위 여행'), text: T('Any two casinos, at least an hour of craps, $400 set aside, two and a half hours in all, average price under 1%.', '아무 카지노 두 곳, 크랩스 최소 한 시간, 따로 뗀 $400, 모두 두 시간 반, 평균 가격 1% 미만.'), budget: 400, hours: 2.5, price: 0.01, game: { name: 'raps', hours: 1, label: T('craps', '크랩스') }, reward: 'suite' },
   { name: T('Locals’ day', '현지인의 하루'), text: T('Desert Star, Lucky Burro and Riverbend only. $200 set aside, two and a half hours, average price under 3%. Bingo and keno count toward the time, but keno’s 25–30% will sink the average.', '데저트 스타, 러키 버로, 리버벤드만. 따로 뗀 $200, 두 시간 반, 평균 가격 3% 미만. 빙고와 키노도 시간에는 들어가지만, 키노의 25~30%는 평균을 무너뜨린다.'), budget: 200, hours: 2.5, price: 0.03, casinos: ['desert_star', 'lucky_burro', 'riverbend'], reward: 'buffet' },
 ];
 /** 브리프 밖: 다른 카지노, 최소 베팅이 낮은 방, (테이블만인 브리프의) 기계 */
@@ -288,7 +288,7 @@ function rehearsalPanel(stage: HTMLElement, st: FreeSave, redraw: () => void): H
   const gameH = B.game ? Object.entries(R.games).filter(([k]) => k.includes(B.game!.name)).reduce((a, [, m]) => a + m, 0) / 60 : 0;
   const broke = st.cash - Math.max(0, R.cash0 - B.budget) < 1; // 따로 뗀 예산을 다 썼다
   const ok = { c: B.casinos ? R.casinos.length >= 1 : R.casinos.length >= 2, h: R.minutes / 60 >= B.hours, p: R.handle > 0 && price < B.price, g: !B.game || gameH >= B.game.hours, m: !broke };
-  const mark = (x: boolean) => (x ? '✓' : '·');
+  const mark = (x: boolean) => (x ? '✓' : '○');
   box.append(el('b', '', f(T('Rehearsal: {n}', '리허설: {n}'), { n: tr(B.name) })),
     el('span', '', [f(T('{a} hours {h}/{H}', '{a} 시간 {h}/{H}'), { a: mark(ok.h), h: (R.minutes / 60).toFixed(1), H: B.hours }), f(T('{a} price {p}% (under {P}%)', '{a} 가격 {p}% ({P}% 미만)'), { a: mark(ok.p), p: (price * 100).toFixed(2), P: (B.price * 100).toFixed(1) }),
       B.game ? f(T('{a} {g} {x}/{X} h', '{a} {g} {x}/{X}시간'), { a: mark(ok.g), g: tr(B.game.label), x: gameH.toFixed(1), X: B.game.hours }) : '', f(T('{a} casinos {c}', '{a} 카지노 {c}'), { a: mark(ok.c), c: R.casinos.length }),
