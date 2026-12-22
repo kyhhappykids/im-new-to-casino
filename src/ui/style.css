@@ -642,3 +642,4 @@ img.chip, .coin { will-change: transform; }
 .free .rehearsal b { white-space: nowrap; color: var(--gold, #d4a648); }
 .free .rehearsal span { flex: 1; }
 .receipt .rline { display: flex; justify-content: space-between; gap: 20px; padding: 3px 0; }
+.casino.tile .outside { margin-top: 6px; font-size: 13px; color: #ffb08a; }

@@ -261,11 +261,17 @@ function lanternRooms(base: Room[]): Room[] {
 /** 여행 리허설: 돌아가며 나오는 브리프. 예산을 따로 떼어 두고, 그 돈을 다 잃으면 실패. 통과하면 콤프와 기록 */
 interface Brief { name: L; text: L; budget: number; hours: number; price: number; casinos?: string[]; minTable?: number; game?: { name: string; hours: number; label: L }; reward: 'buffet' | 'show' }
 const BRIEFS: Brief[] = [
-  { name: T('Downtown weekend', '다운타운 주말'), text: T('Fremont Street only. $300 set aside, three hours, an average price under 1.5%.', '프리몬트 스트리트만. 따로 뗀 $300, 세 시간, 평균 가격 1.5% 미만.'), budget: 300, hours: 3, price: 0.015, casinos: ['silver_lantern', 'golden_spur', 'copper_corner'], reward: 'buffet' },
-  { name: T('A night on the Strip', '스트립의 밤'), text: T('Strip casinos only, at tables with a $15 minimum or more. $600 set aside, three hours, an average price under 2%.', '스트립 카지노만, 최소 $15 이상 테이블에서. 따로 뗀 $600, 세 시간, 평균 가격 2% 미만.'), budget: 600, hours: 3, price: 0.02, casinos: ['aurelian', 'paradise', 'belle_riviera', 'palazzo_lumen', 'big_top'], minTable: 15, reward: 'show' },
-  { name: T('The dice trip', '주사위 여행'), text: T('Any two casinos, at least an hour and a half of craps, $400 set aside, four hours in all, average price under 1%.', '아무 카지노 두 곳, 크랩스 최소 한 시간 반, 따로 뗀 $400, 모두 네 시간, 평균 가격 1% 미만.'), budget: 400, hours: 4, price: 0.01, game: { name: 'raps', hours: 1.5, label: T('craps', '크랩스') }, reward: 'buffet' },
-  { name: T('Locals’ day', '현지인의 하루'), text: T('Desert Star, Lucky Burro and Riverbend only. $200 set aside, four hours, average price under 3%. Bingo and keno count toward the time, but keno’s 25–30% will sink the average.', '데저트 스타, 러키 버로, 리버벤드만. 따로 뗀 $200, 네 시간, 평균 가격 3% 미만. 빙고와 키노도 시간에는 들어가지만, 키노의 25~30%는 평균을 무너뜨린다.'), budget: 200, hours: 4, price: 0.03, casinos: ['desert_star', 'lucky_burro', 'riverbend'], reward: 'buffet' },
+  { name: T('Downtown weekend', '다운타운 주말'), text: T('Fremont Street only. $300 set aside, two hours, an average price under 1.5%.', '프리몬트 스트리트만. 따로 뗀 $300, 두 시간, 평균 가격 1.5% 미만.'), budget: 300, hours: 2, price: 0.015, casinos: ['silver_lantern', 'golden_spur', 'copper_corner'], reward: 'buffet' },
+  { name: T('A night on the Strip', '스트립의 밤'), text: T('Strip casinos only, tables only, $15 minimum or more (machines and the poker room do not count). $600 set aside, two hours, an average price under 2%.', '스트립 카지노만, 테이블만, 최소 $15 이상 (기계와 포커룸은 안 셈). 따로 뗀 $600, 두 시간, 평균 가격 2% 미만.'), budget: 600, hours: 2, price: 0.02, casinos: ['aurelian', 'paradise', 'belle_riviera', 'palazzo_lumen', 'big_top'], minTable: 15, reward: 'show' },
+  { name: T('The dice trip', '주사위 여행'), text: T('Any two casinos, at least an hour of craps, $400 set aside, two and a half hours in all, average price under 1%.', '아무 카지노 두 곳, 크랩스 최소 한 시간, 따로 뗀 $400, 모두 두 시간 반, 평균 가격 1% 미만.'), budget: 400, hours: 2.5, price: 0.01, game: { name: 'raps', hours: 1, label: T('craps', '크랩스') }, reward: 'buffet' },
+  { name: T('Locals’ day', '현지인의 하루'), text: T('Desert Star, Lucky Burro and Riverbend only. $200 set aside, two and a half hours, average price under 3%. Bingo and keno count toward the time, but keno’s 25–30% will sink the average.', '데저트 스타, 러키 버로, 리버벤드만. 따로 뗀 $200, 두 시간 반, 평균 가격 3% 미만. 빙고와 키노도 시간에는 들어가지만, 키노의 25~30%는 평균을 무너뜨린다.'), budget: 200, hours: 2.5, price: 0.03, casinos: ['desert_star', 'lucky_burro', 'riverbend'], reward: 'buffet' },
 ];
+/** 브리프 밖: 다른 카지노, 최소 베팅이 낮은 방, (테이블만인 브리프의) 기계 */
+function outsideBrief(B: Brief, casino: string, r: Room): boolean {
+  if (B.casinos && !B.casinos.includes(casino)) return true;
+  if (B.minTable && (r.min < B.minTable || /slot|poker|keno|bingo|video/i.test(r.name.en))) return true;
+  return false;
+}
 function rehearsalPanel(stage: HTMLElement, st: FreeSave, redraw: () => void): HTMLElement {
   const box = el('div', 'rehearsal');
   const R = st.rehearsal; const card = st.card!;
@@ -336,8 +342,8 @@ function lanternQuarter(stage: HTMLElement, back: () => void) {
     onExit: back,
   });
 }
-let atTable: (() => void) | null = null;
-if (typeof window !== 'undefined') { const flush = () => atTable?.(); window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); }); }
+let atTable: ((close: boolean) => void) | null = null;
+if (typeof window !== 'undefined') { window.addEventListener('pagehide', () => atTable?.(true)); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') atTable?.(false); }); } // 숨김(알트탭·잠금)은 지갑만 저장, 세션은 닫을 때만 기록
 export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: string) {
   const st = load();
   if (!st.started) { startScreen(stage, st, onBack); return; }
@@ -380,6 +386,7 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
         el('div', 'postcards', `${tr(UI.pc)} ${'✉'.repeat(pcN)}${'·'.repeat(3 - pcN)}${pcN === 3 ? ' ✓' : ''}`));
       tile.title = tr(UI.pcHelp);
       if (st.cash < cheapest) tile.classList.add('locked');
+      { const RBt = st.rehearsal ? BRIEFS[st.rehearsal.brief] ?? BRIEFS[0] : null; if (RBt?.casinos && !RBt.casinos.includes(c.id)) tile.append(el('div', 'outside', tr(T('Outside the rehearsal brief', '리허설 브리프 밖')))); }
       tile.onclick = () => { sfx('ui_click'); freeMode(stage, onBack, c.id); };
       grid.append(tile);
     }
@@ -401,6 +408,7 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
       if (!partOk) b.append(el('span', 'need', f(UI.storyLock, { p: r.part! })));
       else if (!tierOk) b.append(el('span', 'need', f(UI.needsTier, { t: tr(TIERS[r.tier!].name) })));
       else if (!ok) b.append(el('span', 'need', f(UI.needs, { n: money(need) })));
+      if (RBr && (outsideBrief(RBr, openCasino.id, r) || r.rake)) b.append(el('span', 'need', tr(T('outside the brief: will not count', '브리프 밖: 세지 않음'))));
       b.disabled = !ok;
       b.onclick = () => {
         sfx('ui_click');
@@ -410,16 +418,18 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
         const wallet = { cash: st.cash - aside };
         // 테이블에서 앱을 닫으면: 지갑 + 레일의 칩을 저장한다 (판에 걸려 있던 칩은 잃은 것으로). 닫았다 열어서 손실을 지울 수 없다
         liveRail.get = null; const t0 = Date.now(), cash0 = st.cash;
-        atTable = () => {
+        atTable = close => {
           const now = Math.round((wallet.cash + aside + (liveRail.get?.() ?? 0)) * 100) / 100;
-          // 닫힌 세션도 카드에 남긴다: 앉아 있던 시간과 결과 (레이팅 슬립이 없으니 띠오·콤프는 0)
-          if (sessionSink.fn && Date.now() - t0 > 60000) { sessionSink.fn({ theo: 0, comp: 0, minutes: Math.min(240, (Date.now() - t0) / 60000), result: now - cash0, handle: 0 }); }
-          st.cash = now; save(st); atTable = null;
+          // 숨겨졌을 뿐이면(알트탭·화면 잠금) 지갑만 저장한다: 테이블은 그대로, 세션은 아직 열려 있다
+          if (!close) { st.cash = now; save(st); return; }
+          // 앱을 닫으면 세션을 카드에 남긴다: 결과만 (시간은 레이팅 슬립이 없으니 0, 띠오·콤프도 0). 빈 창으로 시간을 채울 수 없게
+          if (sessionSink.fn && Date.now() - t0 > 60000) { sessionSink.fn({ theo: 0, comp: 0, minutes: 0, result: now - cash0, handle: 0 }); }
+          sessionSink.fn = null; st.cash = now; save(st); atTable = null;
         };
         sessionSink.fn = log => { const c = st.card!;
           if (st.rehearsal) { const R = st.rehearsal; const B = BRIEFS[R.brief] ?? BRIEFS[0]; R.games ??= {};
             // 브리프 밖(다른 카지노, 낮은 최소 베팅)은 시간·가격에 세지 않는다. 돈은 그대로 지갑에서 나간다
-            if ((B.casinos && !B.casinos.includes(openCasino.id)) || (B.minTable && r.min < B.minTable && !r.rake)) R.outside = (R.outside ?? 0) + log.minutes;
+            if (outsideBrief(B, openCasino.id, r) || r.rake) R.outside = (R.outside ?? 0) + log.minutes; // 포커룸은 레이크만 기록되니 가격에서 뺀다
             else { R.minutes += log.minutes; R.handle += log.handle; R.expected += log.expected ?? log.theo; R.result += log.result; R.games[r.name.en.toLowerCase()] = (R.games[r.name.en.toLowerCase()] ?? 0) + log.minutes; if (log.minutes >= 5 && !R.casinos.includes(openCasino.id)) R.casinos.push(openCasino.id); } } if (log.minutes < 5) { c.comps += Math.max(0, log.comp); c.net += log.result; return; } // 5분도 안 앉은 건 세션·엽서로 세지 않는다
           const v = ((c.visits ??= {})[openCasino.id] ??= { s: 0, m: 0, up: 0 }); v.s++; v.m += log.minutes; if (log.result > 0) v.up++;
           if (!v.prize && postcards(v) === 3) { v.prize = true; prizeMsg = f(UI.prize, { c: tr(openCasino.name), m: money(POSTCARD_PRIZE) }); } const th = Math.max(0, log.theo); c.theo += th; c.qTheo += log.machine ? th * 0.4 : th; /* 기계 띠오는 등급 자격에 40%만: 빠른 스핀으로 등급을 사지 못하게 */ c.comps += Math.max(0, log.comp) * TIERS[tierOf(c)].comp; c.minutes += log.minutes; c.qMin += log.minutes; c.sessions++; c.net += log.result; c.best = Math.max(c.best, log.result); };
@@ -478,7 +488,7 @@ function clubDesk(stage: HTMLElement, st: FreeSave, back: () => void) {
     list.append(b);
   }
   const fp = el('button', 'btn', f(UI.redeem, { m: money(Math.floor(card.comps)) })) as HTMLButtonElement;
-  fp.disabled = card.comps < REDEEM_MIN;
+  fp.disabled = card.comps < REDEEM_MIN || !!st.rehearsal; if (st.rehearsal) fp.title = tr(T('Not during a trip rehearsal: the budget is the budget.', '여행 리허설 중엔 안 된다: 예산은 예산이다.'));
   fp.onclick = () => { const n = Math.floor(card.comps); card.comps -= n; st.cash += Math.round(n * FREEPLAY_KEEP * 100) / 100; save(st); sfx('coin_shower'); m.remove(); back(); };
   list.append(fp);
   const close = el('button', 'btn', tr(UI.back)); close.onclick = () => { m.remove(); back(); };

@@ -216,6 +216,9 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
     const frac = me.style === 'careful' ? 0.025 : me.style === 'bold' ? 0.08 : 0.04;
     return clamp(me.chips * frac * (0.7 + 0.6 * rng.next()));
   }
+  // 사람다운 실수: 신중한 사람은 마지막 판에 겁먹고 덜 걸고, 대담한 사람은 두세 판 일찍 전부 건다
+  if (t.lastHand && me.style === 'careful' && rng.next() < 0.4) return clamp(R.min);
+  if (!t.lastHand && t.handsLeft <= 3 && me.style === 'bold' && rng.next() < 0.5) return clamp(t.maxBet(i));
   const others = t.players.map((p, k) => ({ k, c: p.chips })).filter(o => o.k !== i && !t.players[o.k].out).sort((a, b) => b.c - a.c);
   const above = others.filter(o => o.c > me.chips);
   const rank = above.length + 1;

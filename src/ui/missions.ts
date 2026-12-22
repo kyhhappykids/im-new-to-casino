@@ -1068,13 +1068,13 @@ function shuffleChoices(q: Question, r: () => number): Question {
 }
 
 // ---------------------------------------------------------------- 장면 미션: 압박 속 선택, 결과가 계기판에 쌓인다 (퀴즈 대신)
-export interface SceneOpt { label: L; fx: Record<string, number>; reply: L; who?: string; flag?: [string, string | number]; foul?: L }
+export interface SceneOpt { label: L; fx: Record<string, number>; reply: L; who?: string; flag?: [string, string | number]; foul?: L; /** 장면 스스로 위반이라고 하는 선택: 다른 점수가 좋아도 통과하지 못한다 (이유) */ bad?: L }
 export interface SceneBeat { who: string; text: L; seconds?: number; options: SceneOpt[] }
 export interface SceneDef { /** 결과를 말하는 사람 ('narr'면 이름 없이) */ who?: string; meters: { key: string; label: L; start: number }[]; beats: SceneBeat[]; judge(m: Record<string, number>): { ok: boolean; text: L } }
 function sceneMission(stage: HTMLElement, back: () => void, id: string, def: SceneDef) {
   const A = ART as Record<string, string>;
   const m: Record<string, number> = Object.fromEntries(def.meters.map(x => [x.key, x.start]));
-  let k = 0, timer = 0; const picks = new Map<string, string | number>();
+  let k = 0, timer = 0; const picks = new Map<string, string | number>(); let badPick: L | null = null;
   const retry = () => sceneMission(stage, back, id, def);
   // 중간에 그만두거나 규칙을 어기면: 이야기는 실패 쪽으로 이어진다 (이미 통과한 적이 있으면 그대로)
   const markFail = () => { if (flag('scene_' + id) !== 'ok') setFlag('scene_' + id, 'fail'); };
@@ -1094,7 +1094,8 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
   function show() {
     clearInterval(timer);
     if (k >= def.beats.length) {
-      const j = def.judge(m);
+      const j0 = def.judge(m);
+      const j = badPick ? { ok: false, text: badPick } : j0;
       // 표시는 장면이 끝날 때 한 번에: 이 장면의 표시를 지우고 이번에 고른 것만 남긴다 (실패한 시도의 선택이 새지 않게)
       for (const b of def.beats) for (const o of b.options) if (o.flag) clearFlag(o.flag[0]);
       for (const [fk, fv] of picks) setFlag(fk, fv);
@@ -1115,7 +1116,8 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
       const o = b.options[i];
       for (const [key, d] of Object.entries(o.fx)) m[key] = (m[key] ?? 0) + d;
       if (o.flag) picks.set(o.flag[0], o.flag[1]);
-      const fx = Object.entries(o.fx).filter(([, d]) => d).map(([key, d]) => `${tr(def.meters.find(x => x.key === key)?.label ?? { en: key, ko: key })} ${d > 0 ? '+' : ''}${d}`).join(' · ');
+      if (o.bad && !badPick) badPick = o.bad;
+      const fx = Object.entries(o.fx).filter(([key, d]) => d && def.meters.some(x => x.key === key)).map(([key, d]) => `${tr(def.meters.find(x => x.key === key)?.label ?? { en: key, ko: key })} ${d > 0 ? '+' : ''}${d}`).join(' · ');
       sfx(Object.values(o.fx).reduce((a, d) => a + d, 0) >= 0 ? 'chip_bet' : 'lose_soft', 0.5);
       if (o.foul) { markFail(); result(stage, false, o.foul, back, retry, 'narr'); return; }
       const s2 = frame(o.who ?? b.who, Object.values(o.fx).reduce((a, d) => a + d, 0) >= 0 ? 'smile' : 'serious');
@@ -1127,7 +1129,18 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
       const nb = el('button', 'btn gold snext', tr(k + 1 < def.beats.length ? T('Next', '다음') : T('See how it went', '결과 보기'))); nb.onclick = () => { k++; show(); }; s2.append(nb);
     };
     for (const i of order) { const bt = el('button', 'btn option', tr(b.options[i].label)); bt.onclick = () => pick(i); opts.append(bt); }
-    const stop = el('button', 'btn small sstop', tr(T('Stop', '그만하기'))); stop.onclick = () => { clearInterval(timer); markFail(); back(); }; s.append(stop);
+    // 장 한가운데에서 그만두면 실패로 이어진다: 이름을 분명히, 한 번 묻고, 결과 카드를 보여 준다
+    const stop = el('button', 'btn small sstop', tr(midChapter ? T('Walk away (counts as not complete)', '자리 뜨기 (미완료로 처리)') : T('Stop', '그만하기')));
+    stop.onclick = () => {
+      if (!midChapter) { clearInterval(timer); markFail(); back(); return; }
+      const cm = el('div', 'modal'); const cp = el('div', 'panel');
+      cp.append(el('h3', '', tr(T('Walk away from this scene?', '이 장면에서 자리를 뜰까요?'))), el('p', '', tr(T('The story will go on as if it did not go well. You can try the scene again later from the end of the chapter.', '이야기는 잘 안 풀린 쪽으로 이어진다. 나중에 장 끝에서 이 장면을 다시 할 수 있다.'))));
+      const row = el('div', 'row');
+      const yes = el('button', 'btn', tr(T('Walk away', '자리 뜨기'))); yes.onclick = () => { clearInterval(timer); markFail(); cm.remove(); result(stage, false, T('You stepped away before the scene was done. The chapter carries on without it; the mission waits at the end of the chapter.', '장면이 끝나기 전에 자리를 떴다. 장은 그대로 이어지고, 미션은 장 끝에서 기다린다.'), back, retry, 'narr'); };
+      const no = el('button', 'btn gold', tr(T('Stay', '남기'))); no.onclick = () => cm.remove();
+      row.append(no, yes); cp.append(row); cm.append(cp); s.append(cm);
+    };
+    s.append(stop);
   }
   show();
 }
