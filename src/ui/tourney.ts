@@ -117,7 +117,14 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
     const rival = myRank <= k ? st[k] : st[k - 1]; if (rival === undefined) return '';
     const mine = t.players[me].chips, theirs = t.players[rival].chips, step = t.R.min;
     const already = t.order().slice(0, t.betTurn).includes(rival);
-    if (!already) return f(T('{n} bets after you. Assume they will cover whatever you do; your best chance may be the result they cannot control.', '내 뒤에 거는 사람: {n}. 내가 뭘 하든 덮을 거라고 생각하자. 그쪽이 어쩔 수 없는 결과에 기대야 할 수도 있다.'), { n: t.players[rival].name });
+    if (!already) {
+      // 상대가 뒤에 건다: 그 사람이 할 수 있는 최선(최대로 걸어 이김)보다 내가 이겼을 때 위에 있으려면 얼마가 필요한지 숫자로
+      const theirBest = theirs + Math.min(t.maxBet(rival), theirs);
+      const need = Math.ceil((theirBest - mine + 1) / step) * step;
+      if (myRank <= k && mine - t.minBet(me) > theirBest) return f(T('{n} bets after you but cannot catch you even with a max bet and a win. Bet the minimum.', '{n}이(가) 뒤에 걸지만 최대로 걸어 이겨도 나를 못 따라온다. 최소로 걸자.'), { n: t.players[rival].name });
+      if (need <= t.maxBet(me) && need >= t.minBet(me)) return f(T('{n} bets after you and can end on {b} at best. Bet {x}: if you win, you finish above anything they can do.', '{n}은(는) 내 뒤에 걸고, 최선이면 {b}. {x}를 걸자: 이기면 그쪽이 뭘 해도 내가 위다.'), { n: t.players[rival].name, b: n0(theirBest), x: n0(need) });
+      return f(T('{n} bets after you and can reach {b}, more than you can cover. Bet your stack and hope they lose: the one result they cannot control.', '{n}은(는) 내 뒤에 걸고 {b}까지 갈 수 있다. 덮을 수 없다. 전부 걸고 그쪽이 지길 바라자: 그쪽이 어쩔 수 없는 결과.'), { n: t.players[rival].name, b: n0(theirBest) });
+    }
     const rb = t.bets[rival];
     const cover = Math.ceil((theirs + rb - mine + 1) / step) * step;
     const cands = [...new Set([t.minBet(me), Math.max(t.minBet(me), Math.min(t.maxBet(me), cover)), t.maxBet(me)])];
