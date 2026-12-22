@@ -1201,7 +1201,7 @@ function tourneyMission(stage: HTMLElement, back: () => void, id: string, final:
   tourneyScreen(stage, {
     rules: circuit ? { ...FINAL_TABLE, advance: 3 } : final ? FINAL_TABLE : QUALIFIER,
     title: circuit ? tr(T('Circuit Final · Belle Riviera', '서킷 파이널 · 벨 리비에라')) : final ? tr(T('Gilded Invitational · Final Table', '길디드 인비테이셔널 · 결승 테이블')) : tr(T('Saturday Open Qualifier · Table 14', '토요일 오픈 예선 · 14번 테이블')),
-    sign: final ? ['FINAL TABLE · 15 HANDS', 'START 10,000 · BET 100–5,000', 'ALL-IN ALLOWED ON THE LAST HAND', '6D H17 3:2 · NO INSURANCE'] : ['QUALIFIER · 15 HANDS', 'START 1,000 · BET 25–500', 'ALL-IN ALLOWED ON THE LAST HAND', '6D H17 3:2 · NO INSURANCE'],
+    sign: final ? ['FINAL TABLE · 15 HANDS', 'START 10,000 · BET 100–5,000', 'ALL-IN ALLOWED ON THE LAST HAND', 'TIES: LOWER SEAT NUMBER RANKS FIRST', '6D H17 3:2 · NO INSURANCE'] : ['QUALIFIER · 15 HANDS', 'START 1,000 · BET 25–500', 'ALL-IN ALLOWED ON THE LAST HAND', 'TIES: LOWER SEAT NUMBER RANKS FIRST', '6D H17 3:2 · NO INSURANCE'],
     rivals, humanSeat: final ? 2 : 4,
     goal: circuit ? T('Mission: finish in the top three after 15 hands.', '미션: 15판 뒤 3등 안에 들기.') : T('Mission: finish in the top two after 15 hands.', '미션: 15판 뒤 2등 안에 들기.'),
     onLeave: () => result(stage, false, T('You left the table before the last hand.', '마지막 판 전에 일어섰다.'), back, retry),
@@ -1209,7 +1209,7 @@ function tourneyMission(stage: HTMLElement, back: () => void, id: string, final:
       const me = t.players.find(p => p.human)!;
       // 마지막 판 복기: 코치라면 얼마를 걸었고, 그 확률은 얼마였나 (미션 중엔 코치가 판 뒤에만 말한다)
       const rvText = rv ? ' ' + f(T('Last hand review: you bet {b} (about {pm}% to finish top {k}); the coach would have bet {c} (about {pc}%).', '마지막 판 복기: 내 베팅 {b} ({k}등 안 약 {pm}%), 코치라면 {c} (약 {pc}%).'), { b: Math.round(rv.bet).toLocaleString('en-US'), c: Math.round(rv.coach).toLocaleString('en-US'), pm: Math.round(rv.pMine * 100), pc: Math.round(rv.pCoach * 100), k: rv.k }) : '';
-      const resultR = (st2: HTMLElement, ok2: boolean, text: Txt, bk: () => void, rt: () => void) => result(st2, ok2, (typeof text === 'string' ? text : tr(text)) + rvText, bk, rt);
+      const resultR = (st2: HTMLElement, ok2: boolean, text: Txt, bk: () => void, rt: () => void) => result(st2, ok2, (typeof text === 'string' ? text : tr(text)) + rvText, bk, rt, 'amara'); // 토너먼트 결과는 아마라가 말한다
       // 순위만으로는 안 된다: 마지막 판 베팅이 7부 숙제의 기준에 맞아야 (최소 베팅만 누르고 남이 무너지기를 기다리는 건 통과가 아니다)
       if (rank <= need && good === false) {
         resultR(stage, false, f(T('#{r} with {c} chips, but the last bet was wrong: the others fell, you didn’t play your way in. On the last hand, bet enough to pass the cutoff if you win, or enough to stay ahead of the player below if you both win.', '{r}위, 칩 {c}. 하지만 마지막 판 베팅이 틀렸다: 남이 무너졌을 뿐, 내가 들어간 게 아니다. 마지막 판에는 이기면 컷 라인을 넘을 만큼, 또는 둘 다 이겨도 아래 사람보다 위에 남을 만큼 건다.'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);
