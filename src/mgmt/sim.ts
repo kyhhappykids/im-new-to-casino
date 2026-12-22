@@ -23,7 +23,11 @@ export interface Plan {
   marketing: number;
   /** 이번 분기 한 번만 드는 비용 (리노베이션, 벌금, 수리) */
   oneOff: number;
+  /** 8부 버스 관광: 받지 않음 / 띠오 기준 콤프로 25대 / 업체 요구대로 손실 콤프로 40대 */
+  busTour?: 'none' | 'theo' | 'losses';
 }
+/** 버스 손님: 주당 방문, 방문당 예산, 쿠폰 */
+export const BUS = { theo: 260, losses: 460, budget: 40, voucher: 10, lossComp: 0.3 };
 export const OLD_PLAN: Plan = { bj: '3:2', crapsOdds: '3-4-5x', vp: '9/6', slotHold: 0.08, comps: 'losses', promo: 'freeplay', priceTags: false, surveillance: 'parttime', nightSupervisor: false, auditor: false, marketing: 10000, oneOff: 0 };
 export const LOTTIE_PLAN: Plan = { bj: '3:2', crapsOdds: '10x', vp: '9/6', slotHold: 0.08, comps: 'theo', promo: 'lessons', priceTags: true, surveillance: 'full', nightSupervisor: true, auditor: true, marketing: 20000, oneOff: 70000 };
 
@@ -57,6 +61,8 @@ export function reputationTarget(p: Plan): number {
   if (p.promo === 'freeplay') r += 3;
   if (p.comps === 'theo') r += 2;
   if (p.comps === 'losses') r -= 3; // 손실에 주는 콤프는 잃은 손님만 챙긴다: 이긴 단골은 서운하고, 큰 손실을 쫓게 만든다
+  if (p.busTour === 'theo') r -= 1; // 금요일 오후 슬롯 줄이 길어진다
+  if (p.busTour === 'losses') r -= 5; // 버스마다 “잃어야 받는다”는 말이 돈다: 단골도 듣는다
   return Math.max(0, Math.min(100, r));
 }
 
@@ -79,6 +85,8 @@ export const expectedLoss = (theo: number, budget: number) => budget * (1 - Math
 
 export interface Week {
   week: number; reputation: number; visits: number; tableWin: number; slotWin: number; win: number; theo: number;
+  /** 버스 손님 몫 (콤프·쿠폰을 따로 정산) */
+  busVisits?: number; busWin?: number; busTheo?: number;
 }
 export interface Quarter {
   weeks: Week[]; months: number;
@@ -127,7 +135,13 @@ function stepWeeks(p: Plan, rng: Rng | null, weeks: number, startRep: number, st
       if (s.table) tableWin += x; else slotWin += x;
       theoSum += n * theo; visits += n;
     }
-    out.push({ week: w, reputation: rep, visits, tableWin, slotWin, win: tableWin + slotWin, theo: theoSum });
+    let busVisits = 0, busWin = 0, busTheo = 0;
+    if (p.busTour && p.busTour !== 'none') {
+      busVisits = BUS[p.busTour]; const th = slotTheo(300, 1.5, 0.15)(p); busTheo = busVisits * th;
+      const mean = busVisits * expectedLoss(th, BUS.budget); busWin = mean + 0.04 * mean * gauss();
+      slotWin += busWin; visits += busVisits;
+    }
+    out.push({ week: w, reputation: rep, visits, tableWin, slotWin, win: tableWin + slotWin, theo: theoSum, busVisits, busWin, busTheo });
   }
   return { rep, base };
 }
@@ -139,8 +153,10 @@ export function settle(p: Plan, weeks: Week[]): Quarter {
   const win = sum(w => w.win), tableWin = sum(w => w.tableWin), slotWin = sum(w => w.slotWin), theo = sum(w => w.theo);
   const tax = nvGamingTax(win / months) * months;
   const payroll = (300000 + (p.surveillance === 'full' ? 6000 : 0) + (p.nightSupervisor ? 6500 : 0)) * months + 0.11 * win;
-  const comps = p.comps === 'losses' ? 0.10 * Math.max(0, win) : 0.065 * theo;
-  const promo = (p.promo === 'freeplay' ? 41000 : p.promo === 'lessons' ? 8000 : 0) * months;
+  const busWin = sum(w => w.busWin ?? 0), busVisits = sum(w => w.busVisits ?? 0), busTheo = sum(w => w.busTheo ?? 0);
+  const comps = (p.comps === 'losses' ? 0.10 * Math.max(0, win - busWin) : 0.065 * theo)
+    + (p.busTour === 'losses' ? BUS.lossComp * Math.max(0, busWin) : 0.065 * busTheo);
+  const promo = (p.promo === 'freeplay' ? 41000 : p.promo === 'lessons' ? 8000 : 0) * months + BUS.voucher * busVisits;
   const compliance = (p.auditor ? 5000 : 0) * months;
   const fixed = 85000 * months; const marketing = p.marketing * months; const oneOff = p.oneOff;
   const cashFlow = win - tax - payroll - comps - promo - compliance - fixed - marketing - oneOff;
