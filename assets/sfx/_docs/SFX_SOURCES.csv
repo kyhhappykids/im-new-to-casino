@@ -36,3 +36,20 @@ paper_rustle.ogg,synth: paper_rustle,im-new-to-casino (tools/gen_sfx.py),-,CC0 1
 phone_buzz.ogg,synth: phone_buzz,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),휴대폰 진동 두 번
 text_ping.ogg,synth: text_ping,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),문자 알림 두 음
 dice_rattle.ogg,synth: dice_rattle,im-new-to-casino (tools/gen_sfx.py),-,CC0 1.0 (자체 합성),시크보 컵 속 주사위 셋이 구르는 소리
+ui_tick.ogg,synth: ui_tick,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),버튼을 누를 때 짧은 틱
+chip_stack_1.ogg,chip_bet_1~4.ogg (CC0) 가공 + 합성,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),지급 칩이 와르르 쌓이는 소리 (chip_bet 녹음 9개를 가속 간격으로 겹침)
+chip_stack_2.ogg,chip_bet_1~4.ogg (CC0) 가공 + 합성,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),지급 칩이 와르르 쌓이는 소리 2
+chip_stack_3.ogg,chip_bet_1~4.ogg (CC0) 가공 + 합성,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),지급 칩이 와르르 쌓이는 소리 3
+coin_shower.ogg,synth: coin_shower,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),큰 승리: 동전이 쏟아지는 금속음
+win_small.ogg,synth: win_small,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),이겼을 때 밝은 두 음 차임
+win_big.ogg,synth: win_big,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),크게 이겼을 때 다섯 음 아르페지오와 반짝임
+lose_soft.ogg,synth: lose_soft,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),졌을 때 낮고 짧은 두 음 (과하지 않게)
+push_soft.ogg,synth: push_soft,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),비겼을 때 중립 한 음
+mission_pass.ogg,chip_bet_1~4.ogg (CC0) 가공 + 합성,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),미션 성공 팡파르
+mission_fail.ogg,synth: mission_fail,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),미션 실패 두 음
+roulette_spin.ogg,synth: roulette_spin,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),룰렛 공이 돌다 프렛에 튀고 칸에 들어가는 4.3초
+dice_throw.ogg,synth: dice_throw,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),"크랩스 주사위 던지기: 펠트, 벽, 구름"
+reel_stop_1.ogg,synth: reel_stop_1,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),릴 멈춤 쿵 1
+reel_stop_2.ogg,synth: reel_stop_2,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),릴 멈춤 쿵 2
+reel_stop_3.ogg,synth: reel_stop_3,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),릴 멈춤 쿵 3
+card_snap.ogg,synth: card_snap,im-new-to-casino (tools/gen_sfx_juice.py),-,CC0 1.0 (자체 합성·가공),카드를 탁 놓는 소리

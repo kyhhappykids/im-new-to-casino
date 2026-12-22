@@ -14,6 +14,7 @@ import { el, fast, sleep } from './dom';
 import { lang, money } from './i18n';
 import { sfx } from './sound';
 import { button, L, receipt, tr } from './tablekit';
+import { burst } from './juice';
 
 const SB = 1, BB = 2, BUYIN_MIN = 100; // 바이인 $100~$300
 const RAKE_PCT = 0.1, RAKE_CAP = 5, JACKPOT_DROP = 1, JACKPOT_AT = 20;
@@ -197,7 +198,7 @@ export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, 
     let shown = '';
     if (reveal) { const w = hand.players.find(x => x.seat === topSeat); if (w && !w.folded) shown = ' — ' + describeScore(evaluate([...w.hole, ...hand.board]), lang); }
     say(names + shown + (rake + drop ? ` (${f(S.rake, { r: money(rake + drop) })})` : ''), 3000);
-    if (topSeat === HERO) sfx('chip_pot');
+    if (topSeat === HERO) { sfx('chip_pot'); sfx('win_small', 0.5, { delay: 0.1 }); burst(root, 22); }
     draw();
     table.finishHand();
     stats.rounds++; stats.result += hero.stack - start;

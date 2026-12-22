@@ -5,6 +5,7 @@ import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
 import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { payoff } from './juice';
 
 const ROLLS_PER_HOUR = 100;
 export interface CrapsVenue { svg: string; header: string; rules: CrapsRules; min: number; max: number; ratedEdge: number; compRate: number; buyins: number[]; oddsText: L; }
@@ -158,10 +159,10 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     if (H.status) missionBox.textContent = H.status();
   }
 
-  function showDice(a: number, b: number) {
+  function showDice(a: number, b: number, final = false) {
     dice.innerHTML = '';
     for (const v of [a, b]) {
-      const d = el('div', 'die'); const pips: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+      const d = el('div', 'die' + (final ? ' final' : '')); const pips: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
       for (let i = 0; i < 9; i++) d.append(el('i', pips[v].includes(i) ? 'p' : ''));
       dice.append(d);
     }
@@ -173,8 +174,9 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     for (const [k, amt] of pending) { table.place(k, amt); stats.handle += amt; }
     pending.clear(); draw();
     // 주사위 굴리는 연출
+    sfx('dice_throw', 0.65);
     for (let i = 0; i < 6; i++) { showDice(1 + rng.int(6), 1 + rng.int(6)); await sleep(80); }
-    const [a, b] = rollDice(rng); showDice(a, b);
+    const [a, b] = rollDice(rng); showDice(a, b, true);
     const before = table.point;
     // 이번 롤에서 걸려 있던 금액만큼 기대 손실을 더한다 (오즈는 0%)
     for (const bt of table.bets) {
@@ -185,7 +187,6 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     const snapshot = table.bets.map(b => ({ ...b }));
     const outs = table.roll([a, b]);
     stats.rounds++;
-    sfx('chip_pot', 0.4);
     let net = 0;
     for (const o of outs) {
       net += o.net;
@@ -194,6 +195,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
       else if (o.result === 'push' && !stillUp) rail += o.bet.amount;
     }
     stats.result += net;
+    if (outs.length) payoff(root, net);
     const passBet = snapshot.find(bt => bt.kind === 'pass');
     if (passBet && before !== null && a + b === before) void cutin(ui, 'hot_roll');
     else if (passBet && before !== null && a + b === 7) void cutin(ui, 'seven_out');

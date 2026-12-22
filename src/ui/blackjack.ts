@@ -10,6 +10,7 @@ import { el, sleep } from './dom';
 import { lang, money, t, Key } from './i18n';
 import { sfx } from './sound';
 import { cutin } from './tablekit';
+import { payoff } from './juice';
 
 export interface BjVenue {
   svg: string;            // assets/tables/<svg>.svg 와 .zones.json
@@ -430,7 +431,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     }
     stats.result += round.net;
     say(lines.join('  ·  '), 2600);
-    if (back > 0) sfx('chip_pot');
+    payoff(root, round.net, { bet: round.hands.reduce((s, h) => s + h.bet, 0) || undefined });
     rail += back;
     await sleep(1500);
     // 카드를 치운다

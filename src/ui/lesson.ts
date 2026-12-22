@@ -5,6 +5,7 @@ import { Xoshiro128, cryptoSeed } from '../core/rng';
 import { el } from './dom';
 import { lang } from './i18n';
 import { sfx } from './sound';
+import { answerFx } from './juice';
 import { markLessonPassed } from './progress';
 
 const tx = (x: Text) => (lang === 'ko' ? x.ko : x.en);
@@ -48,7 +49,7 @@ function test(stage: HTMLElement, l: Lesson, onBack: () => void) {
         const ok = i === q.answer; if (ok) score++;
         b.classList.add(ok ? 'right' : 'wrongpick');
         (opts.children[q.answer] as HTMLElement).classList.add('right');
-        sfx(ok ? 'chip_pot' : 'ui_click', ok ? 0.5 : 0.3);
+        answerFx(b, ok);
         why.style.display = '';
         why.append(el('h4', '', tx(ok ? UI.right : UI.wrong)), el('p', '', tx(q.why)));
         const nb = el('button', 'btn gold', tx(UI.next)); nb.onclick = () => { k++; if (k < qs.length) show(); else result(); };

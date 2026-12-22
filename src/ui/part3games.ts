@@ -8,6 +8,7 @@ import { el, fast, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
 import { button, buyin, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { payoff } from './juice';
 
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 const pct = (x: number) => (x * 100).toFixed(2) + '%';
@@ -83,7 +84,7 @@ export async function kenoScreen(stage: HTMLElement, wallet: { cash: number }, o
     const { caught, pay } = kenoPay(V.table, ps, d);
     const won = pay * bet; wallet.cash += won;
     stats.rounds++; stats.handle += bet; stats.result += won - bet; stats.expected += bet * kenoEdge(V.table, ps.length); stats.minutes += V.minutesPerGame;
-    if (won > 0) sfx('chip_pot', 0.5);
+    payoff(root, won - bet, { bet, quiet: true, noChips: true });
     say(f(K.caught, { c: caught, n: ps.length, p: won ? money(won) : '—' }), 2000);
     H.onGame?.({ mode: V.mode, bet, spots: ps.length, pay: won });
     busy = false; draw();
@@ -183,7 +184,7 @@ export async function bingoScreen(stage: HTMLElement, wallet: { cash: number }, 
         const prize = g.within !== undefined && at > g.within ? g.consolation ?? 0 : g.prize;
         const mineWin = iWin && myAt <= fieldAt;
         const winners = (mineWin ? myWinners : 0) + (fieldAt <= Math.max(at, myAt) && fieldAt === at ? fieldTies : 0);
-        if (mineWin) { const share = prize * myWinners / winners; wonTotal += share; wallet.cash += share; sfx('chip_pot'); say(f(B.won, { c: at, p: money(Math.round(share * 100) / 100) }) + (winners > myWinners ? ' ' + f(B.split, { k: winners }) : ''), 2600); }
+        if (mineWin) { const share = prize * myWinners / winners; wonTotal += share; wallet.cash += share; payoff(root, share, { noChips: true }); say(f(B.won, { c: at, p: money(Math.round(share * 100) / 100) }) + (winners > myWinners ? ' ' + f(B.split, { k: winners }) : ''), 2600); }
         else say(f(B.lost, { c: fieldAt }), 2200);
         // 종이: 게임이 끝날 때까지 불린 숫자 중 안 찍은 것
         if (paper) mine.forEach((c, k) => c.forEach(n => { if (n && pos[n] <= call && !daubed[k].has(n)) missed++; }));
@@ -261,7 +262,7 @@ export async function bigSixScreen(stage: HTMLElement, wallet: { cash: number },
       if (k === s) { net += amt * SIX_PAYS[k]; rail += amt * (SIX_PAYS[k] + 1); } else net -= amt;
     }
     stats.rounds++; stats.result += net;
-    if (net > 0) sfx('chip_pot');
+    payoff(root, net);
     say(f(X.result, { s: label(s) }) + ' ' + (net >= 0 ? '+' : '−') + money(Math.abs(net)), 2400);
     H.onSpin?.({ bets: { ...bets }, net });
     for (const k of Object.keys(bets) as SixSpot[]) delete bets[k];

@@ -3,6 +3,7 @@ import { el, fast, sleep } from './dom';
 import MANIFEST_CUT from '../story/art_manifest.json';
 import { lang, money, t } from './i18n';
 import { sfx } from './sound';
+import { burst, flash, shake } from './juice';
 
 export type L = { en: string; ko: string };
 export const tr = (x: L) => (lang === 'ko' ? x.ko : x.en);
@@ -132,7 +133,10 @@ const lastCut: Record<string, number> = {};
  * 결과 컷인. 같은 컷인은 90초에 한 번만 (버스트처럼 자주 나는 것이 지겹지 않게). ?fast면 건너뛴다.
  * 그림이 없으면 글자만 띠로 보인다.
  */
+const GOOD_CUTS = new Set(['blackjack', 'roulette_hit', 'hot_roll', 'jackpot', 'royal', 'natural9']);
 export async function cutin(ui: HTMLElement, key: keyof typeof CUT_WORD | string): Promise<void> {
+  const root = (ui.closest('.screen') as HTMLElement | null) ?? ui;
+  if (GOOD_CUTS.has(key)) { burst(root, 40, 0.5, 0.45); flash(root, 'gold'); shake(root, 5); } else { flash(root, 'dim'); }
   if (fast) return;
   const now = Date.now(); if (lastCut[key] && now - lastCut[key] < 90_000) return;
   lastCut[key] = now;

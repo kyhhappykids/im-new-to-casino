@@ -9,6 +9,7 @@ import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
 import { button, cutin, L, receipt, tr } from './tablekit';
+import { payoff, reelStops } from './juice';
 
 const MANIFEST = ART as Record<string, string>;
 /** 그림 파일이 실제로 있는지 한 번만 확인한다. 없으면 글자 자리표시를 쓴다 (매 스핀 404를 내지 않게) */
@@ -191,7 +192,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
     win = pay; credits += pay; stats.result += (pay - coins) * DENOM;
     phase = 'bet'; held.fill(false); drawCards(); draw();
     pt.querySelectorAll('tr').forEach(r => r.classList.toggle('hit', (r as HTMLElement).dataset.h === h));
-    if (pay) sfx('chip_pot', 0.5);
+    payoff(ui.root, (pay - coins) * DENOM, { bet: coins * DENOM, quiet: true, noChips: true, x: 0.42, y: 0.45 });
     ui.coach.append(el('div', cost > 1e-9 ? 'bad' : 'good', cost > 1e-9 ? f(S.yourHold, { ev: evs[mask].toFixed(3), c: cost.toFixed(3) }) : '✓'));
     if (pay) say(`${tr(G.names[h])}: ${pay}`, 1600);
     if (h === G.royal) void cutin(stage, 'royal');
@@ -246,11 +247,14 @@ export async function classicSlotScreen(stage: HTMLElement, wallet: { cash: numb
     if (credits < coins) { say(tr(S.notEnough)); return; }
     busy = true; credits -= coins; win = 0; stats.rounds++; stats.handle += coins; draw();
     const res = spinClassic(CLASSIC_BARS, rng);
+    sfx('slot_spin', 0.45);
     for (let k = 0; k < 8; k++) { show(last.map(() => (['R7', 'B7', 'BAR3', 'BAR2', 'BAR1', 'CHERRY', 'BLANK'] as ClassicSym[])[rng.int(7)])); await sleep(60); }
     last = res.symbols; show(last);
     win = res.win * coins; credits += win; stats.result += win - coins;
     if (win >= coins * 50) void cutin(stage, 'jackpot');
-    if (win) { sfx('chip_pot', 0.5); say(`${tr(S.win)} ${win}`); }
+    reelStops(reels, '.reel');
+    payoff(ui.root, win - coins, { bet: coins, quiet: true, noChips: true, x: 0.42, y: 0.45 });
+    if (win) say(`${tr(S.win)} ${win}`);
     busy = false; draw();
   }
   function cashOut() {
@@ -306,13 +310,16 @@ export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: numb
     if (cents < total()) { say(tr(S.notEnough)); return; }
     busy = true; cents -= total(); win = 0; stats.rounds++; stats.handle += total() / 100; draw();
     const res = spinVideo(LUCKY_LANTERN, rng, perLine);
+    sfx('slot_spin', 0.45);
     for (let k = 0; k < 6; k++) { const rnd = res.window.map(col => col.map(() => (Object.keys(LANTERN_ART) as LanternSym[])[rng.int(12)])); show(rnd); await sleep(70); }
     const cells = new Set<string>();
     for (const lw of res.lineWins) LINES[lw.line].forEach((row, reel) => cells.add(`${reel},${row}`));
     show(res.window, cells);
     win = res.win; cents += win; stats.result += (win - total()) / 100;
     if (win >= total() * 50) void cutin(stage, 'jackpot');
-    if (win > 0) { stats.hits++; sfx('chip_pot', 0.4); }
+    reelStops(grid, '.cell', 5);
+    if (win > 0) stats.hits++;
+    payoff(ui.root, (win - total()) / 100, { bet: total() / 100, quiet: true, noChips: true, x: 0.42, y: 0.45 });
     H.onSpin?.({ win, bet: total() });
     if (H.status) { ui.coach.querySelector('.mission')?.remove(); ui.coach.append(el('div', 'mission', H.status())); }
     if (win > 0 && win < total()) { stats.ldw++; say(f(S.lossDisguised, { w: money(win / 100), b: money(total() / 100) }), 2000); }

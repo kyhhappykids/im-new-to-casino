@@ -6,6 +6,7 @@ import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
 import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { payoff } from './juice';
 
 const SPINS_PER_HOUR = 40;
 export interface RouletteVenue {
@@ -184,8 +185,8 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     rotation = rotation - (rotation % 360) + 360 * 5 + ((target % 360) + 360) % 360;
     (wheelBox.firstElementChild as HTMLElement).style.transition = 'transform 4.2s cubic-bezier(.12,.6,.2,1)';
     (wheelBox.firstElementChild as HTMLElement).style.transform = `rotate(${rotation}deg)`;
+    sfx('roulette_spin', 0.55);
     await sleep(2200); say(tr(S.noMore), 1400); await sleep(2100);
-    sfx('chip_pot');
     // 정산
     let net = 0;
     for (const s of spots) {
@@ -195,6 +196,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
       if (wins.includes(result)) { net += s.amount * payout; rail += s.amount * (payout + 1); } else net -= s.amount;
     }
     stats.rounds++; stats.result += net; past.push(result);
+    payoff(root, net, { bet: spots.reduce((a, sp) => a + sp.amount, 0) });
     H.onSpin?.({ wagered: spots.reduce((a, sp) => a + sp.amount, 0), net });
     if (spots.some(sp => sp.bet.kind === 'straight' && coverage(sp.bet).wins.includes(result))) void cutin(ui, 'roulette_hit');
     say(net > 0 ? f(S.win, { n: String(result), amt: money(net) }) : net < 0 ? f(S.lose, { n: String(result), amt: money(-net) }) : f(S.even, { n: String(result) }), 2600);

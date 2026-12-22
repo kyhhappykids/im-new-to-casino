@@ -10,6 +10,7 @@ import { el, fast, sleep } from './dom';
 import { lang, money } from './i18n';
 import { sfx } from './sound';
 import { button, buyin, chipPile, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { payoff } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
@@ -161,7 +162,7 @@ export async function threeCardScreen(stage: HTMLElement, wallet: { cash: number
     if (bonus) lines.push(f(T('Ante bonus +{m}', '앤티 보너스 +{m}'), { m: money(bonus) }));
     if (pp) lines.push(r.pairPlus > 0 ? f(T('Pair Plus +{m}', '페어 플러스 +{m}'), { m: money(r.pairPlus) }) : tr(T('Pair Plus loses.', '페어 플러스 패배.')));
     S.say(lines.join(' · ') + `  (${net >= 0 ? '+' : '−'}${money(Math.abs(net))})`, 2800);
-    if (net > 0) sfx('chip_pot');
+    payoff(S.root, net);
     H.onHand?.({ played: play, correct, pp, net });
     ante = pp = 0; busy = false; draw();
     await sleep(fast ? 0 : 900); if (phase === 'done') { reset(); if (last.ante <= rail) { rail -= last.ante; ante = last.ante; } draw(); }
@@ -263,7 +264,7 @@ export async function uthScreen(stage: HTMLElement, wallet: { cash: number }, on
       if (r.cmp > 0) lines.push(r.blind > 0 ? f(T('Blind pays {m}', '블라인드 {m} 지급'), { m: money(r.blind) }) : tr(T('Blind pushes (less than a straight).', '블라인드 푸시(스트레이트 미만).')));
     }
     S.say(lines.join(' · ') + `  (${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))})`, 3000);
-    if (r.net > 0) sfx('chip_pot');
+    payoff(S.root, r.net);
     const when = folded ? 'fold' : raise >= 3 ? 'pre' : raise === 2 ? 'flop' : 'river';
     H.onHand?.({ raise, when, shouldPre: preDecision?.shouldPre ?? preflopRaise(hole()), net: r.net });
     preDecision = null; ante = 0; play = 0; busy = false; draw();
@@ -340,7 +341,7 @@ export async function paiGowScreen(stage: HTMLElement, wallet: { cash: number },
     rail += bet + r.net; stats.rounds++; stats.handle += bet; stats.result += r.net; if (r.result === 'push') stats.pushes++;
     const w = (x: number) => (x > 0 ? tr(T('win', '승')) : tr(T('lose', '패')));
     S.say(f(T('Five-card hand: {b} · Two-card hand: {f} → {r}', '다섯 장: {b} · 두 장: {f} → {r}'), { b: w(r.back), f: w(r.front), r: r.result === 'win' ? `+${money(r.net)} (${tr(T('after 5% commission', '수수료 5% 뗌'))})` : r.result === 'push' ? tr(T('push', '푸시')) : `−${money(bet)}` }), 3000);
-    if (r.net > 0) sfx('chip_pot');
+    payoff(S.root, r.net, { bet });
     H.onHand?.({ result: r.result, houseWay: usedHw, fouls, net: r.net });
     bet = 0; busy = false; draw();
     await sleep(fast ? 0 : 1100);

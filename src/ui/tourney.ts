@@ -7,6 +7,7 @@ import { el, sleep } from './dom';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
 import { cardImg } from './part4games';
+import { payoff } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
@@ -153,7 +154,11 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
 
   async function flow() {
     render();
-    if (t.phase === 'settled') { const res = t.hands[me].map(h => h.result); if (res.some(x => x === 'win' || x === 'blackjack')) sfx('chip_pot'); await sleep(200); render(); }
+    if (t.phase === 'settled' && t.hands[me].length) {
+      const net = t.hands[me].reduce((x, h) => x + (h.net ?? 0), 0); const bet = t.hands[me].reduce((x, h) => x + h.bet, 0);
+      payoff(root, net, { bet, unit: v => n0(Math.abs(v)), x: (me + 0.5) / 6 * 0.8 + 0.2, y: 0.55 });
+      await sleep(200); render();
+    }
   }
 
   t.runAiBets();

@@ -11,6 +11,7 @@ import { lang, money } from './i18n';
 import { cardImg, circle, hudLine, shell, Shell, W } from './part4games';
 import { sfx } from './sound';
 import { button, buyin, chipPile, L, railSelector, receipt, tr } from './tablekit';
+import { payoff } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
@@ -181,7 +182,7 @@ export async function lumenBaccaratScreen(stage: HTMLElement, wallet: { cash: nu
     if (V.ez && isPanda8(h)) lines.push(tr(T('Panda 8!', '판다 8!')));
     road.push(h.result); stats.rounds++; stats.result += net;
     S.say(lines.join(' ') + `  (${net >= 0 ? '+' : '−'}${money(Math.abs(r2(net)))})`, 2800);
-    if (net > 0) sfx('chip_pot', 0.5);
+    payoff(S.root, net);
     H.onHand?.({ bets: { ...bets }, hand: h, net, road: [...road], streak: currentStreak(road) });
     bets = empty(); busy = false; draw();
   }
@@ -247,7 +248,7 @@ export async function dragonTigerScreen(stage: HTMLElement, wallet: { cash: numb
     road.push(round.result === 'dragon' ? 'banker' : round.result === 'tiger' ? 'player' : 'tie');
     stats.rounds++; stats.result += net;
     S.say(tr(round.result === 'tie' ? (round.suited ? T('Suited tie!', '수티드 타이!') : T('Tie: Dragon and Tiger bets lose half.', '타이: 드래곤·타이거 베팅은 절반을 잃는다.')) : round.result === 'dragon' ? T('Dragon wins.', '드래곤 승.') : T('Tiger wins.', '타이거 승.')) + `  (${net >= 0 ? '+' : '−'}${money(Math.abs(r2(net)))})`, 2200);
-    if (net > 0) sfx('chip_pot', 0.5);
+    payoff(S.root, net);
     H.onRound?.({ round, bets: { ...bets }, net });
     bets = empty(); busy = false; draw();
   }
@@ -333,7 +334,7 @@ export async function sicBoScreen(stage: HTMLElement, wallet: { cash: number }, 
     stats.rounds++; stats.result += net;
     const t = dice[0] + dice[1] + dice[2]; const trip = dice[0] === dice[1] && dice[1] === dice[2];
     S.say(f(T('{a}-{b}-{c}: {t}{x}', '{a}-{b}-{c}: {t}{x}'), { a: dice[0], b: dice[1], c: dice[2], t, x: trip ? tr(T(' · triple! Small and Big lose.', ' · 트리플! 스몰·빅은 진다.')) : '' }) + `  (${net >= 0 ? '+' : '−'}${money(Math.abs(r2(net)))})`, 2600);
-    if (net > 0) sfx('chip_pot', 0.5);
+    payoff(S.root, net);
     H.onRoll?.({ dice, bets: last, net });
     bets.clear(); busy = false; draw();
   }
@@ -444,7 +445,7 @@ export async function paiGowTilesScreen(stage: HTMLElement, wallet: { cash: numb
     const w = (x: number) => (x > 0 ? tr(T('win', '승')) : tr(T('lose', '패')));
     note = f(T('High {h}, low {l}.', '높은 손 {h}, 낮은 손 {l}.'), { h: w(r.high), l: w(r.low) });
     S.say(note + ' ' + (r.result === 'win' ? `+${money(r.net)} (${tr(T('after 5% commission', '수수료 5% 뗌'))})` : r.result === 'push' ? tr(T('Push.', '푸시.')) : `−${money(bet)}`), 3000);
-    if (r.net > 0) sfx('chip_pot');
+    payoff(S.root, r.net, { bet });
     H.onHand?.({ result: r.result, banked, fouls, houseWay: usedHw, net: r.net });
     bet = 0; busy = false; handNo++; bankNext = false; draw();
     await sleep(fast ? 0 : 1300);

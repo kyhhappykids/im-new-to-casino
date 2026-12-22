@@ -31,6 +31,7 @@ import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
+import { answerFx, missionFx } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
 const kd = (n: number) => (n < 0 ? '−' : '') + '$' + Math.round(Math.abs(n) / 1000).toLocaleString('en-US') + 'k';
@@ -54,7 +55,7 @@ function result(stage: HTMLElement, ok: boolean, text: Txt, back: () => void, re
   const r = el('button', 'btn', tr(T('Try again', '다시 하기'))); r.onclick = retry;
   const b = el('button', 'btn gold', tr(T('Back', '돌아가기'))); b.onclick = back;
   row.append(r, b); s.append(row);
-  if (ok) sfx('chip_pot');
+  missionFx(s, ok);
 }
 
 export function hasMission(chapterId: string) { return chapterId in RUNNERS; }
@@ -620,7 +621,7 @@ function signsGame(stage: HTMLElement, back: () => void) {
       const g = signs[i]; const d = el('button', 'tablesign pick');
       for (const line of [`$${g.min} MIN`, `BLACKJACK PAYS ${g.pays}`, g.h17 ? 'DEALER HITS SOFT 17' : 'DEALER STANDS ON ALL 17s']) d.append(el('div', '', line));
       d.onclick = () => {
-        if (i === 0) { good++; sfx('chip_bet'); } else sfx('ui_click');
+        if (i === 0) { good++; answerFx(null, true); } else answerFx(null, false);
         round++;
         if (round >= 3) { const ok = good === 3; if (ok) complete('p1c3'); result(stage, ok, ok ? T('Three for three. You read the price before you bought.', '셋 다 맞혔다. 사기 전에 가격을 읽었다.') : T('Look for two things: 3 to 2, and stands on all 17s.', '두 가지를 찾자: 3 대 2, 그리고 모든 17 스탠드.'), back, () => signsGame(stage, back)); }
         else show();
@@ -680,7 +681,7 @@ function quizMission(stage: HTMLElement, back: () => void, id: string, make: () 
     q.choices.forEach((c, i) => {
       const b = el('button', 'btn option', tr(c));
       b.onclick = () => {
-        if (i === q.answer) { score++; sfx('chip_bet'); } else sfx('ui_click');
+        if (i === q.answer) { score++; answerFx(null, true); } else answerFx(null, false);
         k++;
         if (k < qs.length) show();
         else { const ok = score >= o.pass; if (ok) complete(id); result(stage, ok, f(T('Score {s} / {t}. {p} to pass.', '점수 {s} / {t}. {p}개 이상 통과.'), { s: score, t: qs.length, p: o.pass }), back, () => quizMission(stage, back, id, make, o)); }
@@ -710,7 +711,7 @@ function drillMission(stage: HTMLElement, back: () => void, id: string, lessons:
   }
   function answer(ok: boolean) {
     clearInterval(timer);
-    if (!ok) { wrong++; sfx('ui_click'); } else sfx('chip_bet');
+    if (!ok) { wrong++; answerFx(null, false); } else answerFx(null, true);
     if (wrong > o.mistakes) { end(false); return; }
     k++;
     if (k >= o.count) end(true); else show();
@@ -798,7 +799,7 @@ function wheelSigns(stage: HTMLElement, back: () => void) {
       const g = opts[i]; const d = el('button', 'tablesign pick');
       for (const line of [`ROULETTE`, g.zeros === 1 ? 'SINGLE ZERO 0' : g.zeros === 2 ? 'DOUBLE ZERO 0 · 00' : 'TRIPLE ZERO 0 · 00 · 000', `$${g.min} MIN INSIDE`, `$${g.min} MIN OUTSIDE`]) d.append(el('div', '', line));
       d.onclick = () => {
-        if (i === best) { good++; sfx('chip_bet'); } else sfx('ui_click');
+        if (i === best) { good++; answerFx(null, true); } else answerFx(null, false);
         round++;
         if (round >= 3) {
           const ok = good === 3; if (ok) complete('p2c6');
@@ -839,7 +840,7 @@ function pastPost(stage: HTMLElement, back: () => void) {
     for (const [label, right] of choices) {
       const b = el('button', 'btn option', typeof label === 'string' ? label : tr(label));
       b.onclick = () => {
-        if (right) { good++; sfx('chip_bet'); } else sfx('ui_click');
+        if (right) { good++; answerFx(null, true); } else answerFx(null, false);
         round++;
         if (round >= ROUNDS) { const ok = good === ROUNDS; if (ok) complete('p2c9'); result(stage, ok, ok ? T('Six spins, no late chips paid, and no honest player accused.', '스핀 여섯 번, 늦은 칩은 하나도 지급하지 않았고 정직한 손님을 의심하지도 않았다.') : f(T('{g} of {t} right. Only a chip that lands after the ball drops is a past post.', '{t}개 중 {g}개 정답. 공이 떨어진 뒤 놓인 칩만 패스트 포스팅이다.'), { g: good, t: ROUNDS }), back, () => pastPost(stage, back)); }
         else show();
@@ -865,7 +866,7 @@ function pickSigns(stage: HTMLElement, back: () => void, id: string, rounds: num
     for (const g of make(r).sort(() => r() - 0.5)) {
       const d = el('button', 'tablesign pick'); for (const line of g.lines) d.append(el('div', '', line));
       d.onclick = () => {
-        if (g.best) { good++; sfx('chip_bet'); } else sfx('ui_click');
+        if (g.best) { good++; answerFx(null, true); } else answerFx(null, false);
         round++;
         if (round >= rounds) { const ok = good === rounds; if (ok) complete(id); result(stage, ok, ok ? win : lose, back, () => pickSigns(stage, back, id, rounds, head, ask, make, win, lose)); }
         else show();
@@ -933,7 +934,7 @@ function fieldExam(stage: HTMLElement, back: () => void) {
     const opts = el('div', 'options'); s.append(opts);
     q.choices.forEach((c, i) => {
       const b = el('button', 'btn option', tr(c));
-      b.onclick = () => { if (i === q.answer) { score++; sfx('chip_bet'); } else sfx('ui_click'); k++; if (k < qs.length) show(); else { const ok = score >= 16; if (ok) complete('p3c9'); result(stage, ok, f(T('Score {s} / {t}. 16 to pass.', '점수 {s} / {t}. 16개 이상 통과.'), { s: score, t: qs.length }), back, () => fieldExam(stage, back)); } };
+      b.onclick = () => { if (i === q.answer) { score++; answerFx(null, true); } else answerFx(null, false); k++; if (k < qs.length) show(); else { const ok = score >= 16; if (ok) complete('p3c9'); result(stage, ok, f(T('Score {s} / {t}. 16 to pass.', '점수 {s} / {t}. 16개 이상 통과.'), { s: score, t: qs.length }), back, () => fieldExam(stage, back)); } };
       opts.append(b);
     });
   }

@@ -7,6 +7,7 @@ import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
 import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { payoff } from './juice';
 
 const MIN = 25, MAX = 10000, TIE_MIN = 5;
 interface Seat { seat: number; x: number; y: number; areas: Record<'player' | 'banker' | 'tie', [number, number]>; }
@@ -114,7 +115,7 @@ export async function baccaratScreen(stage: HTMLElement, wallet: { cash: number 
     stats.rounds++; stats.result += net; road.push(h.result);
     const nat = h.player.length === 2 && h.banker.length === 2 && (h.pScore >= 8 || h.bScore >= 8) ? f(S.natural, { n: Math.max(h.pScore, h.bScore) }) + ' ' : '';
     say(nat + f(h.result === 'player' ? S.pw : h.result === 'banker' ? S.bw : S.tw, { p: h.pScore, b: h.bScore }), 2600);
-    if (net > 0) sfx('chip_pot', 0.5);
+    payoff(root, net);
     if (net > 0 && h.result !== 'tie' && (h.result === 'player' ? h.pScore : h.bScore) === 9 && h.player.length === 2 && h.banker.length === 2) await cutin(ui, 'natural9');
     last = { ...bets }; bets = { player: 0, banker: 0, tie: 0 };
     await sleep(1200);

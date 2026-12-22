@@ -5,11 +5,16 @@ import { el, fitStage } from './dom';
 import { lang, setLang, t } from './i18n';
 import { lessonScreen } from './lesson';
 import { loadProgress } from './progress';
-import { sfx } from './sound';
+import { preloadSfx, sfx } from './sound';
+import * as juice from './juice';
+import { TARGET } from '../platform/target';
 import { storyMenu } from './story';
 
 const stage = document.getElementById('stage')!;
 fitStage(stage);
+juice.installJuice(stage);
+if (TARGET === 'web') (window as unknown as { __juice: typeof juice }).__juice = juice; // 개발 빌드에서만: 연출 확인용
+window.addEventListener('pointerdown', () => preloadSfx(['ui_tick', 'chip_bet', 'card_deal', 'card_flip', 'chip_stack', 'win_small', 'win_big', 'lose_soft', 'push_soft', 'coin_shower', 'reel_stop', 'slot_spin', 'roulette_spin', 'dice_throw', 'mission_pass', 'mission_fail']), { once: true });
 setLang(lang);
 const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
 
