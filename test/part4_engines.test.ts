@@ -63,9 +63,29 @@ describe('Spanish 21', () => {
     if (bj.phase === 'insurance') bj.insure(false);
     expect(bj.hands[0].result).toBe('blackjack');
   });
-  it('edge with the coach strategy is about 0.9% (published perfect play 0.76% H17)', () => {
+  it('edge with the card-count coach, redouble and rescue is about 0.45% (published 0.76% H17 without redouble or rescue)', () => {
     const e = simulate(SPANISH21_RULES, 300_000, 3, 10);
-    expect(e.edge).toBeGreaterThan(0.003); expect(e.edge).toBeLessThan(0.016);
+    expect(e.edge).toBeGreaterThan(0.0); expect(e.edge).toBeLessThan(0.012);
+  });
+});
+
+describe('Spanish 21 strategy reads the cards', () => {
+  it('hits a four-card 14 against a 4 that a two-card 14 stands on, and chases 6-7 against a 6', async () => {
+    const { buildStrategy, bestAction } = await import('../src/games/blackjack');
+    const { makeCard } = await import('../src/core/cards');
+    const S = buildStrategy(SPANISH21_RULES); const c = (r: number) => makeCard(r, 0); const up = makeCard(4, 1); const six = makeCard(6, 1);
+    const ctx = (cards: number[], u = up) => ({ cards: cards.map(c), up: u, canDouble: true, canSplit: false, canSurrender: false });
+    expect(bestAction(S, ctx([9, 5]))).toBe('stand');
+    expect(bestAction(S, ctx([2, 3, 4, 5]))).toBe('hit');
+    expect(bestAction(S, ctx([9, 4], six))).toBe('stand');
+    expect(bestAction(S, ctx([6, 7], six))).toBe('hit');
+  });
+  it('after a double: rescue a hard 15 against an ace, redouble an 11 against a 6', async () => {
+    const { buildStrategy, bestAction } = await import('../src/games/blackjack');
+    const { makeCard } = await import('../src/core/cards');
+    const S = buildStrategy(SPANISH21_RULES); const c = (r: number) => makeCard(r, 0);
+    expect(bestAction(S, { cards: [c(5), c(4), c(6)], up: makeCard(14, 1), canDouble: true, canSplit: false, canSurrender: true, doubled: true, doublesLeft: 2 })).toBe('surrender');
+    expect(bestAction(S, { cards: [c(2), c(3), c(6)], up: makeCard(6, 1), canDouble: true, canSplit: false, canSurrender: true, doubled: true, doublesLeft: 2 })).toBe('double');
   });
 });
 

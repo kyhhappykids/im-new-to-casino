@@ -1,8 +1,9 @@
 // 블랙잭 변형의 기본 전략 (무한 덱 근사). 스패니시 21과 프리 벳.
 // 일반 블랙잭과 다른 점만 따로 계산한다:
-//   스패니시 21: 10이 빠진 덱(10 값 카드 비율 3/12), 플레이어 21은 언제나 이긴다. 보너스는 결정에 넣지 않는다(영향이 작다).
+//   스패니시 21: 10이 빠진 덱(10 값 카드 비율 3/12), 플레이어 21은 언제나 이긴다. 카드 수(다섯 장 이상 21 보너스)와 6-7-8·7-7-7까지 보고 친다.
+//   더블한 손은 리더블(남은 횟수까지)·레스큐·스탠드 중 기대값이 큰 쪽.
 //   프리 벳: 딜러 22는 살아 있는 손을 모두 푸시, 하드 9~11 더블은 공짜(이기면 +2, 지면 -1), 10이 아닌 페어 스플릿은 공짜.
-import type { BjRules, StrategyTables } from './blackjack';
+import type { Action, BjRules, StrategyTables } from './blackjack';
 
 const VALS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
@@ -88,9 +89,56 @@ export function buildVariantStrategy(rules: BjRules): StrategyTables {
     }
     return { ev, pw };
   };
+  // ---- 스패니시 21: 카드까지 보는 계산
+  // 보너스 21 기대 배당: 다섯 장 1.5, 여섯 장 2, 일곱 장 이상 3. 6-7-8·7-7-7 석 장: 섞임 1.5 / 같은 무늬 2 / 스페이드 3 (무한 덱 무늬 확률)
+  const COMBO = (1 - 1 / 16) * 1.5 + (1 / 16 - 1 / 64) * 2 + (1 / 64) * 3;
+  const win21 = (n: number, combo: string, noBonus: boolean) => noBonus ? 1 : n >= 7 ? 3 : n === 6 ? 2 : n === 5 ? 1.5 : n === 3 && (combo === '678' || combo === '777') ? COMBO : 1;
+  const memoC = new Map<string, number>();
+  const comboNext = (combo: string, n: number, v: number) => (n < 3 && (combo !== '' || n === 0) && v >= 6 && v <= 8 ? [...combo, String(v)].sort().join('') : '');
+  /** 안 더블한 손을 끝까지 (히트·스탠드·더블) 칠 때의 기대값 */
+  const playC = (u: number, t: number, soft: boolean, n: number, combo: string, nb: boolean): number => {
+    if (t > 21) return -1;
+    if (t === 21) return win21(n, combo, nb);
+    const k = `${u}|${t}|${soft}|${Math.min(n, 7)}|${combo}|${nb}`; const m = memoC.get(k); if (m !== undefined) return m;
+    const st = stand(u, t); let best = st.w - st.l;
+    best = Math.max(best, hitC(u, t, soft, n, combo, nb), dblC(u, t, soft));
+    memoC.set(k, best); return best;
+  };
+  const hitC = (u: number, t: number, soft: boolean, n: number, combo: string, nb: boolean) => {
+    let e = 0; for (const v of VALS) { const [nt, ns] = add(t, soft, v); e += PV(v) * playC(u, nt, ns, n + 1, comboNext(combo, n, v), nb); } return e;
+  };
+  /** 더블한 손: 판돈 1 기준. 남은 리더블 횟수 left, 레스큐 가능 여부 */
+  const memoD = new Map<string, number>();
+  const doubled = (u: number, t: number, soft: boolean, left: number, rescue: boolean): number => {
+    if (t > 21) return -1;
+    const k = `${u}|${t}|${soft}|${left}|${rescue}`; const m = memoD.get(k); if (m !== undefined) return m;
+    const st = stand(u, t); let best = st.w - st.l;
+    if (rescue) best = Math.max(best, -0.5);
+    if (left > 0 && t < 21) best = Math.max(best, redouble(u, t, soft, left, rescue));
+    memoD.set(k, best); return best;
+  };
+  const redouble = (u: number, t: number, soft: boolean, left: number, rescue: boolean) => {
+    let e = 0; for (const v of VALS) { const [nt, ns] = add(t, soft, v); e += PV(v) * doubled(u, nt, ns, left - 1, rescue); } return 2 * e;
+  };
+  const maxD = rules.maxDoubles ?? 1;
+  const dblC = (u: number, t: number, soft: boolean) => redouble(u, t, soft, maxD, !!rules.rescue);
+  const evC = (u: number, vals: number[], a: 'stand' | 'hit' | 'double', nb: boolean) => {
+    let t = 0, soft = false, combo = '', n = 0;
+    for (const v of vals) { [t, soft] = n === 0 ? [v, v === 11] : add(t, soft, v); combo = comboNext(combo, n, v); n++; }
+    if (a === 'stand') { if (t === 21) return win21(n, combo, nb); const st = stand(u, t); return st.w - st.l; }
+    if (a === 'hit') return hitC(u, t, soft, n, combo, nb);
+    return dblC(u, t, soft);
+  };
+  const pickD = (u: number, t: number, soft: boolean, left: number, rescue: boolean): Action => {
+    const st = stand(u, t); const sEv = st.w - st.l;
+    const r = left > 0 && t < 21 ? redouble(u, t, soft, left, rescue) : -Infinity;
+    const rs = rescue ? -0.5 : -Infinity;
+    return r > sEv && r >= rs ? 'double' : rs > sEv ? 'surrender' : 'stand';
+  };
   return {
     rules,
-    ev: (u, t, soft, a) => a === 'stand' ? (() => { const s = stand(u, t); return s.w - s.l; })() : a === 'hit' ? hitEv(u, t, soft) : dblEv(u, t, soft),
+    ...(sp ? { cardsEv: evC, doubledPick: pickD } : {}),
+    ev: (u, t, soft, a) => a === 'stand' ? (() => { const s = stand(u, t); return s.w - s.l; })() : a === 'hit' ? hitEv(u, t, soft) : sp ? dblC(u, t, soft) : dblEv(u, t, soft),
     splitEv: (u, x) => {
       const o = oneSplitHand(u, x);
       // 프리 벳의 공짜 스플릿: 둘째 손은 하우스 돈이라 이기면 +1, 지면 0

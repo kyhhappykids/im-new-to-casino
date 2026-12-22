@@ -27,8 +27,8 @@ export const LANTERN_RULES: BjRules = { decks: 6, penetration: 0.75, hitSoft17: 
 export const SIX_FIVE_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, blackjackPays: 1.2 };
 /** 파라다이스 풀사이드: 6덱 6:5 H17, 연속 셔플 기계 */
 export const POOL_RULES: BjRules = { ...SIX_FIVE_RULES, csm: true };
-/** 파라다이스 스패니시 21: 6덱(48장) H17, 3:2, 늦은 항복, 에이스 재스플릿·스플릿 에이스 히트, 리더블 없음 */
-export const SPANISH21_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, resplitAces: true, hitSplitAces: true, surrender: 'late', variant: 'spanish21', rescue: true, maxDoubles: 3 };
+/** 파라다이스 스패니시 21: 6덱(48장) H17, 3:2, 늦은 항복, 에이스 재스플릿·스플릿 에이스 히트·더블, 리더블(최대 세 번), 더블다운 레스큐 */
+export const SPANISH21_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, resplitAces: true, hitSplitAces: true, surrender: 'late', variant: 'spanish21', rescue: true, maxDoubles: 3 }; // 리더블 최대 3번, 더블다운 레스큐
 /** 파라다이스 프리 벳: 6덱 H17, 3:2, 하드 9~11 공짜 더블, 10 빼고 공짜 스플릿, 딜러 22 푸시 */
 export const FREEBET_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, variant: 'freebet' };
 export const makeShoe = (r: BjRules, rng: import('../core/rng').Rng) => new Shoe(r.decks, r.csm ? 1 : r.penetration, rng, r.variant === 'spanish21');
@@ -91,6 +91,10 @@ export interface StrategyTables {
   /** EV[up] 계산용 함수 */
   ev(up: number, t: number, soft: boolean, action: 'stand' | 'hit' | 'double'): number;
   splitEv(up: number, pairVal: number): number;
+  /** 스패니시 21: 들고 있는 카드(값)까지 보는 기대값 (다섯 장 21·6-7-8 보너스). 없으면 합만 본다 */
+  cardsEv?(up: number, vals: number[], action: 'stand' | 'hit' | 'double', noBonus: boolean): number;
+  /** 스패니시 21: 더블한 손의 선택 (스탠드·리더블·레스큐), 남은 더블 횟수까지 본다 */
+  doubledPick?(up: number, t: number, soft: boolean, doublesLeft: number, rescue: boolean): Action;
 }
 
 export function buildStrategy(rules: BjRules): StrategyTables {
@@ -133,19 +137,26 @@ export function buildStrategy(rules: BjRules): StrategyTables {
   };
 }
 
-export interface DecisionContext { cards: Card[]; up: Card; canDouble: boolean; canSplit: boolean; canSurrender: boolean; /** 이미 더블한 손 (리더블·레스큐 차례) */ doubled?: boolean; }
+export interface DecisionContext { cards: Card[]; up: Card; canDouble: boolean; canSplit: boolean; canSurrender: boolean; /** 이미 더블한 손 (리더블·레스큐 차례) */ doubled?: boolean; /** 남은 더블 횟수 (리더블) */ doublesLeft?: number; /** 스플릿한 손: 보너스 없음 */ noBonus?: boolean; }
+/** 합만 보는 기대값, 또는 (스패니시 21) 카드까지 보는 기대값 */
+function evOf(S: StrategyTables, ctx: DecisionContext) {
+  const u = bjValue(ctx.up); const { total, soft } = handTotal(ctx.cards);
+  return (a: 'stand' | 'hit' | 'double') => S.cardsEv ? S.cardsEv(u, ctx.cards.map(bjValue), a, !!ctx.noBonus) : S.ev(u, total, soft, a);
+}
 /** 기대값이 가장 큰 행동 */
 export function bestAction(S: StrategyTables, ctx: DecisionContext): Action {
   const u = bjValue(ctx.up);
   const { total, soft } = handTotal(ctx.cards);
-  let best: Action = 'stand'; let bestEv = S.ev(u, total, soft, 'stand');
+  if (ctx.doubled && S.doubledPick) return S.doubledPick(u, total, soft, ctx.canDouble ? ctx.doublesLeft ?? 1 : 0, ctx.canSurrender);
+  const ev = evOf(S, ctx);
+  let best: Action = 'stand'; let bestEv = ev('stand');
   const consider = (a: Action, e: number) => { if (e > bestEv + 1e-12) { best = a; bestEv = e; } };
-  if (total < 21) consider('hit', S.ev(u, total, soft, 'hit'));
-  if (ctx.canDouble) consider('double', S.ev(u, total, soft, 'double'));
+  if (total < 21) consider('hit', ev('hit'));
+  if (ctx.canDouble) consider('double', ev('double'));
   if (ctx.canSplit) consider('split', S.splitEv(u, bjValue(ctx.cards[0])));
   if (ctx.canSurrender) consider('surrender', -0.5);
   // 무한 덱 계산과 4~8덱 공식 전략표가 다른 칸 (덱 구성 효과, 차이 0.1%p 안쪽): A,2 대 5와 A,4 대 4는 더블
-  if (S.rules.decks >= 4 && ctx.canDouble && soft && ctx.cards.length === 2 && (best as Action) === 'hit' &&
+  if (S.rules.decks >= 4 && !S.rules.variant && ctx.canDouble && soft && ctx.cards.length === 2 && (best as Action) === 'hit' &&
       ((total === 13 && u === 5) || (total === 15 && u === 4))) best = 'double';
   return best;
 }
@@ -246,13 +257,14 @@ export class BlackjackRound {
     const anyCards = r.variant === 'spanish21' && h.cards.length >= 2 && !h.doubled; // 스패니시 21: 카드 수 상관없이 더블
     if (h.doubled) {
       // 더블한 손: 히트는 없다. 리더블(규칙이 허용하면)과 레스큐(규칙이 허용하면)만
-      return { cards: h.cards, up: this.up, canDouble: (h.doubles ?? 1) < (r.maxDoubles ?? 1), canSplit: false, canSurrender: !!r.rescue, doubled: true };
+      return { cards: h.cards, up: this.up, canDouble: (h.doubles ?? 1) < (r.maxDoubles ?? 1) && handTotal(h.cards).total < 21, canSplit: false, canSurrender: !!r.rescue, doubled: true, doublesLeft: (r.maxDoubles ?? 1) - (h.doubles ?? 1) };
     }
     return {
       cards: h.cards, up: this.up,
-      canDouble: (two || anyCards) && (!h.fromSplit || r.das) && !sa,
+      canDouble: (two || anyCards) && (!h.fromSplit || r.das) && (!sa || r.variant === 'spanish21'), // 스패니시 21은 스플릿 에이스도 히트·더블
       canSplit: isPair && this.hands.length < r.maxHands && (!sa || r.resplitAces),
       canSurrender: two && !h.fromSplit && this.hands.length === 1 && r.surrender === 'late',
+      noBonus: !!h.fromSplit,
     };
   }
   legal(): Action[] {
@@ -383,9 +395,10 @@ export function playRound(shoe: Shoe, rules: BjRules, decide: Decider, bet = 1):
 /** 코치용: 행동별 기대값 (무한 덱 근사, 1단위 베팅 기준) */
 export function actionEvs(S: StrategyTables, ctx: DecisionContext): Partial<Record<Action, number>> {
   const u = bjValue(ctx.up); const { total, soft } = handTotal(ctx.cards);
-  const o: Partial<Record<Action, number>> = { stand: S.ev(u, total, soft, 'stand') };
-  if (total < 21) o.hit = S.ev(u, total, soft, 'hit');
-  if (ctx.canDouble) o.double = S.ev(u, total, soft, 'double');
+  const ev = evOf(S, ctx); void soft; void u;
+  const o: Partial<Record<Action, number>> = { stand: ev('stand') };
+  if (total < 21) o.hit = ev('hit');
+  if (ctx.canDouble) o.double = ev('double');
   if (ctx.canSplit) o.split = S.splitEv(u, bjValue(ctx.cards[0]));
   if (ctx.canSurrender) o.surrender = -0.5;
   return o;

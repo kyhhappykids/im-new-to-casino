@@ -283,8 +283,8 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     if (round.phase !== 'player') return;
     const legal = round.legal();
     const best = coachOn && !coachMode.after ? coachPick(round.context()) : null;
-    const extra = round.current.unit;
-    const can = (a: Action) => legal.includes(a) && (a === 'double' || a === 'split' ? round!.isFree(a) || rail >= extra : true);
+    const extra = round.current.doubled ? round.current.bet : round.current.unit;
+    const can = (a: Action) => legal.includes(a) && (a === 'double' || a === 'split' ? round!.isFree(a) || rail >= (a === 'double' ? extra : round!.current.unit) : true);
     const ko = lang === 'ko';
     const mk = (a: Action, k: Key, sig: Key) => btn(t(k) + (round!.isFree(a) ? (ko ? ' (공짜)' : ' (free)') : ''), best === a ? 'hint' : '', () => void act(a), t(sig), can(a));
     const r1 = el('div', 'row'); r1.append(mk('hit', 'hit', 'sigHit'), mk('stand', 'stand', 'sigStand'));
@@ -391,7 +391,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       const hand = pv ? (ko ? `페어 ${pv === 11 ? 'A' : pv}` : `a pair of ${pv === 11 ? 'aces' : pv + 's'}`) : (ko ? `${ht.soft ? '소프트' : '하드'} ${ht.total}` : `${ht.soft ? 'soft' : 'hard'} ${ht.total}`);
       coachNote = t('mistake', { amt: money(round2(loss)), best: t(best as Key).toUpperCase(), you: t(a as Key).toLowerCase(), hand, up: uv === 11 ? (ko ? 'A' : 'ace') : String(uv) });
     } else coachNote = t('good');
-    if ((a === 'double' || a === 'split') && !round.isFree(a)) { rail -= round.current.unit; sfx('chip_bet'); }
+    if ((a === 'double' || a === 'split') && !round.isFree(a)) { rail -= a === 'double' && round.current.doubled ? round.current.bet : round.current.unit; sfx('chip_bet'); } // 리더블은 지금 걸린 금액 전체를 한 번 더
     else if (a === 'double' || a === 'split') { sfx('chip_bet'); coachNote += (lang === 'ko' ? ' 하우스가 공짜 래머를 놓았다.' : ' The house puts down a free lammer.'); }
     if (a === 'split') {
       // 둘째 카드는 새 손으로 옮겨 간다: 화면의 카드도 이름을 바꿔 그대로 쓴다
