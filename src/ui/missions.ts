@@ -21,6 +21,9 @@ import { dragonTigerScreen, LUMEN_MINI, lumenBaccaratScreen, paiGowTilesScreen, 
 import { CASH_REPORTING, HOLD_EDGE, LEDGER, PAST_POST, REGULATORS, SURVEILLANCE } from '../lessons/part6';
 import { LOTTIE_PLAN, OLD_PLAN, Quarter } from '../mgmt/sim';
 import { mgmtScreen, MgmtState, oneOffOf } from './mgmt';
+import { BACKOFF_RULES, CASINO_CREDIT, COMPS_THEO, HILO_COUNT, HOST_PAY, RATING_SLIP, TOURNEY_ENDGAME } from '../lessons/part7';
+import { FINAL_TABLE, QUALIFIER } from '../games/tournament';
+import { tourneyScreen } from './tourney';
 import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
@@ -396,6 +399,19 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     });
   },
   // 54장: 13주 운영. 비율 1.25 이상, 준법 지적 없음, 명판 약속 유지
+  p7c1: (stage, back) => drillMission(stage, back, 'p7c1', [COMPS_THEO], { count: 10, mistakes: 1, seconds: 40, title: T('What is a player worth · {n} / {t}', '손님의 값 · {n} / {t}'),
+    win: T('{t} calculations, {w} mistake(s). You can read a comp the way the house does.', '계산 {t}개, 실수 {w}개. 이제 콤프를 하우스처럼 읽을 수 있다.'), lose: T('{w} mistakes. Allowed: {m}. Bet × hands an hour × hours × edge, in that order.', '실수 {w}개. 허용: {m}개. 베팅 × 시간당 판 수 × 시간 × 엣지, 이 순서로.') }),
+  p7c2: (stage, back) => quizMission(stage, back, 'p7c2', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(HOST_PAY, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Think like a host · {n} / {t}', '호스트처럼 생각하기 · {n} / {t}') }),
+  p7c3: (stage, back) => drillMission(stage, back, 'p7c3', [RATING_SLIP], { count: 10, mistakes: 1, seconds: 45, title: T('Rating slips · {n} / {t}', '레이팅 슬립 · {n} / {t}'),
+    win: T('{t} slips, {w} mistake(s). Amara would let you hold her tablet.', '슬립 {t}장, 실수 {w}개. 아마라라면 태블릿을 맡길 것이다.'), lose: T('{w} mistakes. Allowed: {m}. Average the check-ins; buy-in is not a bet.', '실수 {w}개. 허용: {m}개. 확인한 베팅을 평균 내고, 바이인은 베팅이 아니다.') }),
+  p7c4: (stage, back) => quizMission(stage, back, 'p7c4', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(CASINO_CREDIT, () => r.next()).slice(0, 8); }, { pass: 7, title: T('The credit file · {n} / {t}', '크레딧 서류 · {n} / {t}') }),
+  p7c5: (stage, back) => tourneyMission(stage, back, 'p7c5', false),
+  p7c6: (stage, back) => drillMission(stage, back, 'p7c6', [HILO_COUNT], { count: 10, mistakes: 1, seconds: 30, title: T('Elliot’s drill · {n} / {t}', '엘리엇의 훈련 · {n} / {t}'),
+    win: T('{t} counts, {w} mistake(s). “Now do it while someone talks to you about soccer.”', '카운트 {t}개, 실수 {w}개. “이제 누가 옆에서 축구 얘기할 때도 해 봐요.”'), lose: T('{w} mistakes. Allowed: {m}. Pair a small card with a big one: they cancel.', '실수 {w}개. 허용: {m}개. 작은 카드와 큰 카드를 짝지으면 서로 지워진다.') }),
+  p7c7: (stage, back) => quizMission(stage, back, 'p7c7', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(BACKOFF_RULES, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Legal, banned or a felony · {n} / {t}', '합법, 퇴출, 중죄 · {n} / {t}') }),
+  p7c8: (stage, back) => drillMission(stage, back, 'p7c8', [TOURNEY_ENDGAME], { count: 10, mistakes: 2, seconds: 45, title: T('Amara’s homework · {n} / {t}', '아마라의 숙제 · {n} / {t}'),
+    win: T('{t} last hands, {w} mistake(s). Bet for the seat, not the hand.', '마지막 판 {t}개, 실수 {w}개. 판이 아니라 자리를 위해 걸었다.'), lose: T('{w} mistakes. Allowed: {m}. Check both-win and both-lose first; they happen most.', '실수 {w}개. 허용: {m}개. 둘 다 이김, 둘 다 짐부터 본다. 그게 가장 자주 일어난다.') }),
+  p7c9: (stage, back) => tourneyMission(stage, back, 'p7c9', true),
   p6c9: (stage, back) => {
     let saved: MgmtState | null = null;
     try { saved = JSON.parse(localStorage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
@@ -635,7 +651,7 @@ function shuffleChoices(q: Question, r: () => number): Question {
 }
 
 // ---------------------------------------------------------------- 지급 연습: 레슨 생성기 문제를 시간 제한 안에
-function drillMission(stage: HTMLElement, back: () => void, id: string, lessons: { generate?: (r: () => number) => Question }[], o: { count: number; mistakes: number; seconds: number; title: L }) {
+function drillMission(stage: HTMLElement, back: () => void, id: string, lessons: { generate?: (r: () => number) => Question }[], o: { count: number; mistakes: number; seconds: number; title: L; win?: L; lose?: L }) {
   const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
   const gens = lessons.filter(l => l.generate);
   let k = 0, wrong = 0; let timer = 0;
@@ -644,8 +660,8 @@ function drillMission(stage: HTMLElement, back: () => void, id: string, lessons:
     clearInterval(timer);
     if (ok) complete(id);
     result(stage, ok, ok
-      ? f(T('{t} payouts, {w} mistake(s). Smooth hands, clean math.', '지급 {t}개, 실수 {w}개. 손도 계산도 깔끔했다.'), { t: o.count, w: wrong })
-      : f(T('{w} mistakes. Allowed: {m}. Slow down and say the payout before you pay it.', '실수 {w}개. 허용: {m}개. 천천히, 지급액을 먼저 말하고 지급하자.'), { w: wrong, m: o.mistakes }), back, retry);
+      ? f(o.win ?? T('{t} payouts, {w} mistake(s). Smooth hands, clean math.', '지급 {t}개, 실수 {w}개. 손도 계산도 깔끔했다.'), { t: o.count, w: wrong })
+      : f(o.lose ?? T('{w} mistakes. Allowed: {m}. Slow down and say the payout before you pay it.', '실수 {w}개. 허용: {m}개. 천천히, 지급액을 먼저 말하고 지급하자.'), { w: wrong, m: o.mistakes }), back, retry);
   }
   function answer(ok: boolean) {
     clearInterval(timer);
@@ -669,6 +685,30 @@ function drillMission(stage: HTMLElement, back: () => void, id: string, lessons:
     timer = window.setInterval(() => { left--; if (left <= 0) answer(false); else tick(); }, 1000);
   }
   show();
+}
+
+// ---------------------------------------------------------------- 59장·63장: 블랙잭 토너먼트
+function tourneyMission(stage: HTMLElement, back: () => void, id: string, final: boolean) {
+  const retry = () => tourneyMission(stage, back, id, final);
+  const rivals = final
+    ? [{ name: 'Amara', style: 'steady' as const }, { name: 'Mr. Leong', style: 'careful' as const }, { name: 'Dee', style: 'bold' as const }, { name: 'Marco', style: 'bold' as const }, { name: 'Ruth', style: 'steady' as const }]
+    : [{ name: 'Dr. Haas', style: 'steady' as const }, { name: 'Kyle', style: 'bold' as const }, { name: 'Kevin', style: 'bold' as const }, { name: 'June', style: 'careful' as const }, { name: 'Tyler', style: 'steady' as const }];
+  tourneyScreen(stage, {
+    rules: final ? FINAL_TABLE : QUALIFIER,
+    title: final ? tr(T('Gilded Invitational · Final Table', '길디드 인비테이셔널 · 결승 테이블')) : tr(T('Saturday Open Qualifier · Table 14', '토요일 오픈 예선 · 14번 테이블')),
+    sign: final ? ['FINAL TABLE · 15 HANDS', 'START 10,000 · BET 100–5,000', 'ALL-IN ALLOWED ON THE LAST HAND', '6D H17 3:2 · NO INSURANCE'] : ['QUALIFIER · 15 HANDS', 'START 1,000 · BET 25–500', 'ALL-IN ALLOWED ON THE LAST HAND', '6D H17 3:2 · NO INSURANCE'],
+    rivals, humanSeat: final ? 2 : 4,
+    goal: T('Mission: finish in the top two after 15 hands.', '미션: 15판 뒤 2등 안에 들기.'),
+    onLeave: () => result(stage, false, T('You left the table before the last hand.', '마지막 판 전에 일어섰다.'), back, retry),
+    onEnd: (rank, t) => {
+      const ok = rank <= 2;
+      if (ok) complete(id);
+      const me = t.players.find(p => p.human)!;
+      result(stage, ok, ok
+        ? f(T('#{r} with {c} chips. {x}', '{r}위, 칩 {c}. {x}'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US'), x: tr(final ? (rank === 1 ? T('First. In the story Amara wins by three hundred; at this table, you did.', '1위. 이야기에서는 아마라가 300 차이로 이기지만, 이 테이블에서는 내가 이겼다.') : T('Second at a final table is fifty thousand dollars. First is Amara’s habit.', '결승 2등은 5만 달러. 1등은 아마라의 습관이다.')) : T('A seat in the draw, and you didn’t sign anything.', '추첨 자리. 그리고 아무것에도 서명하지 않았다.')) })
+        : f(T('#{r} with {c} chips. Watch the board in the last three hands: who do you have to pass, and who bets after you?', '{r}위, 칩 {c}. 마지막 세 판에 순위판을 보자: 누구를 넘어야 하고, 누가 내 뒤에 거는가?'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);
+    },
+  });
 }
 
 // ---------------------------------------------------------------- 15장: 룰렛 휠 고르기

@@ -4,7 +4,7 @@ import { AUDIO } from '../platform/target';
 const VARIANTS: Record<string, number> = {
   card_deal: 5, card_flip: 4, card_shuffle: 2, chip_bet: 4, chip_pot: 3, chip_riffle: 2, ui_click: 2, bill_count: 2, cash_register: 0,
   // tools/gen_sfx.py로 합성한 것 (변형 없이 한 파일)
-  bingo_ball: 0, slot_spin: 0, slot_win: 0, crowd_cheer: 0, water: 0, car_pass: 0, door_open: 0, lightbulb: 0, paper_rustle: 0, phone_buzz: 0, text_ping: 0,
+  bingo_ball: 0, slot_spin: 0, slot_win: 0, crowd_cheer: 0, water: 0, car_pass: 0, door_open: 0, lightbulb: 0, paper_rustle: 0, phone_buzz: 0, text_ping: 0, dice_rattle: 0,
 };
 const cache = new Map<string, HTMLAudioElement>();
 let muted = false;

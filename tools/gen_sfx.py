@@ -2,7 +2,7 @@
 """대본에는 있는데 파일이 없던 효과음 11개를 코드로 합성한다 (직접 만든 소리라 라이선스 문제 없음, CC0로 공개).
 python3 tools/gen_sfx.py  →  assets/sfx/<이름>.ogg (+ SFX_SOURCES.csv에 줄 추가)
 """
-import csv, os, subprocess, tempfile, wave
+import csv, os, subprocess, sys, tempfile, wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -95,18 +95,32 @@ def text_ping():
         x = t(0.4); tone = np.sin(2 * np.pi * f * x) * np.exp(-x * 9); k = int(SR * 0.11 * j); out[k:k + len(x)] += tone[: len(out) - k]
     return norm(out, 0.6)
 
+def dice_rattle():
+    # 컵 속 주사위 세 개: 짧은 딱딱 소리 여러 개 + 마지막에 유리 덮개에 부딪히는 소리
+    d = 0.9; x = np.zeros(int(SR * d)); pos = 0.02
+    while pos < 0.62:
+        k = int(pos * SR); n = int(SR * 0.008); c = bandpass(noise(0.008), 1800, 6000) * np.exp(-np.arange(n) / SR * 600) * (0.5 + rng.random())
+        x[k:k + n] += c[: len(x[k:k + n])]; pos += 0.018 + 0.03 * rng.random()
+    for j in range(3):
+        k = int((0.68 + 0.05 * j) * SR); n = int(SR * 0.05); c = bandpass(noise(0.05), 900, 4000) * np.exp(-np.arange(n) / SR * 90)
+        x[k:k + n] += 1.6 * c[: len(x[k:k + n])]
+    return norm(x, 0.7)
+
 SOUNDS = {
     'bingo_ball': (bingo_ball, '빙고 공이 튀어나오는 팝 소리'), 'slot_spin': (slot_spin, '릴이 도는 기계음과 딸깍거림'),
     'slot_win': (slot_win, '당첨 차임 4음'), 'crowd_cheer': (crowd_cheer, '여러 사람 환호를 띠 잡음으로 흉내'),
     'water': (water, '강물 찰랑임과 물방울'), 'car_pass': (car_pass, '차가 지나가는 소리(도플러)'),
     'door_open': (door_open, '문 삐걱임과 닫히는 쿵'), 'lightbulb': (lightbulb, '형광등이 깜빡이며 켜지는 웅웅거림'),
     'paper_rustle': (paper_rustle, '종이 바스락'), 'phone_buzz': (phone_buzz, '휴대폰 진동 두 번'), 'text_ping': (text_ping, '문자 알림 두 음'),
+    'dice_rattle': (dice_rattle, '시크보 컵 속 주사위 셋이 구르는 소리'),
 }
 
 def main():
     rows = list(csv.reader(open(os.path.join(OUT, '_docs/SFX_SOURCES.csv'), encoding='utf-8-sig')))
     have = {r[0] for r in rows}
+    only = set(sys.argv[1:])
     for name, (fn, ko) in SOUNDS.items():
+        if only and name not in only: continue
         x = fn(); x = np.clip(x, -1, 1)
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
             w = wave.open(tmp.name, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32767).astype(np.int16).tobytes()); w.close()
