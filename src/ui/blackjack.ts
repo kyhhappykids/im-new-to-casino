@@ -42,6 +42,8 @@ export interface BjHooks {
   autoBuyin?: number;
   /** 코치를 꺼 둔 채 시작 */
   coachOff?: boolean;
+  /** 앞면으로 보인 카드마다 (카운팅 미션) */
+  onCard?(c: Card): void;
 }
 /** 실버 랜턴: 6덱 S17 DAS 3:2, 엣지 0.43% (4천만 판 시뮬레이션, VERIFY_REPORT.md) */
 export const SILVER_LANTERN_BJ: BjVenue = {
@@ -217,6 +219,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       const have = shown.get(w.key);
       if (have) { place(have, w.pos, w.z); continue; }
       const d = makeCard(w.key, w.c, w.down);
+      if (!w.down) H.onCard?.(w.c);
       sfx('card_deal', 0.6);
       requestAnimationFrame(() => requestAnimationFrame(() => place(d, w.pos, w.z)));
       await sleep(DEAL_MS);
@@ -405,7 +408,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     busy = true; draw();
     // 홀 카드를 뒤집고, 딜러가 더 받은 카드를 한 장씩
     const hole = shown.get('d-1');
-    if (hole) { await sleep(350); hole.classList.remove('down'); sfx('card_flip'); }
+    if (hole) { await sleep(350); hole.classList.remove('down'); sfx('card_flip'); H.onCard?.(round.dealer[1]); }
     drawTotals();
     for (let i = 2; i < round.dealer.length; i++) { await sleep(450); await dealNew(i + 1); drawTotals(); }
     await sleep(450);

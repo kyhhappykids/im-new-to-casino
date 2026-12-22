@@ -22,7 +22,7 @@ import { CASH_REPORTING, HOLD_EDGE, LEDGER, PAST_POST, REGULATORS, SURVEILLANCE 
 import { LOTTIE_PLAN, OLD_PLAN, Quarter } from '../mgmt/sim';
 import { mgmtScreen, MgmtState, oneOffOf } from './mgmt';
 import { BACKOFF_RULES, CASINO_CREDIT, COMPS_THEO, HILO_COUNT, HOST_PAY, RATING_SLIP, TOURNEY_ENDGAME } from '../lessons/part7';
-import { FINAL_TABLE, QUALIFIER } from '../games/tournament';
+import { FINAL_TABLE, hiLo, QUALIFIER } from '../games/tournament';
 import { tourneyScreen } from './tourney';
 import { GAMBLERS_RUIN, GAME_COST, NV_LICENSING, RG_PROGRAMS, SESSION_LIMITS } from '../lessons/part8';
 import { LESSONS } from '../lessons';
@@ -425,8 +425,40 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     win: T('{t} slips, {w} mistake(s). Amara would let you hold her tablet.', '슬립 {t}장, 실수 {w}개. 아마라라면 태블릿을 맡길 것이다.'), lose: T('{w} mistake(s). Allowed: {m}. Average the check-ins; buy-in is not a bet.', '실수 {w}개. 허용: {m}개. 확인한 베팅을 평균 내고, 바이인은 베팅이 아니다.') }),
   p7c4: (stage, back) => quizMission(stage, back, 'p7c4', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(CASINO_CREDIT, () => r.next()).slice(0, 8); }, { pass: 7, title: T('The credit file · {n} / {t}', '크레딧 서류 · {n} / {t}') }),
   p7c5: (stage, back) => tourneyMission(stage, back, 'p7c5', false),
-  p7c6: (stage, back) => drillMission(stage, back, 'p7c6', [HILO_COUNT], { count: 10, mistakes: 1, seconds: 30, title: T('Elliot’s drill · {n} / {t}', '엘리엇의 훈련 · {n} / {t}'),
-    win: T('{t} counts, {w} mistake(s). “Now do it while someone talks to you about soccer.”', '카운트 {t}개, 실수 {w}개. “이제 누가 옆에서 축구 얘기할 때도 해 봐요.”'), lose: T('{w} mistake(s). Allowed: {m}. Pair a small card with a big one: they cancel.', '실수 {w}개. 허용: {m}개. 작은 카드와 큰 카드를 짝지으면 서로 지워진다.') }),
+  // 61장: 실제 테이블에서 하이로. 세 판마다 엘리엇이 러닝 카운트를 묻는다 (다섯 번, 실수 1개까지)
+  p7c6: (stage, back) => bjMission(stage, back, 'p7c6', finish => {
+    let rc = 0, asked = 0, wrong = 0, open = false;
+    return {
+      status: () => f(T('Mission: keep the Hi-Lo running count (2–6 +1, 7–9 0, 10–A −1). Elliot asks every 3 hands.\nAsked {a} / 5 · mistakes {w} / 1', '미션: 하이로 러닝 카운트를 센다 (2~6 +1, 7~9 0, 10~A −1). 엘리엇이 세 판마다 묻는다.\n질문 {a} / 5 · 실수 {w} / 1'), { a: asked, w: wrong }),
+      onCard: c => { rc += hiLo(c); },
+      onRound: r => {
+        if (r.rounds % 3 || open) return;
+        open = true;
+        const rng = new Xoshiro128(cryptoSeed());
+        const opts = [rc, rc + 1, rc - 2, rc + 3].sort(() => rng.next() - 0.5);
+        const m = el('div', 'modal'); const p = el('div', 'panel');
+        p.append(el('h3', '', tr(T('Elliot, quietly', '엘리엇, 작게'))), el('p', '', tr(T('“Running count?”', '“러닝 카운트?”'))));
+        const row = el('div', 'row');
+        for (const v of opts) {
+          const b = el('button', 'btn', (v > 0 ? '+' : '') + v);
+          b.onclick = () => {
+            asked++; const ok = v === rc; if (!ok) wrong++;
+            answerFx(b, ok);
+            p.append(el('p', ok ? 'reward' : 'freenote', ok ? tr(T('“Good.”', '“좋아요.”')) : f(T('“It’s {c}.” Keep going from the right number.', '“{c}예요.” 맞는 숫자에서 다시 이어 가요.'), { c: (rc > 0 ? '+' : '') + rc })));
+            row.querySelectorAll('button').forEach(x => ((x as HTMLButtonElement).disabled = true));
+            setTimeout(() => {
+              m.remove(); open = false;
+              if (wrong > 1) finish(false, T('Two counts off. Pair the small cards with the big ones and they cancel; count only what is left.', '카운트를 두 번 틀렸다. 작은 카드와 큰 카드를 짝지으면 서로 지워진다. 남는 것만 센다.'));
+              else if (asked >= 5) finish(true, f(T('Five counts, {w} off. Elliot: “Now do it while someone talks to you about soccer.”', '카운트 다섯 번, 틀린 것 {w}개. 엘리엇: “이제 누가 옆에서 축구 얘기할 때도 해 봐요.”'), { w: wrong }));
+            }, ok ? 700 : 1800);
+          };
+          row.append(b);
+        }
+        p.append(row); m.append(p);
+        setTimeout(() => stage.querySelector('.screen')?.append(m), 1000); // 정산 연출이 끝난 뒤
+      },
+    };
+  }),
   p7c7: (stage, back) => quizMission(stage, back, 'p7c7', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(BACKOFF_RULES, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Legal, banned or a felony · {n} / {t}', '합법, 퇴출, 중죄 · {n} / {t}') }),
   p7c8: (stage, back) => drillMission(stage, back, 'p7c8', [TOURNEY_ENDGAME], { count: 10, mistakes: 2, seconds: 45, title: T('Amara’s homework · {n} / {t}', '아마라의 숙제 · {n} / {t}'),
     win: T('{t} last hands, {w} mistake(s). Bet for the seat, not the hand.', '마지막 판 {t}개, 실수 {w}개. 판이 아니라 자리를 위해 걸었다.'), lose: T('{w} mistake(s). Allowed: {m}. Check both-win and both-lose first; they happen most.', '실수 {w}개. 허용: {m}개. 둘 다 이김, 둘 다 짐부터 본다. 그게 가장 자주 일어난다.') }),

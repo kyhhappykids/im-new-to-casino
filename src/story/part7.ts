@@ -288,7 +288,7 @@ export const P7C6: Chapter = {
   id: 'p7c6', part: 7, no: 6,
   title: { en: 'Backed Off', ko: '퇴출' },
   lessons: ['hilo_count'],
-  mission: { en: 'Elliot’s drill: 10 Hi-Lo questions on running count, true count and edge. At most one mistake.', ko: '엘리엇의 훈련: 러닝 카운트, 트루 카운트, 엣지에 관한 하이로 문제 10개. 실수 1개 이하.' },
+  mission: { en: 'Elliot’s drill, at a live table: keep the Hi-Lo running count while you play. He asks five times; at most one miss.', ko: '실제 테이블에서 엘리엇의 훈련: 치면서 하이로 러닝 카운트를 센다. 다섯 번 묻고, 틀린 건 하나까지.' },
   lines: [
     { who: 'narr', bg: 'aurelian_floor',
       en: 'Monday, the coffee bar off the main floor. Elliot Shaw orders a plain drip coffee and sits where he can see three blackjack pits without turning his head.',
