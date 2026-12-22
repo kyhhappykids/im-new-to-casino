@@ -583,3 +583,12 @@ img.chip, .coin { will-change: transform; }
 .countout .bill.coin { background: radial-gradient(circle at 40% 35%, #e6e6ea, #9a9aa4); color: #222; border-radius: 50%; padding: 8px 9px; }
 .countout .sum { color: #ffe9a8; font-weight: 800; font-size: 20px; }
 .ending .record { margin-top: 18px; padding: 14px 22px; border: 1px solid var(--gold-dim); border-radius: 12px; background: rgba(0,0,0,.35); font-size: 17px; line-height: 1.6; } .ending .record h4 { margin: 0 0 6px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; font-size: 14px; }
+.modal .panel .options { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 760px; }
+.modal .panel .options .btn.option { width: 100%; }
+/* 퀴즈·연습을 장면처럼 */
+.screen.lesson.dressed { padding-left: 380px; position: relative; }
+.screen.lesson.dressed .qsprite { position: absolute; left: 20px; bottom: 0; height: 88%; pointer-events: none; filter: drop-shadow(0 0 22px rgba(0,0,0,.6)); }
+.screen.lesson.dressed .qwho { position: absolute; left: 40px; top: 24px; background: linear-gradient(180deg, #e2c06a, #b58f3a); color: #20160a; font-weight: 800; padding: 3px 14px; border-radius: 8px; font-size: 16px; z-index: 2; }
+.screen.lesson.dressed .question { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; padding: 16px 24px; max-width: 820px; }
+.mresult .mentor { left: 40px; height: 90%; }
+.screen.lesson.dressed, .screen.mresult { position: absolute; inset: 0; box-sizing: border-box; justify-content: center; }

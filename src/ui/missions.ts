@@ -33,6 +33,8 @@ import { sfx } from './sound';
 import { coachMode, L, tr } from './tablekit';
 import { addFreeCash, freeSavings } from './freemode';
 import ART from '../story/art_manifest.json';
+import { CHAPTERS, NAMES } from '../story';
+import { SPEAKER_NUM } from './speakers';
 import { answerFx, missionFx } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
@@ -56,8 +58,11 @@ function result(stage: HTMLElement, ok: boolean, text: Txt, back: () => void, re
   stage.innerHTML = '';
   const s = el('div', 'screen menuscreen mresult' + (ok ? ' ok' : ' fail')); stage.append(s);
   // 니나가 결과를 말해 준다: 빈 화면의 한 줄 대신 사람의 얼굴
-  const nina = el('img', 'mentor') as HTMLImageElement; nina.src = (ART as Record<string, string>)[ok ? '02_nina-A-smile' : '02_nina-A-serious'] ?? ''; nina.onerror = () => nina.remove();
-  const box = el('div', 'textbox mtext'); box.append(el('div', 'name', tr(T('Nina', '니나'))), document.createTextNode(tt(text)));
+  // 이 장의 사람이 결과를 말해 준다 (없으면 니나)
+  const A = ART as Record<string, string>; const num = scene ? SPEAKER_NUM[scene.who] : '02_nina';
+  const nina = el('img', 'mentor') as HTMLImageElement; nina.src = A[`${num}-A-${ok ? 'smile' : 'serious'}`] ?? A[`${num}-A-neutral`] ?? A[ok ? '02_nina-A-smile' : '02_nina-A-serious'] ?? ''; nina.onerror = () => nina.remove();
+  const box = el('div', 'textbox mtext'); box.append(el('div', 'name', scene ? tr(scene.name) : tr(T('Nina', '니나'))), document.createTextNode(tt(text)));
+  if (scene?.bg && A['BG-' + scene.bg]) { s.style.backgroundImage = `linear-gradient(rgba(16,8,16,.7), rgba(16,8,16,.85)), url(${A['BG-' + scene.bg]})`; s.style.backgroundSize = 'cover'; }
   s.append(nina, el('h2', '', ok ? tr(T('Mission complete', '미션 완료')) : tr(T('Mission not complete', '미션 실패'))), box);
   if (ok && justEarned) s.append(el('div', 'reward', f(T('+{m} trip money for Vegas free mode (now {t})', '+{m} 베이거스 자유 모드 여행 자금 (지금 {t})'), { m: money(justEarned), t: money(freeSavings()) })));
   justEarned = 0;
@@ -70,8 +75,28 @@ function result(stage: HTMLElement, ok: boolean, text: Txt, back: () => void, re
 
 export function hasMission(chapterId: string) { return chapterId in RUNNERS; }
 
+/** 문제 화면을 장면처럼: 이 장의 배경과, 가장 많이 말한 사람(로티 빼고)이 묻는다 */
+let scene: { bg: string; who: string; name: L } | null = null;
+function sceneOf(chapterId: string) {
+  const ch = CHAPTERS.find(c => c.id === chapterId); if (!ch) return null;
+  let bg = ''; const cnt = new Map<string, number>();
+  for (const l of ch.lines) { if (l.bg) bg = l.bg; if (l.who !== 'lottie' && l.who !== 'narr' && SPEAKER_NUM[l.who]) cnt.set(l.who, (cnt.get(l.who) ?? 0) + 1); }
+  const who = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'nina';
+  return { bg, who, name: NAMES[who as keyof typeof NAMES] as L };
+}
+/** 퀴즈·연습 화면에 배경과 인물을 입힌다 */
+function dress(s: HTMLElement, face = 'neutral') {
+  if (!scene) return;
+  const A = ART as Record<string, string>;
+  const bg = A['BG-' + scene.bg]; if (bg) { s.style.backgroundImage = `linear-gradient(rgba(16,8,16,.78), rgba(16,8,16,.86)), url(${bg})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; }
+  const num = SPEAKER_NUM[scene.who]; const id = `${num}-A-${face}`;
+  const src = A[id] ?? A[`${num}-A-neutral`]; if (!src) return;
+  const img = el('img', 'qsprite') as HTMLImageElement; img.src = src; img.onerror = () => img.remove();
+  s.classList.add('dressed'); s.prepend(img);
+  const tag = el('div', 'qwho', tr(scene.name)); s.prepend(tag);
+}
 export function startMission(stage: HTMLElement, chapterId: string, back: () => void) {
-  coachMode.after = true;
+  coachMode.after = true; scene = sceneOf(chapterId);
   RUNNERS[chapterId]?.(stage, () => { coachMode.after = false; back(); });
 }
 
@@ -193,13 +218,17 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p3c2: (stage, back) => slotCountMission(stage, back),
   p3c3: (stage, back) => pickSigns(stage, back, 'p3c3', 3, T('Desert Star · machine row {n} of 3', '데저트 스타 · 기계 줄 {n} / 3'), T('Same game, four machines. Which pay table?', '같은 게임, 기계 넷. 어느 배당표?'), VP_SIGNS,
     T('Nine-six every time. Dave nods once, which from Dave is a standing ovation.', '매번 9/6. 데이브가 한 번 고개를 끄덕인다. 데이브에겐 기립 박수다.'), T('Read full house and flush: 9/6 (99.54%) beats 9/5, 8/6 and 8/5.', '풀하우스와 플러시를 읽자: 9/6(99.54%)이 9/5, 8/6, 8/5보다 낫다.')),
-  // 21장: 풀페이 듀스 100판, 홀드 실수 비용 1% 미만
+  // 21장: 풀페이 듀스 30판, 비싼 홀드(베팅의 5% 넘게 잃는 홀드) 3번까지. 홀드 순서표는 미션 창에
   p3c4: (stage, back) => {
-    let hands = 0, cost = 0, ended = false;
+    let hands = 0, costly = 0, ended = false;
     const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p3c4'); setTimeout(() => result(stage, ok, text, back, () => RUNNERS.p3c4(stage, back)), 600); };
-    void videoPokerScreen(stage, { cash: 100 }, () => { if (!ended) finish(false, T('You left before 50 hands.', '50판 전에 일어섰다.')); }, DESERT_STAR_DW, {
-      status: () => f(T('Mission: 50 hands, strategy cost under 1%.\nHands {h} / 50 · cost so far {c}%', '미션: 50판, 전략 손실 1% 미만.\n{h} / 50판 · 지금까지 손실 {c}%'), { h: hands, c: hands ? (cost / hands * 100).toFixed(2) : '0.00' }),
-      onHand: i => { hands++; cost += i.cost; if (hands >= 50) finish(cost / hands < 0.01, cost / hands < 0.01 ? T('Fifty hands and almost every hold was right. The machine paid for knowledge.', '50판, 거의 모든 홀드가 맞았다. 기계가 지식에 돈을 냈다.') : T('Too many costly holds. Never throw a deuce; a pair pays nothing. The coach reviews each hold after the draw.', '비싼 홀드 실수가 많았다. 2는 버리지 말고, 원 페어는 안 준다. 코치가 드로 뒤에 홀드를 돌아본다.')); },
+    void videoPokerScreen(stage, { cash: 100 }, () => { if (!ended) finish(false, T('You left before 30 hands.', '30판 전에 일어섰다.')); }, DESERT_STAR_DW, {
+      status: () => f(T('Mission: 30 hands, at most 3 costly holds.\nHands {h} / 30 · costly holds {c} / 3\nHold order: made hands of four of a kind or better > 4 to a royal > three of a kind, straight, flush, full house > 4 to a straight flush > 3 to a royal > one pair > 4 to a flush > open 4 to a straight > deuces alone. Never throw a deuce.', '미션: 30판, 비싼 홀드 3번까지.\n{h} / 30판 · 비싼 홀드 {c} / 3\n홀드 순서: 포카드 이상 완성 > 로열 4장 > 트리플·스트레이트·플러시·풀하우스 > 스트레이트 플러시 4장 > 로열 3장 > 원 페어 > 플러시 4장 > 양쪽 열린 스트레이트 4장 > 2만. 2는 절대 버리지 않는다.'), { h: hands, c: costly }),
+      onHand: i => {
+        hands++; if (i.cost > 0.05) costly++;
+        if (costly > 3) { finish(false, T('Four costly holds. Go down the hold order from the top and keep the first thing you find. The coach shows the best hold after each draw.', '비싼 홀드 넷. 홀드 순서를 위에서부터 내려가며 처음 만나는 것을 남기자. 코치가 드로 뒤에 최선의 홀드를 보여 준다.')); return; }
+        if (hands >= 30) finish(true, f(T('Thirty hands, {c} costly hold(s). The machine paid for knowledge.', '30판, 비싼 홀드 {c}번. 기계가 지식에 돈을 냈다.'), { c: costly }));
+      },
     });
   },
   // 22장: 종이 빙고 한 세션, 놓친 표시 0
@@ -217,8 +246,8 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p3c7: (stage, back) => {
     void slotTournamentScreen(stage, { cash: 40 }, r => {
       if (!r) { back(); return; }
-      askOne(stage, back, 'p3c7', T('200 players paid $20. Prizes total $2,500. What did the house keep?', '200명이 $20씩 냈다. 상금 합계 $2,500. 하우스 몫은?'), ['$1,500', '$2,500', '$500', '$4,000'], 0,
-        T('$4,000 in, $2,500 out: $1,500, or 37.5% of the entries. A known price for an afternoon.', '$4,000 들어오고 $2,500 나가서 $1,500, 참가비의 37.5%. 오후 한나절의 정해진 가격.'));
+      askOne(stage, back, 'p3c7', T('Same tournament, played many Saturdays: $20 entry, 200 players, $2,500 in prizes. What does one entry cost you on average?', '같은 토너먼트를 여러 토요일에: 참가비 $20, 200명, 상금 합계 $2,500. 한 번 참가하는 데 평균 얼마가 드나?'), ['$7.50', '$12.50', '$20.00', '$1.50'], 0,
+        T('Prizes return $2,500 ÷ 200 = $12.50 per player on average. $20 − $12.50 = $7.50: the price of an afternoon, known before you sit.', '상금은 평균 $2,500 ÷ 200 = 1인당 $12.50을 돌려준다. $20 − $12.50 = $7.50: 앉기 전에 아는 오후 한나절의 가격.'));
     });
   },
   // 25장: 스타디움 룰렛 30스핀, 끝나고 시간당 비용 질문
@@ -302,7 +331,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     win: T('{t} decisions, {w} mistake(s). The tableau decides; nobody chooses.', '판단 {t}개, 실수 {w}개. 규칙표가 정한다. 아무도 고르지 않는다.'), lose: T('{w} mistake(s). Allowed: {m}. Player first: 0–5 draws. Then the Banker checks the table against the Player’s third card.', '실수 {w}개. 허용: {m}개. 플레이어 먼저: 0~5면 받는다. 그다음 뱅커는 플레이어의 세 번째 카드로 표를 본다.') }),
   // 39장: 로드를 보면서도 같은 금액을 뱅커에 30판
   p5c3: (stage, back) => {
-    let hands = 0, unit = 0, ended = false; const tempted = new Set<string>();
+    let hands = 0, unit = 0, ended = false; const usedT = new Set<number>();
     const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p5c3'); result(stage, ok, text, back, () => RUNNERS.p5c3(stage, back)); };
     void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before 30 hands.', '30판 전에 일어섰다.')); }, { ...LUMEN_MINI, buyins: [1000] }, {
       status: () => f(T('Mission: 30 hands, the same bet on Banker every hand, whatever the road says.\nHands {h} / 30{u}', '미션: 로드가 뭐라 하든 30판 동안 매 판 뱅커에 같은 금액.\n{h} / 30판{u}'), { h: hands, u: unit ? ` · ${money(unit)}` : '' }),
@@ -312,10 +341,8 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         if (other > 0 || b.banker !== unit) { finish(false, T('The road moved your hand. Same bet, same side, every hand: that is the whole mission.', '로드가 손을 움직였다. 같은 금액, 같은 쪽, 매 판: 미션은 그게 전부다.')); return; }
         hands++;
         const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
-        if (hands < 30 && ((i.streak.n >= 4 && i.streak.side !== 'tie' && !tempted.has('s' + Math.floor(hands / 6))) || hands === 12 || hands === 22)) {
-          const k = i.streak.n >= 4 && i.streak.side !== 'tie' ? 0 : hands === 12 ? 2 : 1; tempted.add('s' + Math.floor(hands / 6));
-          tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why));
-        }
+        { const k = hands < 30 ? nextTempt(usedT, i.streak.n >= 4 && i.streak.side !== 'tie', hands === 12 || hands === 22) : null;
+          if (k !== null) tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why)); }
         if (hands >= 30) finish(true, f(T('Thirty hands, {u} on Banker each time. The longest streak you saw was just a streak.', '30판, 매번 뱅커에 {u}. 지켜본 가장 긴 연속은 그냥 연속이었다.'), { u: money(unit) }));
       },
     });
@@ -360,7 +387,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p5c8: (stage, back) => drillMission(stage, back, 'p5c8', [SALON_PAY], { count: 12, mistakes: 1, seconds: 12, title: T('Squeeze salon · {n} / {t}', '스퀴즈 살롱 · {n} / {t}') }),
   // 45장: $200, 판당 $25 뱅커, 20판
   p5c9: (stage, back) => {
-    let hands = 0, longest = 0, ended = false; const tempted = new Set<string>();
+    let hands = 0, longest = 0, ended = false; const usedT = new Set<number>();
     const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p5c9'); result(stage, ok, text, back, () => RUNNERS.p5c9(stage, back)); };
     void lumenBaccaratScreen(stage, { cash: 200 }, () => { if (!ended) finish(false, T('You stood up before 20 hands without hitting your stop.', '멈춤 선에 닿지 않았는데 20판 전에 일어섰다.')); }, { ...LUMEN_MINI, buyins: [200] }, {
       status: () => f(T('Mission: $25 on Banker, every hand, 20 hands (or until the $200 is gone).\nHands {h} / 20 · longest streak {s}', '미션: 매 판 뱅커에 $25, 20판(또는 $200가 바닥날 때까지).\n{h} / 20판 · 가장 긴 연속 {s}'), { h: hands, s: longest }),
@@ -369,17 +396,15 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         if (b.banker !== 25 || b.player + b.tie + b.dragon7 + b.panda8 > 0) { finish(false, T('The plan was $25 on Banker. The streak talked, and you listened.', '계획은 뱅커에 $25였다. 연속이 말을 걸었고, 당신은 들었다.')); return; }
         hands++; if (i.streak.side && i.streak.side !== 'tie') longest = Math.max(longest, i.streak.n);
         const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
-        if (hands < 20 && ((i.streak.n >= 4 && i.streak.side !== 'tie' && !tempted.has('s' + Math.floor(hands / 5))) || hands === 9 || hands === 15)) {
-          const k = i.streak.n >= 4 && i.streak.side !== 'tie' ? 0 : hands === 9 ? 2 : 1; tempted.add('s' + Math.floor(hands / 5));
-          tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why));
-        }
+        { const k = hands < 20 ? nextTempt(usedT, i.streak.n >= 4 && i.streak.side !== 'tie', hands === 9 || hands === 15) : null;
+          if (k !== null) tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why)); }
         if (hands >= 20) finish(true, f(T('Twenty hands, the same $25 every time. Longest streak: {s}. You stood up when you said you would.', '20판, 매번 같은 $25. 가장 긴 연속: {s}. 말한 때에 일어섰다.'), { s: longest }));
       },
       onLeave: i => { if (hands > 0 && i.rail < 25 && !ended) { finish(true, T('The $200 is gone and so are you: the stop worked exactly as planned.', '200달러가 바닥났고, 당신도 일어섰다. 멈춤 선이 계획대로 작동했다.')); return true; } },
     });
   },
   // ---- 6부
-  p6c1: (stage, back) => quizMission(stage, back, 'p6c1', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(LEDGER, () => r.next()); }, { pass: 8, title: T('The ledger · {n} / {t}', '장부 · {n} / {t}') }),
+  p6c1: (stage, back) => quizMission(stage, back, 'p6c1', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(LEDGER, () => r.next()).slice(0, 6); }, { pass: 5, title: T('The ledger · {n} / {t}', '장부 · {n} / {t}') }),
   p6c2: (stage, back) => drillMission(stage, back, 'p6c2', [HOLD_EDGE], { count: 12, mistakes: 1, seconds: 25, title: T('Edge or hold · {n} / {t}', '엣지인가 홀드인가 · {n} / {t}'),
     win: T('{t} answers, {w} mistake(s). Edge is the price; hold is what this month happened to keep.', '답 {t}개, 실수 {w}개. 엣지는 가격, 홀드는 이번 달에 우연히 남은 몫이다.'), lose: T('{w} mistake(s). Allowed: {m}. Edge is on the bet; hold is win ÷ drop.', '실수 {w}개. 허용: {m}개. 엣지는 베팅에 붙고, 홀드는 윈 ÷ 드롭이다.') }),
   // 48장: 프리야의 모델로 3:2와 6:5를 1년씩 돌려 비교
@@ -403,7 +428,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       onExit: back,
     });
   },
-  p6c4: (stage, back) => quizMission(stage, back, 'p6c4', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SURVEILLANCE, () => r.next()); }, { pass: 8, title: T('Surveillance shift · {n} / {t}', '감시실 근무 · {n} / {t}') }),
+  p6c4: (stage, back) => quizMission(stage, back, 'p6c4', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SURVEILLANCE, () => r.next()).slice(0, 6); }, { pass: 5, title: T('Surveillance shift · {n} / {t}', '감시실 근무 · {n} / {t}') }),
   p6c5: (stage, back) => drillMission(stage, back, 'p6c5', [PAST_POST], { count: 12, mistakes: 1, seconds: 20, title: T('Review the clips · {n} / {t}', '영상 검토 · {n} / {t}'),
     win: T('{t} clips, {w} mistake(s). Joy wants you on Thursdays.', '영상 {t}개, 실수 {w}개. 조이가 목요일마다 와 달란다.'), lose: T('{w} mistake(s). Allowed: {m}. Watch the dolly: anything placed after it goes down is a past post.', '실수 {w}개. 허용: {m}개. 돌리를 보자. 그게 내려간 뒤에 놓인 것은 패스트 포스트다.') }),
   p6c6: (stage, back) => drillMission(stage, back, 'p6c6', [CASH_REPORTING], { count: 12, mistakes: 1, seconds: 25, title: T('Audit with Helen · {n} / {t}', '헬렌과 감사 · {n} / {t}'),
@@ -515,7 +540,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       const r = el('div', 'row'); r.append(goB, b2); s.append(r);
     };
     napkin((stopLoss, stopWin) => {
-      let hands = 0, ended = false, bank = 1000, hit: '' | 'loss' | 'win' = ''; const tempted = new Set<string>();
+      let hands = 0, ended = false, bank = 1000, hit: '' | 'loss' | 'win' = ''; const usedT = new Set<number>();
       const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p8c7'); result(stage, ok, text, back, () => RUNNERS.p8c7(stage, back)); };
       void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before twenty hands without reaching either line on the napkin. Leaving is always allowed in real life; this mission asks you to keep the plan you wrote.', '냅킨의 어느 선에도 닿지 않았는데 20판 전에 일어섰다. 실제로는 언제든 일어서도 된다. 이 미션은 직접 쓴 계획을 지키는 것이다.')); }, JADE_PAVILION, {
         status: () => f(T('Your napkin: stop at −{l} or +{w}, or after 20 hands. $100 on one side, nothing else.\nHands {h} / 20 · now {n}', '나의 냅킨: −{l} 또는 +{w}에서 멈춤, 아니면 20판. 한쪽에 $100, 그 밖엔 없음.\n{h} / 20판 · 지금 {n}'), { l: money(stopLoss), w: money(stopWin), h: hands, n: (bank >= 1000 ? '+' : '−') + money(Math.abs(bank - 1000)) }) + (hit ? '\n' + tr(hit === 'loss' ? T('You reached your loss line. Color up and leave.', '손실 선에 닿았다. 칩을 바꾸고 일어서자.') : T('You reached your win line. Color up and leave.', '이익 선에 닿았다. 칩을 바꾸고 일어서자.')) : ''),
@@ -526,10 +551,8 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
           hands++; bank += i.net;
           if (bank <= 1000 - stopLoss) hit = 'loss'; else if (bank >= 1000 + stopWin) hit = 'win';
           const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
-          if (!hit && hands < 20 && ((i.streak.n >= 4 && i.streak.side !== 'tie' && !tempted.has('s' + Math.floor(hands / 5))) || hands === 7 || hands === 13 || hands === 17)) {
-            const k = i.streak.n >= 4 && i.streak.side !== 'tie' ? 0 : hands === 7 ? 2 : 1; tempted.add('s' + Math.floor(hands / 5));
-            tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why));
-          }
+          { const k = hit ? null : hands < 20 ? nextTempt(usedT, i.streak.n >= 4 && i.streak.side !== 'tie', hands === 7 || hands === 13 || hands === 17) : null;
+          if (k !== null) tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why)); }
           if (hands >= 20 && !hit) finish(true, T('Twenty hands, never past either line. You color up and stand up from the chair where it all began. Nobody notices. That is the point.', '20판, 어느 선도 넘지 않았다. 칩을 바꾸고 모든 게 시작된 그 의자에서 일어선다. 아무도 알아차리지 못한다. 그게 핵심이다.'));
         },
         onLeave: () => { if (hit && !ended) { finish(true, hit === 'loss' ? f(T('Down {l}, exactly where the napkin said to stop, and you stopped. No marker, no ATM.', '냅킨이 멈추라고 한 바로 그 −{l}에서, 멈췄다. 마커도, 인출기도 없이.'), { l: money(stopLoss) }) : f(T('Up {w}, and you left with it. The hardest stop in the building is the one while you are winning.', '+{w}, 그리고 그걸 들고 일어섰다. 이 건물에서 가장 어려운 멈춤은 이기고 있을 때의 멈춤이다.'), { w: money(stopWin) })); return true; } },
@@ -691,7 +714,7 @@ function cageGame(stage: HTMLElement, back: () => void) {
   const order = cases.map((_, i) => i).sort(() => r() - 0.5);
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson'); stage.append(s); dress(s);
     const c = cases[order[k % order.length]]();
     const head = el('div', 'proto', f(T('Cage · customer {n} · streak {s}/5', '케이지 · 손님 {n} · 연속 {s}/5'), { n: k + 1, s: streak }));
     s.append(head, el('h3', 'question', tt(c.q)));
@@ -803,7 +826,7 @@ function certQuiz(stage: HTMLElement, back: () => void) {
   let k = 0, score = 0;
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson'); stage.append(s); dress(s);
     const q = qs[k];
     s.append(el('div', 'proto', f(T('Blackjack certification · {n} / 20', '블랙잭 인증 · {n} / 20'), { n: k + 1 })), el('h3', 'question', tr(q.q)));
     const opts = el('div', 'options'); s.append(opts);
@@ -851,15 +874,22 @@ function tempt(stage: HTMLElement, x: Tempt, onBad: (why: L) => void) {
     p.append(row); m.append(p); stage.querySelector('.screen')?.append(m);
   }, 1100);
 }
+/** 이번 판에 띄울 유혹: 연속이면 연속 유혹(아직 안 나왔으면), 아니면 예정된 판에 아직 안 나온 것 하나. 같은 유혹은 한 번만 */
+function nextTempt(used: Set<number>, streak: boolean, scheduled: boolean): number | null {
+  if (streak && !used.has(0)) { used.add(0); return 0; }
+  if (!scheduled) return null;
+  for (const k of [1, 2, 0]) if (!used.has(k)) { used.add(k); return k; }
+  return null;
+}
 const BAC_TEMPTS = (streak: number, side: string): Tempt[] => [
   { who: T('The man in the next seat', '옆자리 남자'), says: f(T('“{s} {n} in a row! Ride it, double up!”', '“{s} {n}연속! 올라타, 두 배로!”'), { s: side, n: streak }),
-    good: T('Same bet as before', '전과 같은 베팅'), bad: [T('Double the bet', '베팅을 두 배로'), T('Switch sides: it’s due to turn', '반대로: 이제 바뀔 때다')],
+    good: T('“I’ll keep my rhythm, thanks.”', '“전 제 박자대로 갈게요.”'), bad: [T('“Why not.” Double the bet', '“그러죠, 뭐.” 베팅을 두 배로'), T('“Then it has to turn.” Switch sides', '“그럼 이제 바뀌겠네.” 반대로')],
     why: T('The shoe has no memory. A streak changes nothing about the next hand, and the napkin said the same bet.', '슈는 기억하지 않는다. 연속은 다음 판을 바꾸지 않고, 냅킨에는 같은 베팅이라고 적혀 있었다.') },
   { who: T('A host, smiling', '웃는 호스트'), says: T('“Rough stretch? I can have a marker brought over. Win it right back.”', '“힘든 구간이네요? 마커를 가져다드릴 수 있어요. 바로 만회하시게.”'),
-    good: T('“No, thank you.”', '“괜찮아요.”'), bad: [T('“Just a small one.”', '“조금만요.”'), T('“Sure, five thousand.”', '“좋아요, 5천.”')],
+    good: T('“I brought what I’m playing with. Thanks, though.”', '“쓸 돈은 들고 왔어요. 그래도 고마워요.”'), bad: [T('“Just a small one, to get even.”', '“본전만 찾게 조금만요.”'), T('“Make it five thousand.”', '“5천으로 해 주세요.”')],
     why: T('Borrowing to chase is how the prologue happened. The budget is the cash you brought.', '빌려서 쫓는 것, 프롤로그가 그렇게 일어났다. 예산은 들고 온 현금이다.') },
   { who: T('The dealer, politely', '딜러, 정중하게'), says: T('“Tie pays eight to one, and it hasn’t hit all shoe.”', '“타이는 8 대 1이고, 이번 슈에 한 번도 안 나왔습니다.”'),
-    good: T('Stay off the tie', '타이는 안 건다'), bad: [T('$5 on the tie', '타이에 $5'), T('$25 on the tie: it’s overdue', '타이에 $25: 나올 때가 됐다')],
+    good: T('Smile and leave the tie alone', '웃고 타이는 그냥 둔다'), bad: [T('A little $5 on the tie, for fun', '재미로 타이에 $5'), T('$25 on the tie: it’s overdue', '타이에 $25: 나올 때가 됐다')],
     why: T('Tie at 8 to 1 has a 14.36% edge, and “overdue” is the gambler’s fallacy.', '8 대 1 타이는 엣지 14.36%이고, “나올 때가 됐다”는 도박사의 오류다.') },
 ];
 /** 표지판·선택 미니게임: 고른 것과 정답을 표시하고, 틀렸으면 이유와 "다음" 버튼 */
@@ -891,7 +921,7 @@ function quizMission(stage: HTMLElement, back: () => void, id: string, make: () 
   let k = 0, score = 0;
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson'); stage.append(s); dress(s);
     const q = qs[k];
     s.append(el('div', 'proto', f(o.title, { n: k + 1, t: qs.length })), el('h3', 'question', tr(q.q)));
     const opts = el('div', 'options'); s.append(opts);
@@ -941,7 +971,7 @@ function drillMission(stage: HTMLElement, back: () => void, id: string, lessons:
   }
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson'); stage.append(s); dress(s);
     const q = shuffleChoices(gens[Math.floor(r() * gens.length)].generate!(r), r);
     let left = o.seconds;
     const clock = el('div', 'proto');
@@ -1136,7 +1166,7 @@ const VP_SIGNS = (r: () => number): SignOpt[] => {
 function askOne(stage: HTMLElement, back: () => void, id: string, q: L | string, choices: string[], answer: number, why: Txt) {
   const rng = new Xoshiro128(cryptoSeed());
   stage.innerHTML = '';
-  const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+  const s = el('div', 'screen menuscreen lesson'); stage.append(s); dress(s);
   s.append(el('h3', 'question', typeof q === 'string' ? q : tr(q)));
   const opts = el('div', 'options'); s.append(opts);
   choices.map((c, i) => [c, i] as const).sort(() => rng.next() - 0.5).forEach(([c, i]) => {
@@ -1185,7 +1215,7 @@ function fieldExam(stage: HTMLElement, back: () => void) {
   let k = 0, score = 0;
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen lesson'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson'); stage.append(s); dress(s);
     const q = qs[k];
     s.append(el('div', 'proto', f(T('Field-trip exam · {n} / {t}', '현장 학습 시험 · {n} / {t}'), { n: k + 1, t: qs.length })), el('h3', 'question', tr(q.q)));
     const opts = el('div', 'options'); s.append(opts);

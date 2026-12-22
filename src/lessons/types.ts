@@ -31,7 +31,9 @@ export function makeTest(l: Lesson, rand: () => number): Question[] {
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const genShare = l.generate ? Math.max(QUESTIONS_PER_TEST - pool.length, Math.ceil(QUESTIONS_PER_TEST * 0.7)) : 0;
   const out = pool.slice(0, QUESTIONS_PER_TEST - genShare);
-  while (out.length < QUESTIONS_PER_TEST && l.generate) out.push(l.generate(rand));
+  // 생성 문제는 같은 문장이 두 번 나오지 않게 (작은 풀에서 뽑으면 겹친다)
+  const seen = new Set(out.map(q => q.q.en)); let tries = 0;
+  while (out.length < QUESTIONS_PER_TEST && l.generate) { const q = l.generate(rand); if (seen.has(q.q.en) && tries++ < 20) continue; seen.add(q.q.en); out.push(q); }
   return out.map(q => shuffleChoices(q, rand));
 }
 

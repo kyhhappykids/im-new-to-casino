@@ -191,6 +191,18 @@ export const P5C5: Chapter = {
     { who: 'mei', face: 'smile',
       en: 'Thirty-four. Patience is also a strategy, Ashford. It is just one young people do not believe in.',
       ko: '34년이요. 인내도 전략이에요, 애시퍼드. 젊은 사람들이 안 믿을 뿐이지.' },
+    { who: 'mei',
+      en: 'Sit. One hand. Twenty-five dollars, and I will bank.',
+      ko: '앉아요. 한 판. 25달러, 뱅커는 내가.',
+      choice: [
+        { text: { en: 'Sit down and set the tiles the house way', ko: '앉아서 하우스 웨이로 세팅한다' }, then: [
+          { who: 'narr', en: 'Lottie sets her four tiles the way the card says. Mei sets hers without looking. One hand each way: a push. Nobody wins, nobody loses, and the commission box stays empty.', ko: '로티는 카드에 적힌 대로 타일 네 개를 세팅한다. 메이는 보지도 않고 세팅한다. 한쪽씩 나눠 가진다: 푸시. 아무도 이기지 않고 아무도 지지 않고, 커미션 박스는 빈 채로다.' },
+          { who: 'mei', face: 'smile', en: 'Good. You did nothing clever. That is the whole game.', ko: '좋아요. 아무 재주도 안 부렸죠. 그게 이 게임의 전부예요.' },
+        ] },
+        { text: { en: 'Thank her and keep watching', ko: '고맙다고 하고 계속 지켜본다' }, then: [
+          { who: 'mei', en: 'Also good. Young people never just watch. Maybe you are not so young.', ko: '그것도 좋아요. 젊은 사람들은 그냥 보지를 못해요. 당신은 그렇게 젊지 않은가 봐요.' },
+        ] },
+      ] },
   ],
 };
 

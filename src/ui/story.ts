@@ -11,6 +11,7 @@ import { sfx } from './sound';
 import { lessonScreen } from './lesson';
 import { hasMission, missionDone, startMission } from './missions';
 import { blackjackScreen } from './blackjack';
+import { SPEAKER_NUM } from './speakers';
 import { freeRecord } from './freemode';
 import { SIX_FIVE_RULES } from '../games/blackjack';
 
@@ -25,7 +26,7 @@ const PLAYS: Record<string, (stage: HTMLElement, done: () => void) => void> = {
 
 const MANIFEST = ART as Record<string, string>;
 const tx = (x: Text) => (lang === 'ko' ? x.ko : x.en);
-const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', dusty: '14_dusty', priya: '07_priya', oscar: '29_oscar', joy: '15_joy', teddy: '09_teddy', santiago: '22_santiago', hassan: '24_hassan', lucia: '16_lucia', bernie: '17_bernie', dave: '08_dave', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney', theodore: '26_theodore', bridget: '23_bridget', grace: '25_grace', wei: '10_wei', daniel: '20_daniel', mei: '21_mei', lau: '31_lau', helen: '12_helen', richard: '30_richard', amara: '18_amara', elliot: '19_elliot', alexin: '27_alex' };
+const NUM: Record<string, string> = SPEAKER_NUM;
 const EXTRA: Record<string, string> = { grandma: 'EX-grandma_slots', cashier: 'EX-cage_clerk', pit: 'EX-pitboss', dealer: 'EX-dealer_f', driver: 'EX-limo_driver' };
 
 const UI = {
@@ -88,7 +89,10 @@ export function savedPlace(): { id: string; i: number } | null { try { const p =
 function savePlace(id: string, i: number) { try { storage.setItem('reading', JSON.stringify({ id, i })); } catch { /* ignore */ } }
 /** 이어 하기: 읽던 자리, 없으면 아직 안 끝낸 첫 장 */
 export function continueStory(stage: HTMLElement, onBack: () => void) {
-  const p = savedPlace(); const done = loadProgress().done;
+  const p = savedPlace(); const prog = loadProgress(); const done = prog.done;
+  // 다 읽었는데 미션을 안 한 마지막 장이 있으면 그 장 끝 화면부터 (미션 시작이 첫 버튼)
+  const lastRead = [...CHAPTERS].reverse().find(c => done.includes(c.id));
+  if (lastRead && hasMission(lastRead.id) && !(prog.missions ?? []).includes(lastRead.id) && (!p || p.i === 0)) { chapterEnd(stage, lastRead, () => storyMenu(stage, onBack)); return; }
   const ch = (p && CHAPTERS.find(c => c.id === p.id)) || CHAPTERS.find(c => !done.includes(c.id)) || CHAPTERS[CHAPTERS.length - 1];
   reader(stage, ch, () => storyMenu(stage, onBack), p && p.id === ch.id ? p.i : 0);
 }
@@ -106,7 +110,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
   const autoB = el('button', 'btn small', tx(UI.auto)); const logB = el('button', 'btn small', tx(UI.log)); const menuB = el('button', 'btn small', tx(UI.menu));
   tools.append(autoB, logB, menuB); s.append(tools);
   let auto = false, autoT = 0;
-  const armAuto = () => { clearTimeout(autoT); if (!auto) return; const l = lines[i]; if (!l || l.choice || l.play) return; const len = (lang === 'ko' ? l.ko : l.en)?.length ?? 40; autoT = window.setTimeout(() => { if (stage.contains(s) && auto) next(); }, 1400 + len * 45); };
+  const armAuto = () => { clearTimeout(autoT); if (!auto) return; if (cardUp) { autoT = window.setTimeout(() => { if (stage.contains(s) && auto) next(); }, 1800); return; } const l = lines[i]; if (!l || l.choice || l.play) return; const len = (lang === 'ko' ? l.ko : l.en)?.length ?? 40; autoT = window.setTimeout(() => { if (stage.contains(s) && auto) next(); }, 1400 + len * 45); };
   autoB.onclick = e => { e.stopPropagation(); auto = !auto; autoB.classList.toggle('gold', auto); sfx('ui_click'); armAuto(); };
   logB.onclick = e => {
     e.stopPropagation(); auto = false; autoB.classList.remove('gold');

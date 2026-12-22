@@ -166,7 +166,7 @@ export const P3C4: Chapter = {
   id: 'p3c4', part: 3, no: 4,
   title: { en: 'Desert Star', ko: '데저트 스타' },
   lessons: ['vp_deuces'],
-  mission: { en: 'Play 50 hands of full-pay Deuces Wild with a strategy cost under 1%.', ko: '풀페이 듀스 와일드 50판, 전략 손실 1% 미만으로.' },
+  mission: { en: 'Play 30 hands of full-pay Deuces Wild with at most three costly holds.', ko: '풀페이 듀스 와일드 30판, 비싼 홀드 세 번까지.' },
   lines: [
     { who: 'narr', bg: 'desert_star_bar', cg: 'CG-025',
       en: 'Dave puts a laminated card on the bar between them. The corners are soft from twenty-eight years of thumbs.',
@@ -433,6 +433,17 @@ export const P3C9: Chapter = {
     { who: 'lottie', face: 'determined',
       en: 'Nine months to my birthday. This is the first thing I put on the family table.',
       ko: '내 생일까지 아홉 달. 우리 집 식탁에 올릴 첫 번째 물건이야.' },
+    { who: 'priya',
+      en: 'Before I make the cards: what goes on the first page?',
+      ko: '카드 만들기 전에: 첫 장에는 뭘 넣을까?',
+      choice: [
+        { text: { en: '“What every game costs, per hour.”', ko: '“게임마다 시간당 얼마인지.”' }, then: [
+          { who: 'priya', face: 'smile', en: 'The numbers first. You sound like my advisor, which I mean as an insult and a compliment.', ko: '숫자 먼저. 우리 지도 교수 같은 소리네. 욕이자 칭찬이야.' },
+        ] },
+        { text: { en: '“The people. Dave, Teddy, Bernie, Lucia.”', ko: '“사람들. 데이브, 테디, 버니, 루시아.”' }, then: [
+          { who: 'nina', en: 'Good. The numbers tell you what a game costs. The people tell you why they pay it anyway.', ko: '좋아. 숫자는 게임이 얼마인지 알려 주고, 사람들은 그런데도 왜 그 값을 내는지 알려 줘.' },
+        ] },
+      ] },
     { who: 'priya', face: 'smile',
       en: 'I can make the cards. I’ve got all the numbers. My advisor is going to think I’ve joined a casino.',
       ko: '카드는 내가 만들게. 숫자는 다 있어. 지도 교수님은 내가 카지노에 취직한 줄 알겠다.' },

@@ -465,6 +465,19 @@ export const P4C9: Chapter = {
     { who: 'lottie', face: 'surprised',
       en: 'Nina Castellano at the Silver Lantern. And Otis Graves. And Mr. Blackwood, but I’m not supposed to say that.',
       ko: '실버 랜턴의 니나 카스텔라노요. 그리고 오티스 그레이브스. 그리고 블랙우드 씨도요. 근데 그건 말하면 안 돼요.' },
+    { who: 'wei',
+      en: 'And why does a dealer from a downtown school want to learn baccarat in a salon?',
+      ko: '그런데 다운타운 학교 출신 딜러가 왜 살롱에서 바카라를 배우고 싶어 하죠?',
+      choice: [
+        { text: { en: 'Tell him about the seventy-five thousand', ko: '7만 5천 달러 이야기를 한다' }, then: [
+          { who: 'lottie', face: 'troubled', en: 'Because I lost seventy-five thousand dollars in one night at the Aurelian, half of it at a baccarat table, and I still don’t know how.', ko: '아우렐리안에서 하룻밤에 7만 5천 달러를 잃었거든요. 절반은 바카라 테이블에서. 아직도 어떻게 잃었는지 몰라요.' },
+          { who: 'wei', en: 'Then you already know the most important thing about our guests. Most of them cannot tell you how either.', ko: '그럼 저희 손님에 대해 제일 중요한 건 이미 아시는군요. 대부분 그분들도 어떻게 잃었는지 말하지 못하니까요.' },
+        ] },
+        { text: { en: 'Keep it to herself', ko: '말하지 않는다' }, then: [
+          { who: 'lottie', en: 'It’s the one game I can’t explain yet.', ko: '아직 설명 못 하는 유일한 게임이라서요.' },
+          { who: 'wei', face: 'smile', en: 'A careful answer. Careful is good in the salon.', ko: '신중한 대답이네요. 살롱에서는 신중한 게 좋아요.' },
+        ] },
+      ] },
     { who: 'wei', face: 'smile',
       en: 'Our baccarat salon is losing guests to a place across the street that lets them squeeze the cards and pays them to stay. I need someone who can explain a game honestly in English and in good manners. Two weeks, as a trainee. Think about it.',
       ko: '우리 바카라 살롱 손님들이 길 건너 카지노로 가고 있어요. 카드를 쥐어짜게 해 주고, 머물면 돈을 주는 곳으로. 게임을 영어로, 정직하게, 예의 바르게 설명할 사람이 필요해요. 2주, 연수생으로. 생각해 봐요.' },
