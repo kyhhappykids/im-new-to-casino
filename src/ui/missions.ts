@@ -1199,7 +1199,7 @@ function tourneyMission(stage: HTMLElement, back: () => void, id: string, final:
     ? [{ name: 'Amara', style: 'steady' as const }, { name: 'Mr. Leong', style: 'careful' as const }, { name: 'Dee', style: 'bold' as const }, { name: 'Marco', style: 'bold' as const }, { name: 'Ruth', style: 'steady' as const }]
     : [{ name: 'Dr. Haas', style: 'steady' as const }, { name: 'Kyle', style: 'bold' as const }, { name: 'Kevin', style: 'bold' as const }, { name: 'June', style: 'careful' as const }, { name: 'Tyler', style: 'steady' as const }];
   tourneyScreen(stage, {
-    rules: final ? FINAL_TABLE : QUALIFIER,
+    rules: circuit ? { ...FINAL_TABLE, advance: 3 } : final ? FINAL_TABLE : QUALIFIER,
     title: circuit ? tr(T('Circuit Final · Belle Riviera', '서킷 파이널 · 벨 리비에라')) : final ? tr(T('Gilded Invitational · Final Table', '길디드 인비테이셔널 · 결승 테이블')) : tr(T('Saturday Open Qualifier · Table 14', '토요일 오픈 예선 · 14번 테이블')),
     sign: final ? ['FINAL TABLE · 15 HANDS', 'START 10,000 · BET 100–5,000', 'ALL-IN ALLOWED ON THE LAST HAND', '6D H17 3:2 · NO INSURANCE'] : ['QUALIFIER · 15 HANDS', 'START 1,000 · BET 25–500', 'ALL-IN ALLOWED ON THE LAST HAND', '6D H17 3:2 · NO INSURANCE'],
     rivals, humanSeat: final ? 2 : 4,

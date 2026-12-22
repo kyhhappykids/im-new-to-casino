@@ -3,7 +3,7 @@
 import { Xoshiro128, cryptoSeed } from '../core/rng';
 import { handTotal, type Action } from '../games/blackjack';
 import { coachMode } from './tablekit';
-import { finishAbove, TourneyRules, TourneyTable, Style, lastBetOk } from '../games/tournament';
+import { TourneyRules, TourneyTable, Style, lastBetOk, lastBetAdvice } from '../games/tournament';
 import { el, sleep } from './dom';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
@@ -113,23 +113,12 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
       if (gap <= t.players[me].chips) return tr(T('Stay at the minimum. The last hand, all-in allowed, is where places are decided; chips you keep now are the bet you can make then.', '최소로 버티자. 올인이 되는 마지막 판에 자리가 정해진다. 지금 지킨 칩이 그때 걸 수 있는 베팅이다.'));
       return f(T('You are locked out of one last-hand double ({g} behind, more than your stack). Start catching up now, spread over the {h} hands left.', '마지막 판 한 번으로는 못 따라잡는다 ({g} 뒤, 내 칩보다 많다). 남은 {h}판에 나눠 지금부터 따라잡자.'), { g: n0(gap), h: t.handsLeft });
     }
-    const st = t.standings(); const k = t.R.advance; const myRank = st.indexOf(me) + 1;
-    const rival = myRank <= k ? st[k] : st[k - 1]; if (rival === undefined) return '';
-    const mine = t.players[me].chips, theirs = t.players[rival].chips, step = t.R.min;
-    const already = t.order().slice(0, t.betTurn).includes(rival);
-    if (!already) {
-      // 상대가 뒤에 건다: 그 사람이 할 수 있는 최선(최대로 걸어 이김)보다 내가 이겼을 때 위에 있으려면 얼마가 필요한지 숫자로
-      const theirBest = theirs + Math.min(t.maxBet(rival), theirs);
-      const need = Math.ceil((theirBest - mine + 1) / step) * step;
-      if (myRank <= k && mine - t.minBet(me) > theirBest) return f(T('{n} bets after you but cannot catch you even with a max bet and a win. Bet the minimum.', '{n}이(가) 뒤에 걸지만 최대로 걸어 이겨도 나를 못 따라온다. 최소로 걸자.'), { n: t.players[rival].name });
-      if (need <= t.maxBet(me) && need >= t.minBet(me)) return f(T('{n} bets after you and can end on {b} at best. Bet {x}: if you win, you finish above anything they can do.', '{n}은(는) 내 뒤에 걸고, 최선이면 {b}. {x}를 걸자: 이기면 그쪽이 뭘 해도 내가 위다.'), { n: t.players[rival].name, b: n0(theirBest), x: n0(need) });
-      return f(T('{n} bets after you and can reach {b}, more than you can cover. Bet your stack and hope they lose: the one result they cannot control.', '{n}은(는) 내 뒤에 걸고 {b}까지 갈 수 있다. 덮을 수 없다. 전부 걸고 그쪽이 지길 바라자: 그쪽이 어쩔 수 없는 결과.'), { n: t.players[rival].name, b: n0(theirBest) });
-    }
-    const rb = t.bets[rival];
-    const cover = Math.ceil((theirs + rb - mine + 1) / step) * step;
-    const cands = [...new Set([t.minBet(me), Math.max(t.minBet(me), Math.min(t.maxBet(me), cover)), t.maxBet(me)])];
-    const best = cands.map(b => ({ b, p: finishAbove(mine, b, theirs, rb).p })).sort((x, y) => y.p - x.p)[0];
-    return f(T('{n} bet {rb}. Betting {b} keeps you above them in the most likely results.', '{n}의 베팅: {rb}. 내가 {b} 걸면 가장 흔한 결과들에서 그보다 위에 남는다.'), { n: t.players[rival].name, rb: n0(rb), b: n0(best.b) });
+    const a = lastBetAdvice(t, me); if (a.kind === 'none') return '';
+    const n = t.players[a.rival].name;
+    if (a.kind === 'locked') return f(T('{n} bets after you but cannot catch you even with a max bet and a win. Bet the minimum.', '{n}이(가) 뒤에 걸지만 최대로 걸어 이겨도 나를 못 따라온다. 최소로 걸자.'), { n });
+    if (a.kind === 'cover') return f(T('{n} bets after you and can end on {b} at best. Bet {x}: if you win, you finish above anything they can do.', '{n}은(는) 내 뒤에 걸고, 최선이면 {b}. {x}를 걸자: 이기면 그쪽이 뭘 해도 내가 위다.'), { n, b: n0(a.theirBest!), x: n0(a.bet) });
+    if (a.kind === 'stack') return f(T('{n} bets after you and can reach {b}, more than you can cover. Bet {x}: enough to pass them if they lose, the one result they cannot control, without throwing away the rest.', '{n}은(는) 내 뒤에 걸고 {b}까지 갈 수 있다. 덮을 수 없다. {x}를 걸자: 그쪽이 지면 넘을 만큼, 그쪽이 어쩔 수 없는 결과에 맞춰, 나머지는 지키고.'), { n, b: n0(a.theirBest!), x: n0(a.bet) });
+    return f(T('{n} bet {rb}. Betting {b} keeps you above them in the most likely results.', '{n}의 베팅: {rb}. 내가 {b} 걸면 가장 흔한 결과들에서 그보다 위에 남는다.'), { n, rb: n0(a.rb!), b: n0(a.bet) });
   }
 
   function renderCtrl() {

@@ -244,30 +244,42 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
  * 마지막 판 베팅 채점 (7부 숙제의 기준). 올라가는 자리 밖이면: 이기면 컷 라인의 사람을 넘을 만큼 걸었나.
  * 안이면: 바로 아래 사람이 최대로 걸어 이겨도 내가 이기면 위에 남을 만큼 걸었나 (이미 못 따라오면 크게 걸 필요가 없다).
  */
-export function lastBetOk(t: TourneyTable, i: number, bet: number): boolean {
-  const R = t.R; const me = t.players[i];
-  // 신경 쓸 상대가 이미 걸었으면: 그 베팅을 보고 가장 많은 경우에 앞서는 베팅인지 (코치와 같은 기준)
+/**
+ * 마지막 판 조언 (코치와 채점이 같은 함수를 쓴다). 신경 쓸 상대 한 명: 올라가는 자리에 있으면 바로 밖의 사람(st[advance]),
+ * 밖에 있으면 컷 라인의 사람(st[advance-1]).
+ *  - 상대가 이미 걸었으면: 최소·덮기·올인 중 가장 많은 경우에 앞서는 베팅 (그 확률 이상이면 정답)
+ *  - 상대가 뒤에 걸면: 그 사람의 최선(최대로 걸어 이김)보다 내가 이겼을 때 위에 있을 베팅. 이미 잠겨 있으면 최소(잠김을 지키는 만큼),
+ *    덮을 수 없으면 올인(상대가 지기를 바라는 수)
+ */
+export type LastAdvice = { kind: 'none' } | { kind: 'locked' | 'cover' | 'stack' | 'after'; bet: number; rival: number; theirBest?: number; rb?: number };
+export function lastBetAdvice(t: TourneyTable, i: number): LastAdvice {
+  const R = t.R; const me = t.players[i]; const step = R.min;
   const st = t.standings(); const myRank = st.indexOf(i) + 1;
   const rival = myRank <= R.advance ? st[R.advance] : st[R.advance - 1];
-  if (rival !== undefined && t.order().slice(0, t.betTurn).includes(rival)) {
-    const mine = me.chips, theirs = t.players[rival].chips, rb = t.bets[rival], step = R.min;
+  if (rival === undefined) return { kind: 'none' };
+  const mine = me.chips, theirs = t.players[rival].chips;
+  if (t.order().slice(0, t.betTurn).includes(rival)) {
+    const rb = t.bets[rival];
     const cover = Math.ceil((theirs + rb - mine + 1) / step) * step;
-    const cands = [t.minBet(i), Math.max(t.minBet(i), Math.min(t.maxBet(i), cover)), t.maxBet(i), bet];
-    const best = Math.max(...cands.map(b => finishAbove(mine, b, theirs, rb).p));
-    return finishAbove(mine, bet, theirs, rb).p >= best - 1e-9;
+    const cands = [...new Set([t.minBet(i), Math.max(t.minBet(i), Math.min(t.maxBet(i), cover)), t.maxBet(i)])];
+    const best = cands.map(b => ({ b, p: finishAbove(mine, b, theirs, rb).p })).sort((x, y) => y.p - x.p)[0];
+    return { kind: 'after', bet: best.b, rival, rb };
   }
-  const others = t.players.map((p, k) => ({ k, c: p.chips })).filter(o => o.k !== i && !t.players[o.k].out).sort((a, b) => b.c - a.c);
-  const rank = others.filter(o => o.c > me.chips).length + 1;
-  const maxOf = (k: number) => (R.lastAllIn ? t.players[k].chips : Math.min(R.max, t.players[k].chips));
-  if (rank > R.advance) {
-    const target = others[R.advance - 1] ?? others[0];
-    return me.chips + bet > target.c;
-  }
-  const below = others.filter(o => o.c <= me.chips)[0];
-  if (!below) return true;
-  const threat = below.c + maxOf(below.k) - me.chips;
-  if (threat <= 0) return me.chips - bet > below.c + maxOf(below.k) || me.chips - bet >= below.c; // 잠겨 있으면: 지켜도 되는 만큼만
-  return bet >= threat;
+  const theirBest = theirs + Math.min(t.maxBet(rival), theirs);
+  if (myRank <= R.advance && mine - t.minBet(i) > theirBest) return { kind: 'locked', bet: t.minBet(i), rival, theirBest };
+  const need = Math.max(t.minBet(i), Math.ceil((theirBest - mine + 1) / step) * step);
+  if (need <= t.maxBet(i)) return { kind: 'cover', bet: need, rival, theirBest };
+  // 덮을 수 없으면: 상대가 지면 넘을 만큼만 (전부 걸면 다른 사람들에게도 밀린다)
+  return { kind: 'stack', bet: Math.min(t.maxBet(i), Math.max(t.minBet(i), Math.ceil((theirs - mine + 1) / step) * step)), rival, theirBest };
+}
+export function lastBetOk(t: TourneyTable, i: number, bet: number): boolean {
+  const a = lastBetAdvice(t, i);
+  if (a.kind === 'none') return true;
+  const me = t.players[i]; const theirs = t.players[a.rival].chips;
+  if (a.kind === 'after') return finishAbove(me.chips, bet, theirs, a.rb!).p >= finishAbove(me.chips, a.bet, theirs, a.rb!).p - 1e-9;
+  if (a.kind === 'locked') return me.chips - bet > a.theirBest!; // 잠김을 지키는 만큼은 걸어도 된다
+  if (a.kind === 'cover') return bet >= a.bet && (me.chips + bet > a.theirBest!);
+  return me.chips + bet > theirs; // 덮을 수 없으면: 적어도 상대가 지면 넘을 만큼
 }
 
 // ---------------------------------------------------------------- 하이로 카운팅
