@@ -258,7 +258,7 @@ export const P6C6: Chapter = {
   id: 'p6c6', part: 6, no: 6,
   title: { en: 'The Inspector', ko: '감독관' },
   lessons: ['cash_reporting'],
-  mission: { en: 'Audit a gaming day with Helen: decide for 12 customers whether a currency transaction report is due. At most one mistake.', ko: '헬렌과 함께 게이밍 데이 하나 감사하기: 손님 12명에 대해 현금 거래 보고가 필요한지 판단. 실수 1개 이하.' },
+  mission: { en: 'Friday night at the cage with Helen’s rules: aggregate the gaming day, take ID before cash, never tip anyone off, and choose a corrective plan the Lantern can afford.', ko: '헬렌의 규칙으로 보내는 금요일 밤 케이지: 게이밍 데이를 합산하고, 현금 전에 신분증, 누구에게도 귀띔하지 않고, 랜턴이 감당할 시정 계획을 고른다.' },
   lines: [
     { who: 'narr', bg: 'lantern_cage',
       en: 'Day thirty-four. A woman in a gray suit shows a badge at the cage window and asks, very politely, for the multiple transaction logs from the last ninety days.',

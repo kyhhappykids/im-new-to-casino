@@ -211,7 +211,8 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
   const step = R.min;
   const clamp = (x: number) => Math.max(t.minBet(i), Math.min(t.maxBet(i), round25(x, step)));
   // 초반: 대회 선수들은 작게 걸고 버틴다 (크게 걸면 운에 판돈을 맡기는 것). 자리 싸움은 마지막 다섯 판부터
-  if (t.handsLeft > 5) {
+  // 자리 싸움을 시작하는 판: 신중한 사람은 마지막 5판, 보통은 7판, 대담한 사람은 8판부터
+  if (t.handsLeft > (me.style === 'careful' ? 5 : me.style === 'bold' ? 8 : 7)) {
     const frac = me.style === 'careful' ? 0.025 : me.style === 'bold' ? 0.08 : 0.04;
     return clamp(me.chips * frac * (0.7 + 0.6 * rng.next()));
   }

@@ -470,8 +470,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p6c4: (stage, back) => sceneMission(stage, back, 'p6c4', SCENES.p6c4),
   p6c5: (stage, back) => drillMission(stage, back, 'p6c5', [PAST_POST], { count: 12, mistakes: 1, seconds: 20, title: T('Review the clips · {n} / {t}', '영상 검토 · {n} / {t}'),
     win: T('{t} clips, {w} mistake(s). Joy wants you on Thursdays.', '영상 {t}개, 실수 {w}개. 조이가 목요일마다 와 달란다.'), lose: T('{w} mistake(s). Allowed: {m}. Watch the dolly: anything placed after it goes down is a past post.', '실수 {w}개. 허용: {m}개. 돌리를 보자. 그게 내려간 뒤에 놓인 것은 패스트 포스트다.') }),
-  p6c6: (stage, back) => drillMission(stage, back, 'p6c6', [CASH_REPORTING], { count: 12, mistakes: 1, seconds: 25, title: T('Audit with Helen · {n} / {t}', '헬렌과 감사 · {n} / {t}'),
-    win: T('{t} entries, {w} mistake(s). Helen closes the folder.', '항목 {t}개, 실수 {w}개. 헬렌이 서류철을 덮는다.'), lose: T('{w} mistake(s). Allowed: {m}. Cash in and cash out add up separately, per gaming day, over $10,000.', '실수 {w}개. 허용: {m}개. 들어온 현금과 나간 현금은 게이밍 데이마다 따로 합산, $10,000 초과.') }),
+  p6c6: (stage, back) => sceneMission(stage, back, 'p6c6', SCENES.p6c6),
   p6c7: (stage, back) => sceneMission(stage, back, 'p6c7', SCENES.p6c7),
   // 53장: 예산 안에서 재개장 계획. 청문회 약속(케이지 감독관, 외부 감사, 감시 상근)과 명판 약속(3:2, 가격 표시)을 지키고, 예상 비율 1.25 이상
   p6c8: (stage, back) => {
