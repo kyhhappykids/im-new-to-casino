@@ -1,14 +1,15 @@
 // 6부 레슨 8개: 장부, 홀드와 엣지, 6 대 5, 감시 기준, 패스트 포스트와 분산, 현금 거래 보고, 규제 당국, 가격표 카지노.
 // 숫자: 네바다 세율(NRS 463.370), CTR(31 CFR 1021.311·313), 감시 표준(Regulation 5), 엣지는 엔진 계산값.
 import { nvGamingTax } from '../mgmt/sim';
-import { Lesson, Question, Text } from './types';
+import { Lesson, Question, Text, spread } from './types';
 
 const T = (en: string, ko: string): Text => ({ en, ko });
 const Q = (q: Text, choices: Text[], answer: number, why: Text): Question => ({ q, choices, answer, why });
 const $ = (n: number) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const pick = <X,>(r: () => number, a: X[]) => a[Math.floor(r() * a.length)];
 const same = (s: string) => T(s, s);
-function money4(right: number, wrong: number[]): Text[] {
+function money4(right: number, wrong0: number[]): Text[] {
+  const wrong = spread(right, wrong0, 0.01);
   const u = [...new Set(wrong.map(w => Math.round(w * 100) / 100).filter(w => Math.abs(w - right) > 0.5 && w >= 0))].slice(0, 3);
   return [right, ...u].map(v => same($(Math.round(v * 100) / 100)));
 }

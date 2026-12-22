@@ -1,7 +1,7 @@
 // 2부 레슨 11개: 크랩스 7개, 룰렛 4개. 지급 계산 문제는 엔진의 배당표로 만든다.
 import { PLACE_PAYS, TRUE_ODDS, exactEdges } from '../games/craps';
 import { houseEdge } from '../games/roulette';
-import { Lesson, Question, Text } from './types';
+import { Lesson, Question, Text, spread } from './types';
 
 const T = (en: string, ko: string): Text => ({ en, ko });
 const Q = (q: Text, choices: Text[], answer: number, why: Text): Question => ({ q, choices, answer, why });
@@ -9,7 +9,8 @@ const $ = (n: number) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') 
 const pct = (x: number) => (x * 100).toFixed(2) + '%';
 /** 정답과 그럴듯한 오답 셋 */
 function moneyChoices(right: number, wrong: number[]): { choices: Text[]; answer: number } {
-  const uniq = [...new Set(wrong.filter(w => w !== right && w > 0))].slice(0, 3);
+  // 오답 후보를 섞어서 고른다: 정답이 늘 같은 순위에 오지 않게
+  const uniq = [...new Set(spread(right, wrong.filter(w => w !== right && w > 0).sort(() => Math.random() - 0.5), 0.01))].filter(w => w !== right && w > 0).slice(0, 3);
   const all = [right, ...uniq];
   return { choices: all.map(v => T($(v), $(v))), answer: 0 };
 }
@@ -139,7 +140,8 @@ export const CRAPS_CENTER: Lesson = {
   ],
   generate: r => {
     const i = Math.floor(r() * PROPS.length); const [name, edge] = PROPS[i];
-    const others = [E.pass, E.place6, E.field3x].map(x => pct(x));
+    const pool = [...PROPS.filter((_, k) => k !== i).map(p => p[1]), E.pass, E.place6, E.field3x].filter(x => pct(x) !== pct(edge)).sort(() => Math.random() - 0.5);
+    const others = [...new Set(pool.map(x => pct(x)))].slice(0, 3);
     const mc = { choices: [T(pct(edge), pct(edge)), ...others.map(o => T(o, o))], answer: 0 };
     return Q(T(`House edge on ${name.en}?`, `${name.ko}의 하우스 엣지는?`), mc.choices, mc.answer, T(`${name.en}: ${pct(edge)}. Compare the pass line at ${pct(E.pass)}.`, `${name.ko}: ${pct(edge)}. 패스 라인 ${pct(E.pass)}와 비교하자.`));
   },

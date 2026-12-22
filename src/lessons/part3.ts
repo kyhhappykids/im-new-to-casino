@@ -1,13 +1,14 @@
 // 3부 레슨 10개: 빅 톱의 가격, 슬롯 RNG·보유율, 비디오 포커 배당표·듀스, 빙고, 키노·시간당 비용, 슬롯 토너먼트, 전자 테이블.
 import { kenoEdge, LIVE_KENO, VIDEO_KENO } from '../games/keno';
-import { Lesson, Question, Text } from './types';
+import { Lesson, Question, Text, spread } from './types';
 
 const T = (en: string, ko: string): Text => ({ en, ko });
 const Q = (q: Text, choices: Text[], answer: number, why: Text): Question => ({ q, choices, answer, why });
 const $ = (n: number) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2));
 const pct = (x: number) => (x * 100).toFixed(2) + '%';
 const pick = <X,>(r: () => number, a: X[]) => a[Math.floor(r() * a.length)];
-function money4(right: number, wrong: number[]): Text[] {
+function money4(right: number, wrong0: number[]): Text[] {
+  const wrong = spread(right, wrong0, 0.01);
   const u = [...new Set(wrong.map(w => Math.round(w * 100) / 100).filter(w => Math.abs(w - right) > 0.004 && w > 0))].slice(0, 3);
   return [right, ...u].map(v => T($(v), $(v)));
 }

@@ -1,12 +1,13 @@
 // 4부 레슨 9개: 풀사이드·연속 셔플, 스패니시 21, 프리 벳, 쓰리 카드 포커 두 개, 얼티밋 홀덤, 파이고우 포커, 포커룸 레이크, 새틀라이트.
 // 숫자는 엔진(src/games)과 기획서 출처: 쓰리 카드는 정확 계산, 블랙잭 변형·파이고우는 시뮬레이션과 공개값.
-import { Lesson, Question, Text } from './types';
+import { Lesson, Question, Text, spread } from './types';
 
 const T = (en: string, ko: string): Text => ({ en, ko });
 const Q = (q: Text, choices: Text[], answer: number, why: Text): Question => ({ q, choices, answer, why });
 const $ = (n: number) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2));
 const pick = <X,>(r: () => number, a: X[]) => a[Math.floor(r() * a.length)];
-function money4(right: number, wrong: number[]): Text[] {
+function money4(right: number, wrong0: number[]): Text[] {
+  const wrong = spread(right, wrong0, 0.01);
   const u = [...new Set(wrong.map(w => Math.round(w * 100) / 100).filter(w => Math.abs(w - right) > 0.004 && w > 0))].slice(0, 3);
   return [right, ...u].map(v => T($(v), $(v)));
 }

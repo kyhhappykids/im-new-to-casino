@@ -3,14 +3,15 @@
 import { bankerDraws } from '../games/baccarat';
 import { newTileSet, value2 } from '../games/paigowtiles';
 import { sbMultiplier, TOTAL_PAYS, PAYS } from '../games/sicbo';
-import { Lesson, Question, Text } from './types';
+import { Lesson, Question, Text, spread } from './types';
 
 const T = (en: string, ko: string): Text => ({ en, ko });
 const Q = (q: Text, choices: Text[], answer: number, why: Text): Question => ({ q, choices, answer, why });
 const $ = (n: number) => '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2));
 const pick = <X,>(r: () => number, a: X[]) => a[Math.floor(r() * a.length)];
 const same = (s: string) => T(s, s);
-function money4(right: number, wrong: number[]): Text[] {
+function money4(right: number, wrong0: number[]): Text[] {
+  const wrong = spread(right, wrong0, 0.01);
   const u = [...new Set(wrong.map(w => Math.round(w * 100) / 100).filter(w => Math.abs(w - right) > 0.004 && w >= 0))].slice(0, 3);
   return [right, ...u].map(v => same($(v)));
 }

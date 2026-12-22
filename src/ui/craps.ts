@@ -39,6 +39,9 @@ const S = {
   comeNeedsPoint: { en: 'Come bets need a point first. Use the pass line now.', ko: '컴 베팅은 포인트가 선 다음에만 됩니다. 지금은 패스 라인.' },
   oddsHow: { en: 'Odds go behind a line or come bet that has a point.', ko: '오즈는 포인트가 선 라인·컴 베팅 뒤에 얹습니다.' },
   oddsMax: { en: 'Odds are at the table maximum.', ko: '오즈가 최대입니다.' },
+  takeDown: { en: 'Take down', ko: '베팅 내리기' }, takeHow: { en: 'Tap a bet to take it back.', ko: '내릴 베팅을 누르세요.' },
+  contract: { en: 'A line bet with a point is a contract: it stays until it wins or loses. Odds behind it can come down.', ko: '포인트가 선 라인 베팅은 계약이다: 이기거나 질 때까지 남는다. 뒤의 오즈는 내릴 수 있다.' },
+  oddsWhich: { en: 'Tap the line or come bet that should get the odds.', ko: '오즈를 얹을 라인이나 컴 베팅을 누르세요.' },
   placeUnit: { en: 'Place 6 and 8 in $6 units so they pay $7.', ko: '플레이스 6·8은 $6 단위로 걸어야 $7을 받습니다.' },
   overMax: { en: 'That is over the table maximum.', ko: '테이블 최대 베팅을 넘습니다.' },
   noBets: { en: 'Put a bet down first.', ko: '먼저 베팅하세요.' },
@@ -102,9 +105,35 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     for (const k of KINDS) {
       const zz = zones[k] as Zone | undefined; if (!zz) continue;
       const [cx, cy, w, h] = zz;
-      if (Math.abs(x - cx) <= w / 2 && Math.abs(y - cy) <= h / 2) { addPending(k); return; }
+      if (Math.abs(x - cx) <= w / 2 && Math.abs(y - cy) <= h / 2) {
+        if (mode === 'down') { takeDown(k); return; }
+        if (mode === 'odds') { oddsOn(k); return; }
+        addPending(k); return;
+      }
     }
   };
+  let mode: '' | 'down' | 'odds' = '';
+  /** 내리기: 아직 안 굴린 베팅, 또는 계약이 아닌 베팅(플레이스·필드·프로포지션·하드웨이). 포인트가 선 라인·컴은 오즈만 */
+  function takeDown(k: BetKind) {
+    mode = '';
+    if (pending.has(k)) { rail += pending.get(k)!; pending.delete(k); sfx('chip_bet'); draw(); return; }
+    const contract = (b: CrapsBet) => (b.kind === 'pass' || b.kind === 'come') && b.point;
+    const placeN = k.startsWith('place') ? Number(k.slice(5)) : 0;
+    const comeHere = placeN ? table.bets.find(b => b.kind === 'come' && b.point === placeN && (b.odds ?? 0) > 0) : undefined;
+    const line = k === 'pass' ? table.bets.find(b => b.kind === 'pass' && b.point && (b.odds ?? 0) > 0) : comeHere;
+    const mine = table.bets.filter(b => b.kind === k && !contract(b) && b.kind !== 'pass' && b.kind !== 'dontPass' && b.kind !== 'come' && b.kind !== 'dontCome');
+    if (mine.length) { for (const b of mine) rail += b.amount; table.bets = table.bets.filter(b => !mine.includes(b)); sfx('chip_bet'); draw(); return; }
+    if (line) { rail += line.odds ?? 0; stats.odds -= line.odds ?? 0; stats.handle -= line.odds ?? 0; line.odds = 0; sfx('chip_bet'); draw(); return; }
+    say(tr(S.contract), 3000); draw();
+  }
+  function oddsOn(k: BetKind) {
+    mode = '';
+    const placeN = k.startsWith('place') ? Number(k.slice(5)) : 0;
+    const b = k === 'pass' || k === 'dontPass' ? table.bets.find(x => x.kind === k && x.point) : placeN ? table.bets.find(x => (x.kind === 'come' || x.kind === 'dontCome') && x.point === placeN) : undefined;
+    if (!b) { say(tr(S.oddsWhich), 2400); draw(); return; }
+    try { if (rail >= sel.value) { table.addOdds(b, (b.odds ?? 0) + sel.value); rail -= sel.value; stats.handle += sel.value; stats.odds += sel.value; sfx('chip_bet'); } } catch { say(tr(S.oddsMax), 2000); }
+    draw();
+  }
   function addPending(k: BetKind) {
     if (rail < sel.value) return;
     if ((k === 'pass' || k === 'dontPass') && table.point !== null) { say(tr(S.lineOnlyComeOut), 2500); return; }
@@ -119,6 +148,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   function addOdds() {
     const lines = table.bets.filter(b => (b.kind === 'pass' || b.kind === 'come' || b.kind === 'dontPass' || b.kind === 'dontCome') && b.point);
     if (!lines.length) { say(tr(S.oddsHow) + ' ' + tr(V.oddsText), 3200); return; }
+    if (lines.length > 1) { mode = 'odds'; say(tr(S.oddsWhich), 2600); draw(); return; } // 어느 베팅에 얹을지 직접 고른다
     for (const b of lines) {
       const want = (b.odds ?? 0) + sel.value;
       try { if (rail >= sel.value) { table.addOdds(b, want); rail -= sel.value; stats.handle += sel.value; stats.odds += sel.value; sfx('chip_bet'); draw(); return; } } catch { /* 이 베팅은 이미 최대 */ }
@@ -153,7 +183,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     hud.append(el('div', 'state', table.point ? f(S.point, { p: table.point }) : tr(S.comeOut)));
     actions.innerHTML = '';
     const r1 = el('div', 'row');
-    r1.append(button('?', 'small', () => say(tr(S.coach) + ': ' + tr(S.coachText), 7000)), button(tr(S.odds), '', addOdds, !busy && table.point !== null), button(tr(S.roll), 'gold', () => void doRoll(), !busy), button(tr(S.leave), 'red', () => leave(), !busy && table.point === null));
+    r1.append(button('?', 'small', () => say(tr(S.coach) + ': ' + tr(S.coachText), 7000)), button(tr(S.odds), '', addOdds, !busy && table.point !== null), button(tr(S.takeDown), mode === 'down' ? 'gold' : '', () => { mode = mode === 'down' ? '' : 'down'; if (mode) say(tr(S.takeHow), 2400); draw(); }, !busy && (pending.size > 0 || table.bets.length > 0)), button(tr(S.roll), 'gold', () => void doRoll(), !busy), button(tr(S.leave), 'red', () => leave(), !busy && !table.bets.some(b => (b.kind === 'pass' || b.kind === 'come') && b.point)));
     actions.append(r1);
     missionBox.style.display = H.status ? '' : 'none';
     if (H.status) missionBox.textContent = H.status();
@@ -193,6 +223,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
       const stillUp = table.bets.includes(o.bet);
       if (o.result === 'win') rail += o.net + (stillUp ? 0 : o.bet.amount + (o.bet.odds ?? 0));
       else if (o.result === 'push' && !stillUp) rail += o.bet.amount;
+      if (o.returned) rail += o.returned;
     }
     stats.result += net;
     if (outs.length) payoff(root, net);

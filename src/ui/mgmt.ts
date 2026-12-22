@@ -1,7 +1,7 @@
 // 실버 랜턴 경영 화면: 계획(규칙·가격·직원·준법) → 13주(또는 52주) 돌리기 → 손익과 대출 상환 비율.
 // 6부 미션 세 개(48·53·54장)와 나중의 경영 모드가 함께 쓴다.
 import { Xoshiro128, cryptoSeed } from '../core/rng';
-import { COVENANT, EDGES, Plan, Quarter, reputationTarget, runPlan } from '../mgmt/sim';
+import { COVENANT, EDGES, Plan, Quarter, reputationTarget, runPlan, runSegments } from '../mgmt/sim';
 import { el, fast, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
@@ -27,7 +27,7 @@ const OPTS: Opt[] = [
   { key: 'auditor', label: T('Quarterly outside auditor', '분기 외부 감사'), values: [{ v: true, label: T('yes', '있음') }, { v: false, label: T('no', '없음') }] },
   { key: 'renovation', label: T('Paint, lamps, new carpet ($34k)', '페인트·조명·카펫 ($34k)'), values: [{ v: true, label: T('yes', '한다') }, { v: false, label: T('no', '안 한다') }] },
 ];
-export interface MgmtState extends Plan { renovation: boolean; }
+export interface MgmtState extends Plan { renovation: boolean; /** 가격 명판과 실제 보유율이 다르다 (8부 제안) */ platesOff?: boolean; }
 /** 한 번만 드는 비용: 벌금 $20k와 카메라 $4k는 고정, 명판·스티커 $12k, 리노베이션 $34k */
 export const oneOffOf = (s: MgmtState, withFine: boolean) => (withFine ? 24000 : 0) + (s.priceTags ? 12000 : 0) + (s.renovation ? 34000 : 0);
 const renovationRep = (s: MgmtState) => (s.renovation ? 4 : 0);
@@ -45,6 +45,12 @@ export interface MgmtOpts {
   onRun?(q: Quarter, s: MgmtState): void;
   onPlan?(s: MgmtState, expected: Quarter): void;
   onExit(): void;
+  /** 미션의 목표 비율 (초록 표시와 설명에 쓴다). 없으면 약정 1.25 */
+  target?: number;
+  /** 운영 미션: 돌리기 전에는 예상 비율을 숨긴다 (숫자를 맞춰 끄는 게 아니라, 배운 대로 계획하게) */
+  hideExpected?: boolean;
+  /** 운영 중간에 들어오는 제안: 그 주에서 멈추고 고르게 한다 */
+  events?: { week: number; title: L; text: L; options: { label: L; change: Partial<MgmtState> }[] }[];
 }
 export function mgmtScreen(stage: HTMLElement, o: MgmtOpts) {
   stage.innerHTML = '';
@@ -91,10 +97,12 @@ export function mgmtScreen(stage: HTMLElement, o: MgmtOpts) {
   }
   function side(q: Quarter, label: L) {
     right.innerHTML = '';
-    const ok = q.dscr >= COVENANT;
+    const need = o.target ?? COVENANT; const hidden = o.hideExpected && !last;
+    const ok = q.dscr >= need;
     right.append(el('h4', '', tr(label)));
-    const big = el('div', 'mg-dscr ' + (ok ? 'ok' : 'bad'), q.dscr.toFixed(2)); right.append(big);
-    right.append(el('div', 'mg-cap', f(T('cash flow ÷ loan payments (needs {c})', '현금 흐름 ÷ 대출 상환 (필요 {c})'), { c: COVENANT.toFixed(2) })));
+    const big = el('div', 'mg-dscr ' + (hidden ? '' : ok ? 'ok' : 'bad'), hidden ? '?' : q.dscr.toFixed(2)); right.append(big);
+    right.append(el('div', 'mg-cap', f(T('cash flow ÷ loan payments (needs {c})', '현금 흐름 ÷ 대출 상환 (필요 {c})'), { c: need.toFixed(2) })));
+    if (hidden) right.append(el('div', 'mg-cap', tr(T('No preview here: plan the way Part 6 taught you, then run it.', '여기서는 미리 보기가 없다: 6부에서 배운 대로 계획하고 돌려 보자.'))));
     const rep = el('div', 'mg-rep'); rep.append(el('b', '', tr(T('Reputation', '평판'))), el('span', '', `${Math.round(q.reputation)} / 100`));
     const barr = el('div', 'mg-repbar'); const fill = el('i'); fill.style.width = `${q.reputation}%`; barr.append(fill); rep.append(barr); right.append(rep);
     if (q.findings.length) right.append(el('div', 'mg-find', f(T('Compliance findings: {n}', '준법 지적: {n}'), { n: q.findings.map(x => tr(FIND[x as keyof typeof FIND])).join(', ') })));
@@ -106,12 +114,14 @@ export function mgmtScreen(stage: HTMLElement, o: MgmtOpts) {
     mid.innerHTML = '';
     const e = expected(); const oneOff = o.paidUp ? 0 : oneOffOf(s, o.withFine);
     const brief = el('div', 'mg-brief');
-    brief.append(el('div', '', f(T('Expected (no luck): win {w}/month · cash flow {c}/month · target reputation {r}', '예상(운 제외): 월 윈 {w} · 월 현금 흐름 {c} · 목표 평판 {r}'), { w: k$(e.win / e.months), c: k$(e.cashFlow / e.months), r: Math.round(reputationTarget(plan()) + renovationRep(s)) })));
+    if (o.hideExpected) brief.append(el('div', '', f(T('Target reputation for this plan: {r}. Below 60, regulars start leaving week by week.', '이 계획의 목표 평판: {r}. 60 아래면 단골이 주마다 떠난다.'), { r: Math.round(reputationTarget(plan()) + renovationRep(s)) })));
+    else brief.append(el('div', '', f(T('Expected (no luck): win {w}/month · cash flow {c}/month · target reputation {r}', '예상(운 제외): 월 윈 {w} · 월 현금 흐름 {c} · 목표 평판 {r}'), { w: k$(e.win / e.months), c: k$(e.cashFlow / e.months), r: Math.round(reputationTarget(plan()) + renovationRep(s)) })));
     if (o.budget !== undefined) brief.append(el('div', oneOff > o.budget ? 'mg-over' : '', f(T('One-off costs {a} of {b} cash on hand', '일회성 비용 {a} / 보유 현금 {b}'), { a: k$(oneOff), b: k$(o.budget) })));
     brief.append(el('div', 'mg-edges', f(T('Edges used: blackjack {a} / {b}, craps with odds {c} / {d}, double-zero roulette {e}', '쓰는 엣지: 블랙잭 {a} / {b}, 오즈 포함 크랩스 {c} / {d}, 더블 제로 룰렛 {e}'), { a: '0.43%', b: '2.03%', c: (EDGES.craps345 * 100).toFixed(2) + '%', d: (EDGES.craps10 * 100).toFixed(2) + '%', e: '5.26%' })));
     mid.append(brief);
     const q = last ?? e;
-    mid.append(chart(q), pl(q));
+    if (o.hideExpected && !last) mid.append(el('div', 'mg-cap', tr(T('The ledger fills in as the weeks run.', '장부는 주가 지나면서 채워진다.'))));
+    else mid.append(chart(q), pl(q));
     side(q, last ? T(`Result: ${o.weeks} weeks`, `결과: ${o.weeks}주`) : T('Expected, no luck', '예상 (운 제외)'));
     if (o.status) right.append(el('div', 'mg-mission', o.status()));
     const acts = el('div', 'actions mg-acts');
@@ -122,13 +132,26 @@ export function mgmtScreen(stage: HTMLElement, o: MgmtOpts) {
   }
   async function run() {
     busy = true; sfx('card_shuffle', 0.4);
-    const q = runPlan(plan(), new Xoshiro128(cryptoSeed()), o.weeks, 50 + renovationRep(s));
-    // 한 주씩 그려 보인다
-    for (let i = 1; i <= q.weeks.length; i++) {
-      last = { ...q, weeks: q.weeks.slice(0, i) };
-      if (!fast) { draw(); await sleep(o.weeks > 20 ? 40 : 110); }
+    const seed = cryptoSeed(); const rep0 = 50 + renovationRep(s);
+    // 제안이 있으면 그 주까지 돌리고 멈춘다. 같은 시드로 다시 계산하므로 앞 주는 그대로다
+    const segs: [Plan, number][] = []; let from = 0; const evs = [...(o.events ?? [])].sort((a, b) => a.week - b.week);
+    let q: Quarter = runPlan(plan(), new Xoshiro128(seed), o.weeks, rep0);
+    for (const ev of [...evs, null]) {
+      const until = ev ? ev.week : o.weeks;
+      const trial = runSegments([...segs, [plan(), until - from]], new Xoshiro128(seed), rep0);
+      for (let i = from + 1; i <= until; i++) { last = { ...trial, weeks: trial.weeks.slice(0, i) }; if (!fast) { draw(); await sleep(o.weeks > 20 ? 40 : 110); } }
+      segs.push([plan(), until - from]); from = until;
+      if (ev) {
+        last = { ...trial }; draw();
+        const pickC = await new Promise<Partial<MgmtState>>(res => {
+          const m = el('div', 'modal'); const p = el('div', 'panel'); p.append(el('h3', '', tr(ev.title)), el('p', '', tr(ev.text)));
+          const row = el('div', 'options'); for (const op of ev.options) { const b = el('button', 'btn option', tr(op.label)); b.onclick = () => { m.remove(); res(op.change); }; row.append(b); }
+          p.append(row); m.append(p); root.append(m);
+        });
+        Object.assign(s, pickC);
+      } else q = trial;
     }
-    last = q; busy = false; draw(); sfx(q.dscr >= COVENANT ? 'chip_pot' : 'ui_click', 0.6);
+    last = q; busy = false; draw(); sfx(q.dscr >= (o.target ?? COVENANT) ? 'chip_pot' : 'ui_click', 0.6);
     o.onRun?.(q, { ...s });
   }
   draw();

@@ -8,7 +8,7 @@ const $ = (n: number) => '$' + (Math.abs(n - Math.round(n)) < 0.005 ? Math.round
 const pick = <X,>(r: () => number, a: X[]) => a[Math.floor(r() * a.length)];
 const same = (s: string) => T(s, s);
 const pct0 = (x: number) => (x * 100 < 1 ? (x * 100).toFixed(1) : Math.round(x * 100).toString()) + '%';
-function opts(right: string, wrong: string[]): Text[] { return [right, ...[...new Set(wrong.filter(w => w !== right))].slice(0, 3)].map(same); }
+function opts(right: string, wrong: string[]): Text[] { return [right, ...[...new Set(wrong.filter(w => w !== right))].sort(() => Math.random() - 0.5).slice(0, 3)].map(same); }
 
 export const RG_PROGRAMS: Lesson = {
   id: 'rg_programs', module: 'house', title: T('What a Casino Must Do About Problem Gambling', '카지노가 문제 도박에 대해 해야 하는 일'),
@@ -98,7 +98,7 @@ export const GAMBLERS_RUIN: Lesson = {
     const i = stake / unit; const pr = reachProb(g.p, i, 2 * i);
     const fmt = (x: number) => pct0(x);
     return Q(T(`You have ${$(stake)} and stop at ${$(stake * 2)} or $0, betting ${$(unit)} at a time on ${g.n.en}. Chance of reaching ${$(stake * 2)}?`, `${$(stake)}을 가지고 ${$(stake * 2)} 또는 $0에서 멈춘다. ${g.n.ko}에 한 번에 ${$(unit)}씩. ${$(stake * 2)}에 닿을 확률은?`),
-      opts(fmt(pr), [fmt(Math.min(0.5, pr + 0.2)), fmt(0.5), fmt(pr / 2), fmt(Math.min(0.99, pr * 2)), fmt(g.p)]), 0,
+      opts(fmt(pr), Math.random() < 0.5 ? [fmt(pr / 2), fmt(pr / 4), fmt(pr * 0.7), fmt(Math.min(0.99, pr * 2)), fmt(Math.min(0.5, pr + 0.2))] : [fmt(Math.min(0.5, pr + 0.2)), fmt(0.5), fmt(pr / 2), fmt(Math.min(0.99, pr * 2)), fmt(g.p)]), 0,
       T(i === 1 ? 'One bet: exactly the chance of winning it.' : `${i} units to reach ${2 * i}: the edge gets ${i === 1 ? 1 : 'many'} chances. Fewer, bigger bets give a better chance.`, i === 1 ? '한 번이면 그 판을 이길 확률 그대로.' : `${i}단위로 ${2 * i}단위까지: 엣지가 여러 번 일한다. 적고 큰 베팅일수록 확률이 높다.`));
   },
 };
@@ -171,7 +171,7 @@ export const WHY_HOUSE_WINS: Lesson = {
     const band = (x: number) => (x > 0.4 ? T('About 45–50%', '약 45~50%') : x > 0.25 ? T('About 30–40%', '약 30~40%') : x > 0.1 ? T('About 10–25%', '약 10~25%') : x > 0.01 ? T('About 1–10%', '약 1~10%') : T('Practically zero', '사실상 0'));
     const all = [T('About 45–50%', '약 45~50%'), T('About 30–40%', '약 30~40%'), T('About 10–25%', '약 10~25%'), T('About 1–10%', '약 1~10%'), T('Practically zero', '사실상 0')];
     const right = band(p); const wrong = all.filter(a => a.en !== right.en);
-    const choices = [right, ...wrong.slice(0, 3)];
+    const choices = [right, ...wrong.sort(() => Math.random() - 0.5).slice(0, 3)];
     return Q(T(`After ${n.toLocaleString('en-US')} even-money bets on ${g.n.en}, what is the chance a player is ahead?`, `${g.n.ko}에 짝수 배당으로 ${n.toLocaleString('en-US')}번 건 뒤, 손님이 앞서 있을 확률은?`), choices, 0,
       T(`About ${pct0(p)}. Luck shrinks relative to the edge as bets pile up.`, `약 ${pct0(p)}. 베팅이 쌓일수록 운은 엣지에 비해 작아진다.`));
   },

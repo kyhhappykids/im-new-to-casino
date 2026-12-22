@@ -87,16 +87,26 @@ export interface Quarter {
 
 /** 모델 돌리기. weeks주, 평판은 startRep에서 출발해 매주 목표 쪽으로 15%씩 움직인다 */
 export function runPlan(p: Plan, rng: Rng | null, weeks = 13, startRep = 50): Quarter {
-  const out: Week[] = []; let rep = startRep; const target = reputationTarget(p);
+  return runSegments([[p, weeks]], rng, startRep);
+}
+/** 기간 중간에 계획이 바뀌는 운영 (8부: 분기마다 들어오는 제안). 평판과 단골 기반은 이어진다. 손익은 마지막 계획 기준 */
+export function runSegments(segs: [Plan, number][], rng: Rng | null, startRep = 50): Quarter {
+  const out: Week[] = []; let rep = startRep; let base = 1; let w = 0;
+  for (const [p, n] of segs) { const r = stepWeeks(p, rng, n, rep, base, w, out); rep = r.rep; base = r.base; w += n; }
+  return settle(segs[segs.length - 1][0], out);
+}
+function stepWeeks(p: Plan, rng: Rng | null, weeks: number, startRep: number, startBase: number, w0: number, out: Week[]): { rep: number; base: number } {
+  let rep = startRep; const target = reputationTarget(p);
   // 단골 기반: 평판이 낮으면 떠난 단골은 돌아오지 않고(주마다 깎임), 높으면 입소문으로 천천히 는다
-  let base = 1;
+  let base = startBase;
   // rng가 없으면 운을 빼고 기대값만 (계획 화면의 예상치)
   const gauss = () => { if (!rng) return 0; let u = 0, v = 0; while (u === 0) u = rng.next(); while (v === 0) v = rng.next(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const mkt = (m: number) => 0.92 + 0.08 * Math.log1p(m / 10000) / Math.log(2); // 월 $10,000 → 1.0, 체감
   const promoBoost = p.promo === 'freeplay' ? 1.06 : p.promo === 'lessons' ? 1.03 : 1.0;
-  for (let w = 1; w <= weeks; w++) {
+  for (let w = w0 + 1; w <= w0 + weeks; w++) {
     rep += (target - rep) * 0.15;
-    base *= 1 - Math.max(0, 45 - rep) * 0.0008 + Math.max(0, rep - 60) * 0.0004;
+    // 평판 60 아래로는 단골이 주마다 떠난다: 슬롯을 조이고 손실에 콤프를 주는 계획은 긴 기간에 진다 (6부의 주장과 같은 방향)
+    base *= 1 - Math.max(0, 60 - rep) * 0.0012 + Math.max(0, rep - 60) * 0.0004;
     let tableWin = 0, slotWin = 0, theoSum = 0, visits = 0;
     for (const s of SEGMENTS) {
       const repF = (1 + s.repSens * (rep - 50) / 100) * (1 + s.repSens * (base - 1));
@@ -114,7 +124,7 @@ export function runPlan(p: Plan, rng: Rng | null, weeks = 13, startRep = 50): Qu
     }
     out.push({ week: w, reputation: rep, visits, tableWin, slotWin, win: tableWin + slotWin, theo: theoSum });
   }
-  return settle(p, out);
+  return { rep, base };
 }
 
 /** 주별 결과 → 분기 손익. 월 단위 세금은 주를 달에 고르게 나눠 계산한다 */

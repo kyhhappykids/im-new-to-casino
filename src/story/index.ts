@@ -10,7 +10,7 @@ import { PART4 } from './part4';
 import { PART5 } from './part5';
 import { ENDING_ASHFORD_MONEY, PART6 } from './part6';
 import { PART7, PART7_ENDINGS } from './part7';
-import { ENDING_CASINO_QUEEN, PART8, PART8_ENDINGS } from './part8';
+import { ENDING_CASINO_QUEEN, ENDING_LICENSED_ON_PAPER, PART8, PART8_ENDINGS } from './part8';
 
 export const P0: Chapter = {
   id: 'p0', part: 0, no: 0,
@@ -20,7 +20,7 @@ export const P0: Chapter = {
   lines: PROLOGUE,
 };
 export const CHAPTERS: Chapter[] = [P0, P1C1, P1C2, P1C3, P1C4, P1C5, P1C6, P1C7, P1C8, P1C9, ...PART2, ...PART3, ...PART4, ...PART5, ...PART6, ...PART7, ...PART8];
-export const ENDINGS = { [ENDING_THE_HEARING.id]: ENDING_THE_HEARING, [ENDING_ASHFORD_MONEY.id]: ENDING_ASHFORD_MONEY, ...Object.fromEntries([...PART7_ENDINGS, ...PART8_ENDINGS, ENDING_CASINO_QUEEN].map(e => [e.id, e])) };
+export const ENDINGS = { [ENDING_THE_HEARING.id]: ENDING_THE_HEARING, [ENDING_ASHFORD_MONEY.id]: ENDING_ASHFORD_MONEY, ...Object.fromEntries([...PART7_ENDINGS, ...PART8_ENDINGS, ENDING_CASINO_QUEEN, ENDING_LICENSED_ON_PAPER].map(e => [e.id, e])) };
 /** 의상: 로티는 프롤로그 드레스(A), 평소 캐주얼(B), 딜러 근무(C: 2부 오디션·첫 근무), 부총지배인(D: 6부 47장부터), 이브닝(E: 7부 56장부터). 니나는 일할 때 A */
 export const DEALER_CHAPTERS = new Set(['p2c8', 'p2c9', 'p4c1', 'p4c2', 'p4c3', 'p4c4', 'p4c5', 'p4c6', 'p4c8', 'p5c2', 'p5c3', 'p5c4', 'p5c5', 'p5c6', 'p5c7', 'p5c8']);
 export type Outfit = 'A' | 'B' | 'C' | 'D' | 'E';

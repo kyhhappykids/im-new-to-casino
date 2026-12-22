@@ -2,18 +2,20 @@
 // 출처는 src/story/part7.ts 머리말. 엣지 레이팅은 아우렐리안(가상)의 사내 기준으로 둔다.
 import { Card, makeCard } from '../core/cards';
 import { finishAbove, hiLo } from '../games/tournament';
-import { Lesson, Question, Text } from './types';
+import { Lesson, Question, Text, spread } from './types';
 
 const T = (en: string, ko: string): Text => ({ en, ko });
 const Q = (q: Text, choices: Text[], answer: number, why: Text): Question => ({ q, choices, answer, why });
 const $ = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
 const pick = <X,>(r: () => number, a: X[]) => a[Math.floor(r() * a.length)];
 const same = (s: string) => T(s, s);
-function money4(right: number, wrong: number[]): Text[] {
+function money4(right: number, wrong0: number[]): Text[] {
+  const wrong = spread(right, wrong0, 1);
   const u = [...new Set(wrong.map(w => Math.round(w)).filter(w => Math.abs(w - right) >= 1 && w >= 0))].slice(0, 3);
   return [right, ...u].map(v => same($(v)));
 }
-function num4(right: number, wrong: number[], fmt = (x: number) => (x > 0 ? '+' : '') + x) {
+function num4(right: number, wrong0: number[], fmt = (x: number) => (x > 0 ? '+' : '') + x) {
+  const wrong = spread(right, wrong0, 0.5, true);
   const u = [...new Set(wrong.filter(w => w !== right))].slice(0, 3);
   return [right, ...u].map(v => same(fmt(v)));
 }

@@ -158,7 +158,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     actions.innerHTML = '';
     const r1 = el('div', 'row');
     r1.append(button(tr(S.clear), '', () => { rail += onLayout; spots = []; sfx('chip_bet'); draw(); }, !busy && onLayout > 0),
-      button(tr(S.rebet), '', () => rebet(), !busy && lastSpots.length > 0 && spots.length === 0 && rail >= lastSpots.reduce((a, s) => a + s.amount, 0)));
+      button(tr(S.rebet), '', () => rebet(), !busy && missing().length > 0 && rail >= missing().reduce((a, s) => a + s.amount, 0)));
     const r2 = el('div', 'row');
     if (WHEEL === 'double') r2.append(button(tr(S.topLine), 'small', () => { say(tr(S.topLineWarn), 3500); addBet('basket', { kind: 'basket' }, gx, gy, sel.value); }, !busy));
     if (WHEEL === 'single') r2.append(button(tr(S.firstFour), 'small', () => addBet('firstFour', { kind: 'firstFour' }, gx, gy + 3 * ch, sel.value), !busy));
@@ -167,7 +167,9 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     actions.append(r1, r2, r3);
     coach.innerHTML = ''; coach.append(el('h4', '', tr(S.coach)), el('div', '', f(S.coachText, { e: (houseEdge({ kind: 'red' }, WHEEL) * 100).toFixed(2), x: WHEEL === 'double' ? tr({ en: ', except the top line (7.89%)', ko: ' (탑 라인 7.89%만 예외)' }) : '' })));
   }
-  function rebet() { for (const s of lastSpots) addBet(s.key, s.bet, s.x, s.y, s.amount); }
+  /** 같은 베팅: 지난 스핀의 무늬 중 레이아웃에 없는 것만 다시 놓는다 (이긴 베팅은 이미 서 있다) */
+  const missing = () => lastSpots.filter(p => !spots.some(x => x.key === p.key));
+  function rebet() { for (const s of missing()) addBet(s.key, s.bet, s.x, s.y, s.amount); }
 
   function validate(): string | null {
     const inside = spots.filter(s => !isOutside(s.bet)).reduce((a, s) => a + s.amount, 0);
@@ -189,6 +191,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     sfx('roulette_spin', 0.55);
     await sleep(2200); say(tr(S.noMore), 1400); await sleep(2100);
     // 정산
+    const pattern = spots.map(s => ({ ...s })); // 이번 스핀의 무늬 전체 (같은 베팅용)
     let net = 0;
     for (const s of spots) {
       const { wins, payout } = coverage(s.bet);
@@ -205,7 +208,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     const cell = z.cells[String(result)];
     if (cell) { const d = el('div', 'dolly'); d.style.left = `${cell[0]}px`; d.style.top = `${cell[1]}px`; chips.append(d); }
     await sleep(1800);
-    lastSpots = spots.map(s => ({ ...s }));
+    lastSpots = pattern;
     spots = spots.filter(sp => coverage(sp.bet).wins.includes(result)); // 진 칩은 딜러가 쓸어 가고, 이긴 베팅은 그대로 선다
     if (spots.length) say(tr(S.stays), 2200);
     busy = false; draw();

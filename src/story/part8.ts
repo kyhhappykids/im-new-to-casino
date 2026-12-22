@@ -315,7 +315,7 @@ export const P8C7: Chapter = {
   id: 'p8c7', part: 8, no: 7,
   title: { en: 'Jade Pavilion', ko: '제이드 파빌리온' },
   lessons: ['session_limits'],
-  mission: { en: 'Lottie’s plan in the Jade Pavilion: $1,000 cash, $100 flat on Player or Banker, no tie or side bets, 20 hands or until the money is gone.', ko: '제이드 파빌리온에서 로티의 계획: 현금 $1,000, 플레이어나 뱅커에 $100 고정, 타이·사이드 베팅 없이, 20판 또는 돈이 바닥날 때까지.' },
+  mission: { en: 'Lottie’s napkin in the Jade Pavilion: $1,000 cash, $100 flat on Player or Banker, no tie or side bets. Write your own stop-loss and stop-win, then keep them: leave the moment you reach either, or after 20 hands.', ko: '제이드 파빌리온에서 로티의 냅킨: 현금 $1,000, 플레이어나 뱅커에 $100 고정, 타이·사이드 없음. 손실 한도와 이익 한도를 직접 쓰고 지킨다: 어느 쪽이든 닿는 순간 일어서거나, 20판을 마친다.' },
   lines: [
     { who: 'narr', bg: 'aurelian_entrance',
       en: 'The night of the 13th. The orchids, the river, the forty-foot ceilings. A year ago Lottie walked in here at 10:40 p.m. with fifty thousand dollars and a screenshot. Tonight it is 9:00, and she has a thousand and a napkin.',
@@ -499,3 +499,13 @@ export const ENDING_CASINO_QUEEN = {
 };
 
 export const PART8: Chapter[] = [P8C1, P8C2, P8C3, P8C4, P8C5, P8C6, P8C7, P8C8, P8C9];
+
+/** 미션을 충분히 하지 않고 마지막 장까지 읽었을 때: 서류로만 받은 면허 (노멀). 트루 엔딩은 각 부의 마지막 미션 여덟 개와 미션 54개 이상 */
+export const ENDING_LICENSED_ON_PAPER = {
+  id: 'licensed_on_paper',
+  title: { en: 'Normal Ending — Licensed on Paper', ko: '노멀 엔딩 — 서류 위의 면허' },
+  text: {
+    en: 'The Commission approves the license, four votes to one. After the meeting the one who voted no stops Lottie in the hallway. “You can explain every game on that floor, Ms. Ashford. I would like to see you run one.” Nina reads the transcript twice and hands it back. “She’s right. You read the book. Now go play it.” The crown is there. It just doesn’t fit yet.',
+    ko: '커미션은 4 대 1로 면허를 승인한다. 회의가 끝나고, 반대표를 던진 위원이 복도에서 로티를 세운다. “애시퍼드 씨, 당신은 저 플로어의 모든 게임을 설명할 수 있어요. 나는 당신이 하나라도 직접 운영하는 걸 보고 싶군요.” 니나는 회의록을 두 번 읽고 돌려준다. “맞는 말이야. 책은 읽었어. 이제 직접 해 봐.” 왕관은 거기 있다. 아직 머리에 맞지 않을 뿐.',
+  },
+};

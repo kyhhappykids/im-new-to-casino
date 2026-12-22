@@ -40,3 +40,20 @@ function shuffleChoices(q: Question, rand: () => number): Question {
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   return { ...q, choices: order.map(i => q.choices[i]), answer: order.indexOf(q.answer) };
 }
+
+/**
+ * 숫자 보기의 오답 위치를 섞는다: 오답을 정답 기준으로 절반쯤 뒤집어(2×정답 − 오답) 정답이 늘 “두 번째로 작은 수”
+ * 같은 고정 자리에 오지 않게 한다. 양수·서로 다름·정답과 다름을 지킨다. step은 반올림 단위.
+ */
+export function spread(right: number, wrong: number[], step = 1, allowNeg = false): number[] {
+  const rd = (x: number) => Math.round(x / step) * step;
+  const out: number[] = [];
+  for (const w of wrong) {
+    const flip = rd(2 * right - w);
+    const useFlip = Math.random() < 0.5 && (allowNeg || flip > 0) && flip !== rd(right);
+    const v = rd(useFlip ? flip : w);
+    if (v !== rd(right) && !out.includes(v) && (allowNeg || v > 0)) out.push(v);
+    else if (w !== right && !out.includes(rd(w))) out.push(rd(w));
+  }
+  return out;
+}

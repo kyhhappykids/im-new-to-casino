@@ -456,7 +456,9 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         if (r.rounds % 3 || open) return;
         open = true;
         const rng = new Xoshiro128(cryptoSeed());
-        const opts = [rc, rc + 1, rc - 2, rc + 3].sort(() => rng.next() - 0.5);
+        // 정답 위치가 고정되지 않게: ±1~3 중 셋을 무작위로
+        const offs = [-3, -2, -1, 1, 2, 3].sort(() => rng.next() - 0.5).slice(0, 3);
+        const opts = [rc, ...offs.map(d => rc + d)].sort((a, b) => a - b);
         const m = el('div', 'modal'); const p = el('div', 'panel');
         p.append(el('h3', '', tr(T('Elliot, quietly', '엘리엇, 작게'))), el('p', '', tr(T('“Running count?”', '“러닝 카운트?”'))));
         const row = el('div', 'row');
@@ -494,22 +496,44 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p8c5: (stage, back) => tourneyMission(stage, back, 'p8c5', true, true),
   p8c6: (stage, back) => quizMission(stage, back, 'p8c6', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(NV_LICENSING, () => r.next()).slice(0, 8); }, { pass: 7, title: T('From application to license · {n} / {t}', '신청에서 라이선스까지 · {n} / {t}') }),
   p8c7: (stage, back) => {
-    let hands = 0, ended = false; const tempted = new Set<string>();
-    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p8c7'); result(stage, ok, text, back, () => RUNNERS.p8c7(stage, back)); };
-    void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('Leaving early is always allowed in real life. For this mission, finish the twenty hands on the napkin.', '실제로는 일찍 일어나는 건 언제나 괜찮다. 이 미션에서는 냅킨에 적힌 20판을 마치자.')); }, JADE_PAVILION, {
-      status: () => f(T('The napkin: $1,000 cash. $100 on Player or Banker. No tie, no side bets. 20 hands or the money.\nHands {h} / 20', '냅킨: 현금 $1,000. 플레이어나 뱅커에 $100. 타이·사이드 없음. 20판 또는 돈이 다 떨어질 때까지.\n{h} / 20판'), { h: hands }),
-      onHand: i => {
-        const b = i.bets; const main = b.player + b.banker;
-        if (main !== 100 || (b.player > 0 && b.banker > 0) || b.tie + b.dragon7 + b.panda8 > 0) { finish(false, T('The napkin said $100 on one side, nothing else. The table talked you out of your plan.', '냅킨에는 한쪽에 $100, 다른 건 없다고 적혀 있었다. 테이블이 계획을 말로 바꿔 버렸다.')); return; }
-        hands++;
-        const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
-        if (hands < 20 && ((i.streak.n >= 4 && i.streak.side !== 'tie' && !tempted.has('s' + Math.floor(hands / 5))) || hands === 7 || hands === 13 || hands === 17)) {
-          const k = i.streak.n >= 4 && i.streak.side !== 'tie' ? 0 : hands === 7 ? 2 : 1; tempted.add('s' + Math.floor(hands / 5));
-          tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why));
-        }
-        if (hands >= 20) finish(true, T('Twenty hands. You color up and stand up from the chair where it all began. Nobody notices. That is the point.', '20판. 칩을 바꾸고 모든 게 시작된 그 의자에서 일어선다. 아무도 알아차리지 못한다. 그게 핵심이다.'));
-      },
-      onLeave: i => { if (hands > 0 && i.rail < 100 && !ended) { finish(true, T('The thousand is gone, exactly as the plan allowed, and so are you. No marker, no ATM.', '1천 달러가 계획이 허락한 그대로 사라졌고, 당신도 일어섰다. 마커도, 인출기도 없이.')); return true; } },
+    // 냅킨은 내가 쓴다: 손실 한도와 이익 한도. 한도에 닿으면 일어선다. 한도를 넘어 한 판이라도 더 치면 실패
+    const napkin = (go: (loss: number, win: number) => void) => {
+      stage.innerHTML = '';
+      const s = el('div', 'screen menuscreen'); stage.append(s);
+      s.append(el('h2', '', tr(T('The napkin', '냅킨'))), el('p', 'freenote', tr(T('$1,000 cash, $100 a hand on Player or Banker, twenty hands at most. Write your own two lines before you sit: when you stop if it goes badly, and when you stop if it goes well.', '현금 $1,000, 플레이어나 뱅커에 판당 $100, 최대 20판. 앉기 전에 두 줄을 직접 쓴다: 잘 안 풀리면 멈출 곳, 잘 풀려도 멈출 곳.'))));
+      let loss = 500, win = 500;
+      const row = (label: L, vals: number[], get: () => number, set: (v: number) => void, sign: string) => {
+        const r = el('div', 'row'); r.append(el('b', '', tr(label)));
+        for (const v of vals) { const b = el('button', 'btn small' + (get() === v ? ' gold' : ''), sign + money(v)); b.onclick = () => { set(v); draw(); }; r.append(b); }
+        return r;
+      };
+      const box = el('div', 'panel wide'); s.append(box);
+      const draw = () => { box.innerHTML = ''; box.append(row(T('Stop if I am down', '이만큼 잃으면 멈춤'), [300, 500, 1000], () => loss, v => (loss = v), '−'), row(T('Stop if I am up', '이만큼 따면 멈춤'), [200, 500, 1000], () => win, v => (win = v), '+')); };
+      draw();
+      const goB = el('button', 'btn gold big', tr(T('Sign the napkin and sit', '냅킨에 서명하고 앉기'))); goB.onclick = () => go(loss, win);
+      const b2 = el('button', 'btn', tr(T('Back', '돌아가기'))); b2.onclick = back;
+      const r = el('div', 'row'); r.append(goB, b2); s.append(r);
+    };
+    napkin((stopLoss, stopWin) => {
+      let hands = 0, ended = false, bank = 1000, hit: '' | 'loss' | 'win' = ''; const tempted = new Set<string>();
+      const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p8c7'); result(stage, ok, text, back, () => RUNNERS.p8c7(stage, back)); };
+      void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before twenty hands without reaching either line on the napkin. Leaving is always allowed in real life; this mission asks you to keep the plan you wrote.', '냅킨의 어느 선에도 닿지 않았는데 20판 전에 일어섰다. 실제로는 언제든 일어서도 된다. 이 미션은 직접 쓴 계획을 지키는 것이다.')); }, JADE_PAVILION, {
+        status: () => f(T('Your napkin: stop at −{l} or +{w}, or after 20 hands. $100 on one side, nothing else.\nHands {h} / 20 · now {n}', '나의 냅킨: −{l} 또는 +{w}에서 멈춤, 아니면 20판. 한쪽에 $100, 그 밖엔 없음.\n{h} / 20판 · 지금 {n}'), { l: money(stopLoss), w: money(stopWin), h: hands, n: (bank >= 1000 ? '+' : '−') + money(Math.abs(bank - 1000)) }) + (hit ? '\n' + tr(hit === 'loss' ? T('You reached your loss line. Color up and leave.', '손실 선에 닿았다. 칩을 바꾸고 일어서자.') : T('You reached your win line. Color up and leave.', '이익 선에 닿았다. 칩을 바꾸고 일어서자.')) : ''),
+        onHand: i => {
+          if (hit) { finish(false, hit === 'loss' ? T('The napkin said stop. One more hand to win it back is how the first night went.', '냅킨은 멈추라고 했다. 되찾으려고 한 판 더, 첫날 밤이 그렇게 흘러갔다.') : T('The napkin said stop while you were ahead. “One more shoe” is the oldest line in the building.', '냅킨은 앞서 있을 때 멈추라고 했다. “한 슈만 더”는 이 건물에서 가장 오래된 말이다.')); return; }
+          const b = i.bets; const main = b.player + b.banker;
+          if (main !== 100 || (b.player > 0 && b.banker > 0) || b.tie + b.dragon7 + b.panda8 > 0) { finish(false, T('The napkin said $100 on one side, nothing else. The table talked you out of your plan.', '냅킨에는 한쪽에 $100, 다른 건 없다고 적혀 있었다. 테이블이 계획을 말로 바꿔 버렸다.')); return; }
+          hands++; bank += i.net;
+          if (bank <= 1000 - stopLoss) hit = 'loss'; else if (bank >= 1000 + stopWin) hit = 'win';
+          const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
+          if (!hit && hands < 20 && ((i.streak.n >= 4 && i.streak.side !== 'tie' && !tempted.has('s' + Math.floor(hands / 5))) || hands === 7 || hands === 13 || hands === 17)) {
+            const k = i.streak.n >= 4 && i.streak.side !== 'tie' ? 0 : hands === 7 ? 2 : 1; tempted.add('s' + Math.floor(hands / 5));
+            tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why));
+          }
+          if (hands >= 20 && !hit) finish(true, T('Twenty hands, never past either line. You color up and stand up from the chair where it all began. Nobody notices. That is the point.', '20판, 어느 선도 넘지 않았다. 칩을 바꾸고 모든 게 시작된 그 의자에서 일어선다. 아무도 알아차리지 못한다. 그게 핵심이다.'));
+        },
+        onLeave: () => { if (hit && !ended) { finish(true, hit === 'loss' ? f(T('Down {l}, exactly where the napkin said to stop, and you stopped. No marker, no ATM.', '냅킨이 멈추라고 한 바로 그 −{l}에서, 멈췄다. 마커도, 인출기도 없이.'), { l: money(stopLoss) }) : f(T('Up {w}, and you left with it. The hardest stop in the building is the one while you are winning.', '+{w}, 그리고 그걸 들고 일어섰다. 이 건물에서 가장 어려운 멈춤은 이기고 있을 때의 멈춤이다.'), { w: money(stopWin) })); return true; } },
+      });
     });
   },
   p8c8: (stage, back) => quizMission(stage, back, 'p8c8', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SESSION_LIMITS, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Your own napkin · {n} / {t}', '나만의 냅킨 · {n} / {t}') }),
@@ -519,9 +543,16 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     const start: MgmtState = saved ?? { ...OLD_PLAN, priceTags: true, renovation: false };
     mgmtScreen(stage, {
       title: T('The Rest of the Year', '나머지 한 해'), brief: T('Thirty-nine more weeks of the Silver Lantern: the ledger Lottie carries to the family table. Over a longer stretch, luck matters less and the plan matters more.', '실버 랜턴의 39주 더. 로티가 가족의 식탁에 들고 가는 장부. 기간이 길수록 운은 덜, 계획은 더 중요해진다.'),
-      weeks: 39, start, withFine: false, paidUp: true, locked: ['bj', 'priceTags'],
+      weeks: 39, start, withFine: false, paidUp: true, locked: ['bj', 'priceTags'], target: 1.75, hideExpected: true,
+      events: [
+        { week: 13, title: T('The slot tech, before the holidays', '연휴 앞, 슬롯 기술자'), text: T('“Everybody tightens for December. Let me raise the par to ten percent. Nobody can tell from the stool.”', '“12월엔 다들 조여요. 보유율을 10%로 올리죠. 의자에 앉아선 아무도 몰라요.”'),
+          options: [{ label: T('Keep the hold where it is', '보유율은 그대로'), change: {} }, { label: T('Raise it to 10% for the season', '시즌 동안 10%로'), change: { slotHold: 0.1, platesOff: true } }] },
+        { week: 26, title: T('A bus-tour operator', '버스 관광 업체'), text: T('“Forty coaches a month. All I need is comps on their actual losses, so my people feel looked after.”', '“한 달에 버스 마흔 대. 우리 손님들 실제 손실에 콤프만 주시면 돼요. 대접받는 기분 들게.”'),
+          options: [{ label: T('Comps stay on theo', '콤프는 띠오 기준 그대로'), change: {} }, { label: T('Comp their losses', '손실에 콤프'), change: { comps: 'losses' } }, { label: T('Spend $15k more a month on marketing instead', '대신 마케팅에 월 $15k 더'), change: { marketing: 35000 } }] },
+      ],
       status: () => tr(T('Mission: ratio 1.75 or better, no compliance findings.', '미션: 비율 1.75 이상, 준법 지적 없음.')),
       onRun: (q, s) => {
+        if (s.platesOff) { result(stage, false, T('The plates on every machine still say 8%. The slots held 10%. The ratio looks lovely, and the first player who reads the plate calls the Board. The promise was the price on every door.', '모든 기계의 명판은 아직 8%라고 말한다. 슬롯은 10%를 가져갔다. 비율은 예쁘지만, 명판을 읽은 첫 손님이 보드에 전화한다. 약속은 모든 문에 붙은 가격이었다.'), back, () => RUNNERS.p8c9(stage, back)); return; }
         const ok = q.dscr >= 1.75 && q.findings.length === 0 && s.bj === '3:2' && s.priceTags;
         if (ok) complete('p8c9');
         result(stage, ok, ok ? f(T('Ratio {d} over thirty-nine weeks. A green ledger, a profitable year, and the price on every door.', '39주 비율 {d}. 초록 장부, 흑자인 한 해, 그리고 모든 문에 붙은 가격.'), { d: q.dscr.toFixed(2) })
@@ -537,7 +568,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     const start: MgmtState = saved ?? { ...OLD_PLAN, priceTags: true, renovation: false };
     mgmtScreen(stage, {
       title: T('Quarter One', '첫 분기'), brief: T('Thirteen weeks of the reopened Silver Lantern. Luck will move the result; a plan with a margin survives a bad week.', '재개장한 실버 랜턴의 13주. 운이 결과를 흔든다. 여유 있는 계획은 나쁜 한 주를 버틴다.'),
-      weeks: 13, start, withFine: true, locked: ['bj', 'priceTags'],
+      weeks: 13, start, withFine: true, locked: ['bj', 'priceTags'], target: 1.25, hideExpected: true,
       status: () => tr(T('Mission: ratio 1.25 or better, no compliance findings.', '미션: 비율 1.25 이상, 준법 지적 없음.')),
       onRun: (q, s) => {
         const ok = q.dscr >= 1.25 && q.findings.length === 0 && s.bj === '3:2' && s.priceTags;
@@ -947,6 +978,14 @@ function tourneyMission(stage: HTMLElement, back: () => void, id: string, final:
       // 순위만으로는 안 된다: 마지막 판 베팅이 7부 숙제의 기준에 맞아야 (최소 베팅만 누르고 남이 무너지기를 기다리는 건 통과가 아니다)
       if (rank <= need && good === false) {
         result(stage, false, f(T('#{r} with {c} chips, but the last bet was wrong: the others fell, you didn’t play your way in. On the last hand, bet enough to pass the cutoff if you win, or enough to stay ahead of the player below if you both win.', '{r}위, 칩 {c}. 하지만 마지막 판 베팅이 틀렸다: 남이 무너졌을 뿐, 내가 들어간 게 아니다. 마지막 판에는 이기면 컷 라인을 넘을 만큼, 또는 둘 다 이겨도 아래 사람보다 위에 남을 만큼 건다.'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);
+        return;
+      }
+      // 맞는 마지막 베팅을 하고도 딜러 때문에 떨어지면: 두 번째부터는 통과 (배울 것은 베팅이지 카드가 아니다)
+      if (rank > need && good === true) {
+        let near: Record<string, number> = {}; try { near = JSON.parse(localStorage.getItem('tourney_near') ?? '{}'); } catch { /* */ }
+        near[id] = (near[id] ?? 0) + 1; try { localStorage.setItem('tourney_near', JSON.stringify(near)); } catch { /* */ }
+        if (near[id] >= 2) { complete(id); result(stage, true, f(T('#{r}, but the last bet was right again. Amara: “That’s the bet I’d make. The dealer doesn’t get a vote on whether you learned it.” Mission complete.', '{r}위. 하지만 마지막 베팅은 또 맞았다. 아마라: “내가 해도 그렇게 걸어. 배웠는지는 딜러가 정하는 게 아니야.” 미션 완료.'), { r: rank }), back, retry); return; }
+        result(stage, false, f(T('#{r}: the right last bet, and the dealer said no. Amara: “That’s the bet I’d make. Again.” (One more correct last bet clears this mission, whatever the cards do.)', '{r}위: 마지막 베팅은 맞았는데 딜러가 거절했다. 아마라: “내가 해도 그렇게 걸어. 다시.” (한 번 더 마지막 베팅을 맞히면 카드와 상관없이 통과.)'), { r: rank }), back, retry);
         return;
       }
       const ok = rank <= need;

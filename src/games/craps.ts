@@ -28,7 +28,7 @@ export type BetKind =
 
 export interface CrapsBet { id: number; kind: BetKind; amount: number; point?: number; odds?: number; working: boolean; }
 
-export interface RollOutcome { bet: CrapsBet; result: 'win' | 'lose' | 'push'; net: number; }
+export interface RollOutcome { bet: CrapsBet; result: 'win' | 'lose' | 'push'; net: number; /** 꺼져 있어서 돌려주는 금액 (컴아웃 때 컴 베팅의 오즈) */ returned?: number; }
 
 /** 크랩스 테이블 상태. 컴아웃 → 포인트 → 세븐 아웃의 흐름과 모든 베팅 판정을 맡는다. */
 export class CrapsTable {
@@ -87,8 +87,10 @@ export class CrapsTable {
           bet.point = s; keep.push(bet); continue;
         }
         if (p !== null) {
-          if (s === p) { res(bet, 'win', bet.amount + oddsWin(p, bet.odds ?? 0)); continue; }
-          if (s === 7) { res(bet, 'lose', -bet.amount - (bet.odds ?? 0)); continue; }
+          // 관행: 컴아웃 때 컴 베팅의 오즈는 꺼져 있다. 맞으면 플랫만 받고 오즈는 돌려받고, 세븐이면 플랫만 잃고 오즈는 돌려받는다
+          const off = k === 'come' && comeOut && (bet.odds ?? 0) > 0;
+          if (s === p) { if (off) out.push({ bet, result: 'win', net: bet.amount, returned: 0 }); else res(bet, 'win', bet.amount + oddsWin(p, bet.odds ?? 0)); continue; }
+          if (s === 7) { if (off) out.push({ bet, result: 'lose', net: -bet.amount, returned: bet.odds ?? 0 }); else res(bet, 'lose', -bet.amount - (bet.odds ?? 0)); continue; }
         }
         keep.push(bet); continue;
       }
@@ -123,6 +125,7 @@ export class CrapsTable {
       if (k.startsWith('hard')) {
         const n = Number(k.slice(4));
         const pay = n === 4 || n === 10 ? 7 : 9;
+        if (comeOut) { keep.push(bet); continue; } // 관행: 하드웨이는 컴아웃 때 꺼져 있다
         if (s === n && hard) { res(bet, 'win', bet.amount * pay); keep.push(bet); continue; }
         if (s === 7 || (s === n && !hard)) { res(bet, 'lose', -bet.amount); continue; }
         keep.push(bet); continue;
