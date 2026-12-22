@@ -619,6 +619,7 @@ function zonesGame(stage: HTMLElement, back: () => void) {
   const ask = ['cage', 'club', 'restroom'];
   let k = 0, wrong = 0;
   const s = el('div', 'screen floormap'); stage.innerHTML = ''; stage.append(s);
+  { const bg = (ART as Record<string, string>)['BG-lantern_slots']; if (bg) s.style.backgroundImage = `linear-gradient(rgba(20,10,18,.72), rgba(20,10,18,.72)), url(${bg})`; }
   const q = el('div', 'maptask'); s.append(q);
   const ko = lang === 'ko';
   const nameOf = (id: string) => tr(spots.find(x => x.id === id)!.name);
@@ -681,7 +682,48 @@ function cageGame(stage: HTMLElement, back: () => void) {
       opts.append(b);
     }
   }
-  show();
+  countOut(stage, () => show(), back);
+}
+
+/** 2장 첫 손님: 앨브라이트 부인의 $214.75 티켓을 20달러로. 지폐와 동전을 놓아 정확히 맞춘다 */
+function countOut(stage: HTMLElement, next: () => void, back: () => void) {
+  const target = 214.75; let paid: number[] = [];
+  const D = [20, 10, 5, 1, 0.25, 0.1, 0.05, 0.01];
+  stage.innerHTML = '';
+  const s = el('div', 'screen menuscreen countout'); stage.append(s);
+  s.append(el('div', 'proto', tr(T('Cage · first customer · Mrs. Albright', '케이지 · 첫 손님 · 앨브라이트 부인'))),
+    el('h3', 'question', tr(T('“Ticket for $214.75, in twenties, please.” Lay it out on the counter, largest first.', '“$214.75 티켓, 20달러짜리로 줘.” 카운터에 큰 것부터 놓자.'))));
+  const tray = el('div', 'tray'); const sum = el('div', 'sum'); const hint = el('div', 'freenote');
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const total = () => r2(paid.reduce((a, b) => a + b, 0));
+  function draw() {
+    tray.innerHTML = '';
+    for (const d of paid) tray.append(el('span', 'bill' + (d < 1 ? ' coin' : ''), d >= 1 ? `$${d}` : `${Math.round(d * 100)}¢`));
+    sum.textContent = f(T('On the counter: {t} of {g}', '카운터 위: {g} 중 {t}'), { t: money(total()), g: money(target) });
+  }
+  const row = el('div', 'row wrap');
+  for (const d of D) {
+    const b = el('button', 'btn', d >= 1 ? `$${d}` : `${Math.round(d * 100)}¢`);
+    b.onclick = () => {
+      if (total() + d > target + 1e-9) { hint.textContent = tr(T('Too much: that would overpay her.', '너무 많다: 더 내주게 된다.')); sfx('ui_click'); return; }
+      paid.push(d); sfx(d >= 1 ? 'bill_count' : 'chip_bet', 0.5); hint.textContent = ''; draw();
+      if (Math.abs(total() - target) < 1e-9) {
+        const twenties = paid.filter(x => x === 20).length; const ok = twenties === 10;
+        answerFx(tray, ok);
+        hint.textContent = ok ? tr(T('“Twenty, forty, sixty… two hundred, fourteen, and seventy-five cents.” Mrs. Albright nods: right, and in twenties.', '“이십, 사십, 육십… 이백, 십사, 그리고 75센트.” 앨브라이트 부인이 고개를 끄덕인다: 맞고, 20달러짜리로.'))
+          : tr(T('Right total, but she asked for twenties: ten of them, then $14.75 in small bills and coins. Carmen: “Again.”', '총액은 맞지만 부인은 20달러짜리를 원했다: 열 장, 그리고 $14.75는 잔돈으로. 카르멘: “다시.”'));
+        row.querySelectorAll('button').forEach(x => ((x as HTMLButtonElement).disabled = true));
+        const nb = el('button', 'btn gold', tr(ok ? T('Next customer', '다음 손님') : T('Count it again', '다시 세기')));
+        nb.onclick = () => (ok ? next() : countOut(stage, next, back)); s.append(nb);
+      }
+    };
+    row.append(b);
+  }
+  const undo = el('button', 'btn small', tr(T('Take back the last one', '마지막 것 거두기'))); undo.onclick = () => { paid.pop(); draw(); };
+  const stop = el('button', 'btn small', tr(T('Stop', '그만하기'))); stop.onclick = back;
+  const r2w = el('div', 'row'); r2w.append(undo, stop);
+  s.append(tray, sum, row, hint, r2w);
+  draw();
 }
 
 // ---------------------------------------------------------------- 3장: 3:2 테이블 찾기
@@ -691,18 +733,27 @@ function signsGame(stage: HTMLElement, back: () => void) {
   function show() {
     stage.innerHTML = '';
     const s = el('div', 'screen menuscreen'); stage.append(s);
-    s.append(el('div', 'proto', f(T('Fremont Street · sign {n} of 3', '프리몬트 거리 · 표지판 {n} / 3'), { n: round + 1 })), el('h3', 'question', tr(T('Which table gives you the best blackjack rules?', '블랙잭 규칙이 가장 좋은 테이블은?'))));
+    // 세 번 다 다른 질문: 가장 좋은 규칙 / 가장 나쁜 표지판 / 내 $5 예산으로 앉을 수 있는 가장 좋은 곳
+    const QS = [T('Which table gives you the best blackjack rules?', '블랙잭 규칙이 가장 좋은 테이블은?'), T('Which table is the worst deal on the street?', '이 거리에서 가장 나쁜 테이블은?'), T('You bet $5 a hand. Best table you can actually sit at?', '나는 한 판 $5. 실제로 앉을 수 있는 가장 좋은 테이블은?')];
+    s.append(el('div', 'proto', f(T('Fremont Street · sign {n} of 3', '프리몬트 거리 · 표지판 {n} / 3'), { n: round + 1 })), el('h3', 'question', tr(QS[round])));
     const mins = [5, 10, 15, 25];
-    const signs = [0, 1, 2, 3].map(i => ({ min: mins[Math.floor(r() * 4)], pays: i === 0 ? '3 TO 2' : r() < 0.6 ? '6 TO 5' : '3 TO 2', h17: i === 0 ? false : r() < 0.7 }));
+    let signs = [0, 1, 2, 3].map(i => ({ min: mins[Math.floor(r() * 4)], pays: i === 0 ? '3 TO 2' : r() < 0.6 ? '6 TO 5' : '3 TO 2', h17: i === 0 ? false : r() < 0.7 }));
     // 정답은 3:2 + S17 하나뿐이 되게 한다
     for (let i = 1; i < 4; i++) if (signs[i].pays === '3 TO 2' && !signs[i].h17) signs[i].h17 = true;
+    if (round === 1) {
+      // 정답(0번)이 6:5 + H17 하나뿐: 나머지는 그보다 낫다
+      signs = [{ min: 5, pays: '6 TO 5', h17: true }, { min: mins[Math.floor(r() * 4)], pays: '3 TO 2', h17: true }, { min: mins[Math.floor(r() * 4)], pays: '3 TO 2', h17: false }, { min: mins[Math.floor(r() * 4)], pays: '6 TO 5', h17: false }];
+    } else if (round === 2) {
+      // 3:2 S17은 $25 최소: 못 앉는다. 앉을 수 있는 $5 중에는 3:2 H17이 가장 좋다
+      signs = [{ min: 5, pays: '3 TO 2', h17: true }, { min: 25, pays: '3 TO 2', h17: false }, { min: 5, pays: '6 TO 5', h17: false }, { min: 10, pays: '3 TO 2', h17: false }];
+    }
     const order = [0, 1, 2, 3].sort(() => r() - 0.5);
     const row = el('div', 'signrow'); s.append(row);
     const els: HTMLElement[] = [];
     for (const i of order) {
       const g = signs[i]; const d = el('button', 'tablesign pick'); els[i] = d;
       for (const line of [`$${g.min} MIN`, `BLACKJACK PAYS ${g.pays}`, g.h17 ? 'DEALER HITS SOFT 17' : 'DEALER STANDS ON ALL 17s']) d.append(el('div', '', line));
-      d.onclick = () => markPick(s, row, d, els[0], i === 0, T('Look for two things: 3 to 2, and stands on all 17s.', '두 가지를 찾자: 3 대 2, 그리고 모든 17 스탠드.'), () => {
+      d.onclick = () => markPick(s, row, d, els[0], i === 0, [T('Look for two things: 3 to 2, and stands on all 17s.', '두 가지를 찾자: 3 대 2, 그리고 모든 17 스탠드.'), T('6 to 5 plus hitting soft 17 is the worst pair of rules on any sign.', '6 대 5에 소프트 17 히트까지: 어떤 표지판에서든 가장 나쁜 조합이다.'), T('A great sign you cannot afford is not your table. At $5, 3 to 2 matters more than the soft-17 rule.', '못 앉는 좋은 표지판은 내 테이블이 아니다. $5에서는 소프트 17 규칙보다 3 대 2가 훨씬 중요하다.')][round], () => {
         if (i === 0) good++;
         round++;
         if (round >= 3) { const ok = good === 3; if (ok) complete('p1c3'); result(stage, ok, ok ? T('Three for three. You read the price before you bought.', '셋 다 맞혔다. 사기 전에 가격을 읽었다.') : T('Look for two things: 3 to 2, and stands on all 17s.', '두 가지를 찾자: 3 대 2, 그리고 모든 17 스탠드.'), back, () => signsGame(stage, back)); }
