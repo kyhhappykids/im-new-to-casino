@@ -240,10 +240,12 @@ export async function bigSixScreen(stage: HTMLElement, wallet: { cash: number },
     strip.innerHTML = '';
     for (let k = -4; k <= 4; k++) { const s = SIX_WHEEL[(center + k + 54 * 10) % 54]; strip.append(el('div', 'slot s' + s + (k === 0 ? ' at' : ''), label(s))); }
   }
+  const hist: SixSpot[] = [];
   function draw() {
     for (const [s, b] of spotsEl) { b.querySelector('.pile')?.remove(); const amt = bets[s]; if (amt) { const p = el('div', 'pile'); chipPile(p, 0, 0, amt, { size: 30 }); b.append(p); } }
     railSelector(railBox, sel, () => rail, () => !busy, draw);
     hud.innerHTML = ''; const d = el('div', '', tr(X.rail)); d.append(el('b', '', money(rail))); hud.append(d);
+    if (hist.length) { const h = el('div', 'histstrip'); for (const x of hist.slice(-14)) h.append(el('span', '', label(x))); hud.append(h); }
     if (H.status) { missionBox.style.display = ''; missionBox.textContent = H.status(); }
     actions.innerHTML = '';
     const total = Object.values(bets).reduce((a, b) => a + (b ?? 0), 0);
@@ -264,6 +266,7 @@ export async function bigSixScreen(stage: HTMLElement, wallet: { cash: number },
     stats.rounds++; stats.result += net;
     payoff(root, net);
     say(f(X.result, { s: label(s) }) + ' ' + (net >= 0 ? '+' : '−') + money(Math.abs(net)), 2400);
+    hist.push(s);
     H.onSpin?.({ bets: { ...bets }, net });
     for (const k of Object.keys(bets) as SixSpot[]) delete bets[k];
     busy = false; draw();

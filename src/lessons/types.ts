@@ -44,18 +44,29 @@ function shuffleChoices(q: Question, rand: () => number): Question {
 }
 
 /**
- * 숫자 보기의 오답 위치를 섞는다: 오답을 정답 기준으로 절반쯤 뒤집어(2×정답 − 오답) 정답이 늘 “두 번째로 작은 수”
- * 같은 고정 자리에 오지 않게 한다. 양수·서로 다름·정답과 다름을 지킨다. step은 반올림 단위.
+ * 숫자 보기 세 개를 고른다: 정답의 순위(0~3)를 고르게 뽑고, 정답보다 작은 오답 k개와 큰 오답 3−k개를 만든다.
+ * 후보(실제로 흔한 실수)를 먼저 쓰고, 모자라면 뒤집거나(2×정답 − 오답) 정답의 배수로 채운다. step은 반올림 단위.
  */
 export function spread(right: number, wrong: number[], step = 1, allowNeg = false): number[] {
   const rd = (x: number) => Math.round(x / step) * step;
-  const out: number[] = [];
-  for (const w of wrong) {
-    const flip = rd(2 * right - w);
-    const useFlip = Math.random() < 0.5 && (allowNeg || flip > 0) && flip !== rd(right);
-    const v = rd(useFlip ? flip : w);
-    if (v !== rd(right) && !out.includes(v) && (allowNeg || v > 0)) out.push(v);
-    else if (w !== right && !out.includes(rd(w))) out.push(rd(w));
-  }
-  return out;
+  const R = rd(right); const ok = (v: number) => v !== R && (allowNeg || v > 0);
+  const cands = [...new Set(wrong.map(rd).filter(ok))];
+  const k = Math.floor(Math.random() * 4); // 정답보다 작은 보기 수 (0~3, 고르게)
+  const shuffle = <X,>(a: X[]) => a.sort(() => Math.random() - 0.5);
+  const lo = shuffle(cands.filter(v => v < R)), hi = shuffle(cands.filter(v => v > R));
+  // 후보를 먼저, 모자라면 반대쪽 후보를 정답 기준으로 뒤집고, 그래도 모자라면 정답에서 일정한 간격으로
+  const gap = Math.abs(R) > 0 ? Math.abs(R) : Math.max(step, 1);
+  const pick = (want: number, own: number[], other: number[], dir: -1 | 1) => {
+    const out: number[] = [];
+    for (const v of [...own, ...other.map(o => rd(2 * R - o)), ...[0.25, 0.5, 0.75, 1].map(m => rd(R + dir * gap * m)), ...[1, 2, 3, 4].map(m => rd(R + dir * Math.max(step, 1) * m))]) {
+      if (out.length >= want) break;
+      if (ok(v) && (dir < 0 ? v < R : v > R) && !out.includes(v)) out.push(v);
+    }
+    return out;
+  };
+  const below = pick(k, lo, hi, -1), above = pick(3 - k, hi, lo, 1);
+  const out = [...below, ...above];
+  // 아래쪽을 다 못 채웠으면(양수 제한 등) 위쪽으로 채운다
+  if (out.length < 3) for (const v of pick(3, hi, lo, 1)) { if (out.length >= 3) break; if (!out.includes(v)) out.push(v); }
+  return out.slice(0, 3);
 }

@@ -280,7 +280,7 @@ export async function sicBoScreen(stage: HTMLElement, wallet: { cash: number }, 
   const S = shell(stage, 'sicbo', 'SIC BO', V.sign);
   const rng = new Xoshiro128(cryptoSeed());
   let rail = await buyin(S.root, V.min, wallet, V.buyins, S.say);
-  const sel = { value: 10 }; let busy = false; let dice: Dice | null = null;
+  const sel = { value: 10 }; let busy = false; let dice: Dice | null = null; const hist: Dice[] = [];
   const bets = new Map<string, { bet: SbBet; amount: number }>(); let last: { bet: SbBet; amount: number }[] = [];
   const stats = { rounds: 0, handle: 0, result: 0, expected: 0 };
   const total = () => [...bets.values()].reduce((a, b) => a + b.amount, 0);
@@ -297,6 +297,8 @@ export async function sicBoScreen(stage: HTMLElement, wallet: { cash: number }, 
   function draw() {
     S.dealerRow.innerHTML = '';
     const dome = el('div', 'dome'); (dice ?? [0, 0, 0]).forEach(n => dome.append(n ? dieFace(n) : el('div', 'die blank'))); S.dealerRow.append(dome);
+    // 지난 결과판: 실제 시크보 테이블처럼 (아무것도 예측하지 않는다)
+    if (hist.length) { const h = el('div', 'histstrip'); for (const d of hist.slice(-16)) { const t = d[0] + d[1] + d[2]; const trip = d[0] === d[1] && d[1] === d[2]; h.append(el('span', trip ? 'trip' : t <= 10 ? 'small' : 'big', trip ? `${d[0]}${d[0]}${d[0]}` : String(t))); } S.dealerRow.append(h); }
     if (dice) S.dealerRow.append(el('div', 'chand', `${dice[0] + dice[1] + dice[2]}`));
     board.innerHTML = '';
     const r1 = el('div', 'sbrow');
@@ -329,6 +331,7 @@ export async function sicBoScreen(stage: HTMLElement, wallet: { cash: number }, 
     busy = true; last = [...bets.values()].map(b => ({ ...b })); dice = null; draw(); sfx('dice_rattle');
     await sleep(fast ? 0 : 900);
     dice = [1 + Math.floor(rng.next() * 6), 1 + Math.floor(rng.next() * 6), 1 + Math.floor(rng.next() * 6)];
+    hist.push(dice);
     let net = 0;
     for (const b of bets.values()) { const m = sbMultiplier(b.bet, dice); const n = m * b.amount; net += n; rail += b.amount + n; stats.handle += b.amount; stats.expected += b.amount * sbEdge(b.bet); }
     stats.rounds++; stats.result += net;

@@ -123,6 +123,9 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     const line = k === 'pass' ? table.bets.find(b => b.kind === 'pass' && b.point && (b.odds ?? 0) > 0) : comeHere;
     const mine = table.bets.filter(b => b.kind === k && !contract(b) && b.kind !== 'pass' && b.kind !== 'dontPass' && b.kind !== 'come' && b.kind !== 'dontCome');
     if (mine.length) { for (const b of mine) rail += b.amount; table.bets = table.bets.filter(b => !mine.includes(b)); sfx('chip_bet'); draw(); return; }
+    // 돈 패스·돈 컴은 언제든 내릴 수 있다 (손님에게 불리한 선택이지만 규칙상 허용)
+    const dont = table.bets.find(b => (b.kind === k || (k.startsWith('place') && b.kind === 'dontCome' && b.point === placeN)) && (b.kind === 'dontPass' || b.kind === 'dontCome'));
+    if (dont) { rail += dont.amount + (dont.odds ?? 0); table.bets = table.bets.filter(b => b !== dont); sfx('chip_bet'); draw(); return; }
     if (line) { rail += line.odds ?? 0; stats.odds -= line.odds ?? 0; stats.handle -= line.odds ?? 0; line.odds = 0; sfx('chip_bet'); draw(); return; }
     say(tr(S.contract), 3000); draw();
   }

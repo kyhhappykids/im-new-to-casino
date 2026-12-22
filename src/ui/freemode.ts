@@ -108,7 +108,7 @@ export const CASINOS: Casino[] = [
   { id: 'lucky_burro', part: 3, name: T('Lucky Burro', '러키 버로'), area: T('Boulder Highway · locals', '볼더 하이웨이 · 현지인 카지노'),
     blurb: T('Bingo on the odd hours, live keno, $3 craps.', '홀수 시 빙고, 라이브 키노, $3 크랩스.'),
     rooms: [
-      { name: T('Bingo hall', '빙고 홀'), min: 12, unit: 12, ruleUnit: 3, edge: 0, variable: true, rules: T('$12 pack · posted prizes · depends on the crowd', '$12 팩 · 고정 상금 · 손님 수에 달림'), launch: (s, w, b) => void bingoScreen(s, w, b, 40 + Math.floor(Math.random() * 160)) },
+      { name: T('Bingo hall', '빙고 홀'), min: 12, unit: 12, ruleUnit: 3, edge: 0, variable: true, rules: T('$12 pack · posted prizes · depends on the crowd', '$12 팩 · 고정 상금 · 손님 수에 달림'), launch: (s, w, b) => void bingoScreen(s, w, b, hallCrowd()) },
       { name: T('Live keno', '라이브 키노'), min: 1, unit: 1, ruleUnit: 1, edge: 0.29, rules: T('25–30% · about 10 games/hr', '25~30% · 시간당 약 10게임'), launch: (s, w, b) => void kenoScreen(s, w, b, BURRO_LIVE_KENO) },
       { name: T('$3 Craps', '$3 크랩스'), min: 3, unit: 3, ruleUnit: 3, edge: 0.0141, rules: T('3-4-5x odds', '3-4-5배 오즈'), launch: (s, w, b) => void crapsScreen(s, w, b, BURRO_CRAPS) },
     ] },
@@ -366,6 +366,8 @@ function clubDesk(stage: HTMLElement, st: FreeSave, back: () => void) {
   p.append(list, say, close); m.append(p); stage.querySelector('.screen')?.append(m);
 }
 
+/** 빙고 홀의 손님 수: 그 시간대(실제 시각 기준 1시간)에는 고정. 다시 들어간다고 바뀌지 않는다. 적은 세션이 상금 몫이 크다는 건 진짜 빙고꾼의 지식 */
+function hallCrowd() { const h = Math.floor(Date.now() / 3600000); const x = Math.sin(h * 12.9898) * 43758.5453; return 60 + Math.floor((x - Math.floor(x)) * 140); }
 /** 토요일 오픈: 자유 모드의 블랙잭 토너먼트. 참가비는 지갑에서, 상금은 지갑으로. 레이팅 없음 */
 const RIVAL_NAMES = ['Dr. Haas', 'Kyle', 'Kevin', 'June', 'Tyler', 'Rosa', 'Marty', 'Bea', 'Gus', 'Ines', 'Walt', 'Pearl'];
 function saturdayOpen(stage: HTMLElement, wallet: { cash: number }, back: () => void) {

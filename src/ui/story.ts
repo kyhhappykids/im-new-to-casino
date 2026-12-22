@@ -208,14 +208,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
     if (pendingEnding) { endingScreen(stage, pendingEnding, ch, () => reader(stage, ch, onDone)); return; }
     const prog = loadProgress();
     if (!prog.done.includes(ch.id)) { prog.done.push(ch.id); saveProgress(prog); }
-    if (ch.finalEnding) {
-      // 왕관은 읽어서 받는 게 아니다: 각 부의 마지막 미션 여덟 개와 미션 54개 이상
-      const ms = loadProgress().missions ?? []; const finales = CHAPTERS.filter(c => c.no === 9 && c.part >= 1).map(c => c.id);
-      const missing = finales.filter(id => !ms.includes(id));
-      const earned = missing.length === 0 && ms.length >= 54;
-      endingScreen(stage, earned ? ch.finalEnding : 'licensed_on_paper', ch, null, () => chapterEnd(stage, ch, onDone), earned ? undefined : { missing, count: ms.length, onDone });
-      return;
-    }
+    if (ch.finalEnding) { resolveFinal(stage, ch, onDone); return; }
     chapterEnd(stage, ch, onDone);
   }
 
@@ -226,6 +219,21 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
     if (e.key === 'Escape') { window.removeEventListener('keydown', key); clearTimeout(autoT); onDone(); } // 자리는 저장돼 있다: 타이틀의 “이어 하기”
   };
   window.addEventListener('keydown', key);
+}
+
+/**
+ * 마지막 장의 엔딩: 왕관은 읽어서 받는 게 아니다 (각 부의 마지막 미션 여덟 개와 미션 54개 이상).
+ * 이 장의 미션(마지막 운영)이 남았으면 엔딩 전에 바로 그 미션을 하고, 끝나면 다시 판정한다.
+ */
+function resolveFinal(stage: HTMLElement, ch: Chapter, onDone: () => void) {
+  const ms = loadProgress().missions ?? []; const finales = CHAPTERS.filter(c => c.no === 9 && c.part >= 1).map(c => c.id);
+  const missing = finales.filter(id => !ms.includes(id));
+  const earned = missing.length === 0 && ms.length >= 54;
+  if (!earned && hasMission(ch.id) && !ms.includes(ch.id) && missing.length === 1 && ms.length + 1 >= 54) {
+    startMission(stage, ch.id, () => { if ((loadProgress().missions ?? []).includes(ch.id)) resolveFinal(stage, ch, onDone); else chapterEnd(stage, ch, onDone); });
+    return;
+  }
+  endingScreen(stage, earned ? ch.finalEnding! : 'licensed_on_paper', ch, null, () => chapterEnd(stage, ch, onDone), earned ? undefined : { missing, count: ms.length, onDone: () => resolveFinal(stage, ch, onDone) });
 }
 
 function chapterEnd(stage: HTMLElement, ch: Chapter, onDone: () => void) {

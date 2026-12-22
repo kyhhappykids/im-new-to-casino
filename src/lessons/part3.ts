@@ -155,7 +155,9 @@ export const KENO_BASICS: Lesson = {
   generate: r => {
     const s = pick(r, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); const live = r() < 0.5;
     const e = kenoEdge(live ? LIVE_KENO : VIDEO_KENO, s);
-    const wrong = live ? [0.05, 0.12, 0.45] : [0.25, 0.29, 0.02];
+    // 진짜 키노 엣지 범위를 고르게 섞는다: 오답이 정답을 둘러싸지 않게
+    const pool = live ? [0.02, 0.05, 0.08, 0.12, 0.45, 0.6] : [0.02, 0.04, 0.2, 0.25, 0.29, 0.4];
+    const wrong = pool.filter(w => Math.abs(w - e) > 0.02).sort(() => r() - 0.5).slice(0, 3);
     return Q(T(`House edge on a ${s}-spot ${live ? 'live keno' : 'video keno'} ticket in this game?`, `이 게임의 ${live ? '라이브' : '비디오'} 키노 ${s}스팟 하우스 엣지는?`),
       [T(pct(e), pct(e)), ...wrong.map(w => T(pct(w), pct(w)))], 0, T(`${pct(e)}. Live keno runs 25–30%, video keno about 6–13% here.`, `${pct(e)}. 라이브는 25~30%, 여기 비디오는 약 6~13%.`));
   },

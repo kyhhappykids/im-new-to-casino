@@ -39,7 +39,7 @@ const S = {
   vpTitle: { en: 'JACKS OR BETTER · 9/6 · 25¢', ko: '잭스 오어 베터 · 9/6 · 25센트' },
   vpNote: { en: 'Full house pays 9, flush pays 6: that is the “9/6” to look for. Return 99.54% with perfect play.', ko: '풀하우스 9, 플러시 6: 찾아야 할 “9/6”이다. 완벽하게 치면 환수율 99.54%.' },
   classicTitle: { en: 'CLASSIC BARS · $1', ko: '클래식 바 · $1' },
-  classicNote: { en: 'Return {r}%. Most spins are blanks: big reels of nothing make the 7s rare.', ko: '환수율 {r}%. 대부분 빈칸이 나온다: 빈칸이 많은 릴이 7을 드물게 만든다.' },
+  classicNote: { en: 'Return {r}% on 1–2 coins, a little more on 3 (the top award jumps to 2500). Most spins are blanks: big reels of nothing make the 7s rare. If you play a machine like this, play max coins or a smaller denomination.', ko: '1~2코인 환수율 {r}%, 3코인은 조금 더 (최고 당첨이 2500으로 뛴다). 대부분 빈칸이 나온다: 빈칸이 많은 릴이 7을 드물게 만든다. 이런 기계를 친다면 최대 코인이나 더 낮은 단위로.' },
   lanternTitle: { en: 'LUCKY LANTERN · 1¢ · 20 LINES', ko: '럭키 랜턴 · 1센트 · 20라인' },
   lanternNote: { en: 'Return {r}%. Many “wins” pay back less than the bet: lights and music, still a loss.', ko: '환수율 {r}%. 많은 “당첨”이 베팅보다 적게 돌려준다: 불빛과 음악이 나와도 손해다.' },
   linesBet: { en: '{c}¢ per line × 20 = {t}', ko: '라인당 {c}센트 × 20 = {t}' },
@@ -231,7 +231,8 @@ export async function classicSlotScreen(stage: HTMLElement, wallet: { cash: numb
   await Promise.all(Object.values(CLASSIC_ART).map(n => probe(MANIFEST[`SL-classic_bars-${n}`])));
   const ui = cabinet({ stage, wallet, onExit }, tr(S.classicTitle), f(S.classicNote, { r: (rtp * 100).toFixed(1) }));
   const pay = el('div', 'classicpay'); ui.screen.append(pay);
-  for (const [k, v] of [['7 7 7 (red)', 200], ['7 7 7 (blue)', 100], ['any 7 7 7', 25], ['BAR3 ×3', 40], ['BAR2 ×3', 20], ['BAR ×3', 10], ['any BAR ×3', 5], ['CHERRY ×3', 20], ['CHERRY ×2', 5], ['CHERRY ×1', 2]] as [string, number][]) pay.append(el('span', '', `${k}  ${v}`));
+  pay.append(el('span', 'top', tr({ en: '7 7 7 (red)  200 · 400 · 2500 at 3 coins', ko: '7 7 7 (빨강)  200 · 400 · 3코인이면 2500' })));
+  for (const [k, v] of [['7 7 7 (blue)', 100], ['any 7 7 7', 25], ['BAR3 ×3', 40], ['BAR2 ×3', 20], ['BAR ×3', 10], ['any BAR ×3', 5], ['CHERRY ×3', 20], ['CHERRY ×2', 5], ['CHERRY ×1', 2]] as [string, number][]) pay.append(el('span', '', `${k}  ${v}`));
   const reels = el('div', 'reels classic3'); ui.screen.append(reels);
   const rng = new Xoshiro128(cryptoSeed());
   let credits = await insertBill(ui.root, wallet); let coins = 1, win = 0; let busy = false;
@@ -254,7 +255,10 @@ export async function classicSlotScreen(stage: HTMLElement, wallet: { cash: numb
     sfx('slot_spin', 0.45);
     for (let k = 0; k < 8; k++) { show(last.map(() => (['R7', 'B7', 'BAR3', 'BAR2', 'BAR1', 'CHERRY', 'BLANK'] as ClassicSym[])[rng.int(7)])); await sleep(60); }
     last = res.symbols; show(last);
-    win = res.win * coins; credits += win; stats.result += win - coins;
+    // 최대 코인 보너스: 빨강 7 세 개는 3코인일 때만 2500 (1코인 200, 2코인 400). 그래서 이 기계는 3코인이 조금 낫다
+    const top = res.symbols.every(x => x === 'R7');
+    win = top && coins === 3 ? 2500 : res.win * coins; credits += win; stats.result += win - coins;
+    if (top && coins < 3) say(tr({ en: 'Three red sevens on fewer than 3 coins: 2500 was on the table.', ko: '3코인 미만의 빨강 7 세 개: 2500이 걸려 있었다.' }), 2600);
     if (win >= coins * 50) void cutin(stage, 'jackpot');
     reelStops(reels, '.reel');
     payoff(ui.root, win - coins, { bet: coins, quiet: true, noChips: true, x: 0.42, y: 0.45 });

@@ -59,7 +59,7 @@ export function chipPile(layer: HTMLElement, x: number, y: number, amount: numbe
 /** 레일: 칩 단위를 고르는 줄. 고른 단위는 sel.value */
 export function railSelector(box: HTMLElement, sel: { value: number }, rail: () => number, enabled: () => boolean, onPick: () => void) {
   box.innerHTML = '';
-  const counts = railCounts(rail(), sel.value <= 5 ? 5 : sel.value);
+  const counts = railCounts(rail(), sel.value);
   for (const d of [1, 5, 25, 100, 500]) {
     const n = counts.get(d) ?? 0;
     const ok = enabled() && rail() >= d;

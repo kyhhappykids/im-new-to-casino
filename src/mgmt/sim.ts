@@ -56,6 +56,7 @@ export function reputationTarget(p: Plan): number {
   if (p.promo === 'lessons') r += 6;
   if (p.promo === 'freeplay') r += 3;
   if (p.comps === 'theo') r += 2;
+  if (p.comps === 'losses') r -= 3; // 손실에 주는 콤프는 잃은 손님만 챙긴다: 이긴 단골은 서운하고, 큰 손실을 쫓게 만든다
   return Math.max(0, Math.min(100, r));
 }
 
@@ -91,9 +92,13 @@ export function runPlan(p: Plan, rng: Rng | null, weeks = 13, startRep = 50): Qu
 }
 /** 기간 중간에 계획이 바뀌는 운영 (8부: 분기마다 들어오는 제안). 평판과 단골 기반은 이어진다. 손익은 마지막 계획 기준 */
 export function runSegments(segs: [Plan, number][], rng: Rng | null, startRep = 50): Quarter {
-  const out: Week[] = []; let rep = startRep; let base = 1; let w = 0;
-  for (const [p, n] of segs) { const r = stepWeeks(p, rng, n, rep, base, w, out); rep = r.rep; base = r.base; w += n; }
-  return settle(segs[segs.length - 1][0], out);
+  const out: Week[] = []; let rep = startRep; let base = 1; let w = 0; const parts: Quarter[] = [];
+  segs.forEach(([p, n], k) => { const seg: Week[] = []; const r = stepWeeks(p, rng, n, rep, base, w, seg); rep = r.rep; base = r.base; w += n; out.push(...seg); parts.push(settle(k === 0 ? p : { ...p, oneOff: 0 }, seg)); });
+  if (parts.length === 1) return parts[0];
+  // 구간마다 그 계획의 비용으로 정산하고 합친다 (나중 계획의 비용을 앞 주에 소급하지 않는다)
+  const sum = (f: (q: Quarter) => number) => parts.reduce((a, q) => a + f(q), 0);
+  const cashFlow = sum(q => q.cashFlow), debtService = sum(q => q.debtService);
+  return { weeks: out, months: sum(q => q.months), win: sum(q => q.win), tableWin: sum(q => q.tableWin), slotWin: sum(q => q.slotWin), tax: sum(q => q.tax), payroll: sum(q => q.payroll), comps: sum(q => q.comps), promo: sum(q => q.promo), compliance: sum(q => q.compliance), fixed: sum(q => q.fixed), marketing: sum(q => q.marketing), oneOff: sum(q => q.oneOff), cashFlow, debtService, dscr: cashFlow / debtService, findings: [...new Set(parts.flatMap(q => q.findings))], reputation: out[out.length - 1]?.reputation ?? 50 };
 }
 function stepWeeks(p: Plan, rng: Rng | null, weeks: number, startRep: number, startBase: number, w0: number, out: Week[]): { rep: number; base: number } {
   let rep = startRep; const target = reputationTarget(p);

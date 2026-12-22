@@ -482,8 +482,8 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         open = true;
         const rng = new Xoshiro128(cryptoSeed());
         // 정답 위치가 고정되지 않게: ±1~3 중 셋을 무작위로
-        const offs = [-3, -2, -1, 1, 2, 3].sort(() => rng.next() - 0.5).slice(0, 3);
-        const opts = [rc, ...offs.map(d => rc + d)].sort((a, b) => a - b);
+        const start = rc - Math.floor(rng.next() * 4); // 연속한 네 수, 정답 자리는 고르게
+        const opts = [start, start + 1, start + 2, start + 3];
         const m = el('div', 'modal'); const p = el('div', 'panel');
         p.append(el('h3', '', tr(T('Elliot, quietly', '엘리엇, 작게'))), el('p', '', tr(T('“Running count?”', '“러닝 카운트?”'))));
         const row = el('div', 'row');
@@ -533,7 +533,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         return r;
       };
       const box = el('div', 'panel wide'); s.append(box);
-      const draw = () => { box.innerHTML = ''; box.append(row(T('Stop if I am down', '이만큼 잃으면 멈춤'), [300, 500, 1000], () => loss, v => (loss = v), '−'), row(T('Stop if I am up', '이만큼 따면 멈춤'), [200, 500, 1000], () => win, v => (win = v), '+')); };
+      const draw = () => { box.innerHTML = ''; box.append(row(T('Stop if I am down', '이만큼 잃으면 멈춤'), [300, 500, 800], () => loss, v => (loss = v), '−'), row(T('Stop if I am up', '이만큼 따면 멈춤'), [200, 500, 1000], () => win, v => (win = v), '+')); };
       draw();
       const goB = el('button', 'btn gold big', tr(T('Sign the napkin and sit', '냅킨에 서명하고 앉기'))); goB.onclick = () => go(loss, win);
       const b2 = el('button', 'btn', tr(T('Back', '돌아가기'))); b2.onclick = back;
@@ -550,6 +550,10 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
           if (main !== 100 || (b.player > 0 && b.banker > 0) || b.tie + b.dragon7 + b.panda8 > 0) { finish(false, T('The napkin said $100 on one side, nothing else. The table talked you out of your plan.', '냅킨에는 한쪽에 $100, 다른 건 없다고 적혀 있었다. 테이블이 계획을 말로 바꿔 버렸다.')); return; }
           hands++; bank += i.net;
           if (bank <= 1000 - stopLoss) hit = 'loss'; else if (bank >= 1000 + stopWin) hit = 'win';
+          // 선에 닿는 바로 그 순간, 테이블이 말을 건다
+          if (hit) tempt(stage, hit === 'loss'
+            ? { who: T('Victor Crane, at your shoulder', '어깨 너머의 빅터 크레인'), says: T('“Miss Ashford. A shoe this cold always turns. I can have a marker here in two minutes.”', '“애시퍼드 양. 이렇게 차가운 슈는 꼭 돌아섭니다. 2분이면 마커를 가져다드리죠.”'), good: T('“The napkin says I’m done. Good night, Victor.”', '“냅킨에 끝이라고 적혀 있어요. 안녕히 가세요, 빅터.”'), bad: [T('“Just enough to get back to even.”', '“본전 될 만큼만요.”'), T('“One more shoe.”', '“한 슈만 더.”')], why: T('The loss line is there so that this conversation never happens. You wrote it before you sat down, when you were thinking clearly.', '손실 선은 바로 이 대화를 하지 않으려고 있다. 앉기 전, 머리가 맑을 때 직접 쓴 선이다.') }
+            : { who: T('The dealer, smiling', '웃는 딜러'), says: T('“You’re on a roll, Miss Ashford. New shoe coming up.”', '“흐름 좋으시네요, 애시퍼드 양. 새 슈 들어갑니다.”'), good: T('“Color me up, please.”', '“칩 바꿔 주세요.”'), bad: [T('“One more shoe.”', '“한 슈만 더.”'), T('“Let me press it once.”', '“한 번만 키워 볼게요.”')], why: T('A win line is the hardest stop in the building, and the most valuable: the next shoe doesn’t know you are winning.', '이익 선은 이 건물에서 가장 어려운 멈춤이고, 가장 값진 멈춤이다. 다음 슈는 당신이 이기고 있다는 걸 모른다.') }, why => finish(false, why));
           const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
           { const k = hit ? null : hands < 20 ? nextTempt(usedT, i.streak.n >= 4 && i.streak.side !== 'tie', hands === 7 || hands === 13 || hands === 17) : null;
           if (k !== null) tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why)); }
@@ -566,7 +570,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     const start: MgmtState = saved ?? { ...OLD_PLAN, priceTags: true, renovation: false };
     mgmtScreen(stage, {
       title: T('The Rest of the Year', '나머지 한 해'), brief: T('Thirty-nine more weeks of the Silver Lantern: the ledger Lottie carries to the family table. Over a longer stretch, luck matters less and the plan matters more.', '실버 랜턴의 39주 더. 로티가 가족의 식탁에 들고 가는 장부. 기간이 길수록 운은 덜, 계획은 더 중요해진다.'),
-      weeks: 39, start, withFine: false, paidUp: true, locked: ['bj', 'priceTags'], target: 1.75, hideExpected: true,
+      weeks: 39, start, withFine: false, paidUp: true, locked: ['bj', 'priceTags', 'slotHold', 'vp'], target: 1.75, hideExpected: true,
       events: [
         { week: 13, title: T('The slot tech, before the holidays', '연휴 앞, 슬롯 기술자'), text: T('“Everybody tightens for December. Let me raise the par to ten percent. Nobody can tell from the stool.”', '“12월엔 다들 조여요. 보유율을 10%로 올리죠. 의자에 앉아선 아무도 몰라요.”'),
           options: [{ label: T('Keep the hold where it is', '보유율은 그대로'), change: {} }, { label: T('Raise it to 10% for the season', '시즌 동안 10%로'), change: { slotHold: 0.1, platesOff: true } }] },
@@ -591,7 +595,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     const start: MgmtState = saved ?? { ...OLD_PLAN, priceTags: true, renovation: false };
     mgmtScreen(stage, {
       title: T('Quarter One', '첫 분기'), brief: T('Thirteen weeks of the reopened Silver Lantern. Luck will move the result; a plan with a margin survives a bad week.', '재개장한 실버 랜턴의 13주. 운이 결과를 흔든다. 여유 있는 계획은 나쁜 한 주를 버틴다.'),
-      weeks: 13, start, withFine: true, locked: ['bj', 'priceTags'], target: 1.25, hideExpected: true,
+      weeks: 13, start, withFine: true, locked: ['bj', 'priceTags', 'slotHold', 'vp'], target: 1.25, hideExpected: true,
       status: () => tr(T('Mission: ratio 1.25 or better, no compliance findings.', '미션: 비율 1.25 이상, 준법 지적 없음.')),
       onRun: (q, s) => {
         const ok = q.dscr >= 1.25 && q.findings.length === 0 && s.bj === '3:2' && s.priceTags;

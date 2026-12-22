@@ -38,8 +38,11 @@ export const BAC_COUNT: Lesson = {
     const n = r() < 0.6 ? 2 : 3; const cards = Array.from({ length: n }, () => Math.floor(r() * 13));
     const total = cards.reduce((a, c) => a + cv(c), 0) % 10;
     const names = cards.map(c => CARD_NAMES[c]).join(' + ');
-    const wrong = [(total + 1) % 10, (total + 9) % 10, cards.reduce((a, c) => a + Math.min(c + 1, 10), 0) % 10, (total + 5) % 10].filter(w => w !== total);
-    const ch = [total, ...[...new Set(wrong)].slice(0, 3)].map(v => same(String(v)));
+    // 흔한 실수(그림 카드를 10으로 센다) 하나와, 나머지는 0~9에서 무작위: 가운데 값이 정답이 되지 않게
+    const naive = cards.reduce((a, c) => a + Math.min(c + 1, 10), 0) % 10;
+    const others = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(v => v !== total && v !== naive).sort(() => r() - 0.5);
+    const wrong = (naive !== total ? [naive] : []).concat(others).slice(0, 3);
+    const ch = [total, ...wrong].map(v => same(String(v)));
     return Q(T(`${names} counts:`, `${names}의 점수는?`), ch, 0, T(`Tens and pictures are 0, keep the last digit: ${total}.`, `10과 그림은 0, 끝자리만: ${total}.`));
   },
 };
