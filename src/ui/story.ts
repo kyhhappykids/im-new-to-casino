@@ -91,7 +91,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
       id = spriteId(NUM[l.who], l.who, o, l.face ?? 'neutral');
     } else if (l.who in EXTRA) id = EXTRA[l.who];
     if (!id) { sprite.classList.add('dim'); return; }
-    sprite.classList.remove('dim');
+    sprite.classList.remove('dim'); sprite.style.visibility = '';
     const src = MANIFEST[id] ?? MANIFEST[id.replace(/-[a-z]+$/, '-neutral')] ?? '';
     if (sprite.getAttribute('src') !== src) sprite.src = src;
     ghost.textContent = tx(NAMES[l.who]) + (l.face ? ` · ${l.face}` : '');
@@ -99,6 +99,8 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
 
   function show() {
     const l = lines[i];
+    // 장소가 바뀌면 앞 장면의 인물을 남기지 않는다 (다음 화자가 나올 때까지 비운다)
+    if (l.bg && l.bg !== bg && i > 0) { sprite.style.visibility = 'hidden'; }
     if (l.bg) { bg = l.bg; cg = ''; }
     if (l.cg) cg = l.cg;
     bgImg.src = MANIFEST['BG-' + bg] ?? '';
