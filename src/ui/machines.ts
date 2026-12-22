@@ -211,7 +211,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
       rounds: stats.rounds, perHour: 600, roundsLabel: S.hands,
       handle: stats.handle, result: stats.result, expected: stats.expected,
       expectedNote: tr({ en: `${(V.edge * 100).toFixed(2)}% with perfect play, plus ${money(Math.round(stats.miss * 100) / 100)} from imperfect holds`, ko: `완벽하게 치면 ${(V.edge * 100).toFixed(2)}%, 더하기 홀드 실수 ${money(Math.round(stats.miss * 100) / 100)}` }),
-      theoEdge: Math.max(V.edge, 0.005), compRate: 0.2, theoNote: S.theoNote, cashLabel: tr({ en: 'Take your ticket to the cage', ko: '티켓을 케이지로 가져가기' }), // 손님 쪽 엣지인 기계도 클럽은 최소 0.5%로 적립
+      theoEdge: Math.max(V.edge, 0.005), compRate: 0.2, theoNote: S.theoNote, cashLabel: tr({ en: 'Take your ticket to the cage', ko: '티켓을 케이지로 가져가기' }), machine: true, // 손님 쪽 엣지인 기계도 클럽은 최소 0.5%로 적립
     }, () => { wallet.cash += amt; onExit(); });
   }
   const say = (s: string, ms = 1800) => { ui.msg.textContent = s; ui.msg.classList.add('show'); setTimeout(() => ui.msg.classList.remove('show'), ms); };
@@ -274,7 +274,7 @@ export async function classicSlotScreen(stage: HTMLElement, wallet: { cash: numb
       rounds: stats.rounds, perHour: 500, roundsLabel: S.spins,
       handle: stats.handle, result: stats.result, expected: stats.handle * (1 - rtp),
       expectedNote: tr({ en: `Machine hold ${((1 - rtp) * 100).toFixed(2)}% of every dollar played`, ko: `기계 보유율: 건 돈의 ${((1 - rtp) * 100).toFixed(2)}%` }),
-      theoEdge: 1 - rtp, compRate: 0.2, theoNote: S.theoNote, cashLabel: tr({ en: 'Take your ticket to the cage', ko: '티켓을 케이지로 가져가기' }),
+      theoEdge: 1 - rtp, compRate: 0.2, theoNote: S.theoNote, cashLabel: tr({ en: 'Take your ticket to the cage', ko: '티켓을 케이지로 가져가기' }), machine: true,
     }, () => { wallet.cash += amt; onExit(); });
     say(f(S.ticket, { a: money(amt) }), 2500);
   }
@@ -352,7 +352,7 @@ export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: numb
       rounds: stats.rounds, perHour: 500, roundsLabel: S.spins,
       handle: stats.handle, result: stats.result, expected: stats.handle * (1 - rtp),
       expectedNote: tr({ en: `Machine hold ${((1 - rtp) * 100).toFixed(2)}%. ${stats.ldw} of your ${stats.hits} “wins” paid less than the bet.`, ko: `기계 보유율 ${((1 - rtp) * 100).toFixed(2)}%. “당첨” ${stats.hits}번 중 ${stats.ldw}번은 베팅보다 적게 받았다.` }),
-      theoEdge: 1 - rtp, compRate: 0.2, theoNote: S.theoNote, cashLabel: tr({ en: 'Take your ticket to the cage', ko: '티켓을 케이지로 가져가기' }),
+      theoEdge: 1 - rtp, compRate: 0.2, theoNote: S.theoNote, cashLabel: tr({ en: 'Take your ticket to the cage', ko: '티켓을 케이지로 가져가기' }), machine: true,
     }, () => { wallet.cash += amt; onExit(); });
   }
   const say = (s: string, ms = 1800) => { ui.msg.textContent = s; ui.msg.classList.add('show'); setTimeout(() => ui.msg.classList.remove('show'), ms); };

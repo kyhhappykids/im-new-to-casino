@@ -160,7 +160,7 @@ const UI = {
   pcHelp: T('Postcards: sit down here once, spend 30 minutes here, and leave a session ahead. All three pay a small prize.', '엽서: 여기서 한 번 앉기, 여기서 30분, 이긴 채로 일어나기. 셋 다 모으면 작은 상금.'),
   pcList: T('Postcards: {a} sit down · {b} 30 minutes here · {c} leave ahead — all three: {m}', '엽서: {a} 앉기 · {b} 여기서 30분 · {c} 이기고 일어나기 — 셋 다: {m}'),
   prize: T('All three postcards from {c}: the host sends {m} in free play.', '{c}의 엽서 세 장 완성: 호스트가 프리 플레이 {m}를 보냈다.'),
-  nextTier: T('{t} in {m} theo and {h} h: {p}', '{t}까지 띠오 {m}, {h}시간: {p}'), topTier: T('Top tier. The host knows your name.', '최고 등급. 호스트가 이름을 안다.'),
+  nextTier: T('{t} in {m} theo and {h} h: {p} (machine play counts 40%)', '{t}까지 띠오 {m}, {h}시간: {p} (기계 플레이는 40%만)'), topTier: T('Top tier. The host knows your name.', '최고 등급. 호스트가 이름을 안다.'),
   redeem: T('Redeem {m} comps as free play', '콤프 {m}를 프리 플레이로'), needsTier: T('{t} card', '{t} 카드 필요'),
   brokeComps: T('Your wallet is empty, but your card has comps. The Players Club desk can turn them into free play.', '지갑은 비었지만 카드에 콤프가 있다. 플레이어스 클럽 데스크에서 프리 플레이로 바꿀 수 있다.'),
   storyLock: T('Opens when the story reaches Part {p}.', '스토리 {p}부에 닿으면 열린다.'),
@@ -305,10 +305,16 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
         sfx('ui_click');
         const wallet = { cash: st.cash };
         // 테이블에서 앱을 닫으면: 지갑 + 레일의 칩을 저장한다 (판에 걸려 있던 칩은 잃은 것으로). 닫았다 열어서 손실을 지울 수 없다
-        liveRail.get = null; atTable = () => { st.cash = Math.round((wallet.cash + (liveRail.get?.() ?? 0)) * 100) / 100; save(st); };
+        liveRail.get = null; const t0 = Date.now(), cash0 = st.cash;
+        atTable = () => {
+          const now = Math.round((wallet.cash + (liveRail.get?.() ?? 0)) * 100) / 100;
+          // 닫힌 세션도 카드에 남긴다: 앉아 있던 시간과 결과 (레이팅 슬립이 없으니 띠오·콤프는 0)
+          if (sessionSink.fn && Date.now() - t0 > 60000) { sessionSink.fn({ theo: 0, comp: 0, minutes: Math.min(240, (Date.now() - t0) / 60000), result: now - cash0, handle: 0 }); }
+          st.cash = now; save(st); atTable = null;
+        };
         sessionSink.fn = log => { const c = st.card!; if (log.minutes < 5) { c.comps += Math.max(0, log.comp); c.net += log.result; return; } // 5분도 안 앉은 건 세션·엽서로 세지 않는다
           const v = ((c.visits ??= {})[openCasino.id] ??= { s: 0, m: 0, up: 0 }); v.s++; v.m += log.minutes; if (log.result > 0) v.up++;
-          if (!v.prize && postcards(v) === 3) { v.prize = true; prizeMsg = f(UI.prize, { c: tr(openCasino.name), m: money(POSTCARD_PRIZE) }); } const th = Math.max(0, log.theo); c.theo += th; c.qTheo += th; c.comps += Math.max(0, log.comp) * TIERS[tierOf(c)].comp; c.minutes += log.minutes; c.qMin += log.minutes; c.sessions++; c.net += log.result; c.best = Math.max(c.best, log.result); };
+          if (!v.prize && postcards(v) === 3) { v.prize = true; prizeMsg = f(UI.prize, { c: tr(openCasino.name), m: money(POSTCARD_PRIZE) }); } const th = Math.max(0, log.theo); c.theo += th; c.qTheo += log.machine ? th * 0.4 : th; /* 기계 띠오는 등급 자격에 40%만: 빠른 스핀으로 등급을 사지 못하게 */ c.comps += Math.max(0, log.comp) * TIERS[tierOf(c)].comp; c.minutes += log.minutes; c.qMin += log.minutes; c.sessions++; c.net += log.result; c.best = Math.max(c.best, log.result); };
         r.launch(stage, wallet, () => { sessionSink.fn = null; atTable = null; liveRail.get = null; st.cash = Math.round((wallet.cash + (prizeMsg ? POSTCARD_PRIZE : 0)) * 100) / 100; save(st); const pm = prizeMsg; prizeMsg = ''; freeMode(stage, onBack, openCasino.id); if (pm) { const n = el('div', 'reward prize', pm); stage.querySelector('.screen')?.prepend(n); sfx('mission_pass'); } });
       };
       rooms.append(b);
