@@ -7,7 +7,7 @@ describe('lessons', () => {
   it('every lesson a chapter opens exists', () => {
     for (const ch of CHAPTERS) for (const id of ch.lessons) expect(LESSON_BY_ID[id], `${ch.id} → ${id}`).toBeTruthy();
   });
-  it('12 lessons in part 1, 11 in part 2, 10 in part 3, 9 in part 4, 10 in part 5', () => { expect(LESSONS.length).toBe(52); });
+  it('12 lessons in part 1, 11 in part 2, 10 in part 3, 9 in part 4, 10 in part 5, 8 in part 6', () => { expect(LESSONS.length).toBe(60); });
   for (const l of LESSONS) it(l.id + ': ten valid questions, en+ko everywhere', () => {
     const rng = new Xoshiro128(42); const r = () => rng.next();
     for (let k = 0; k < 20; k++) {

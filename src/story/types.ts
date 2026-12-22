@@ -3,7 +3,7 @@ export interface Text { en: string; ko: string; }
 
 export type Who =
   | 'lottie' | 'nina' | 'sal' | 'otis' | 'dusty' | 'priya' | 'oscar' | 'joy' | 'teddy' | 'santiago' | 'hassan' | 'lucia' | 'bernie' | 'marisol' | 'carmen' | 'dave' | 'victor' | 'sydney'
-  | 'theodore' | 'bridget' | 'grace' | 'wei' | 'daniel' | 'mei' | 'lau'
+  | 'theodore' | 'bridget' | 'grace' | 'wei' | 'daniel' | 'mei' | 'lau' | 'helen' | 'richard' | 'chair'
   | 'alex' | 'robert' | 'dealer' | 'cashier' | 'pit' | 'buyer' | 'agent' | 'grandma' | 'driver' | 'narr';
 
 export interface Choice {
@@ -56,6 +56,9 @@ export const NAMES: Record<Who, Text> = {
   daniel: { en: 'Daniel', ko: '다니엘' },
   mei: { en: 'Mei', ko: '메이' },
   lau: { en: 'Mr. Lau', ko: '라우 선생님' },
+  helen: { en: 'Helen Park', ko: '헬렌 박' },
+  richard: { en: 'Richard Vance', ko: '리처드 밴스' },
+  chair: { en: 'Commission Chair', ko: '커미션 위원장' },
   santiago: { en: 'Santiago Luna', ko: '산티아고 루나' },
   hassan: { en: 'Hassan Ali', ko: '하산 알리' },
   lucia: { en: 'Lucia Perez', ko: '루시아 페레스' },

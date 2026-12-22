@@ -432,3 +432,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ctable .tset.pick { gap: 14px; }
 .tile.pick { cursor: pointer; transition: transform .15s; } .tile.pick.up { transform: translateY(-18px); box-shadow: 0 0 0 3px #f7b04d, 0 6px 14px rgba(0,0,0,.5); }
 .tile.pick.hw:not(.up) { box-shadow: 0 0 0 2px rgba(159,224,181,.9), 0 3px 8px rgba(0,0,0,.45); }
+
+/* ---------------- 6부: 실버 랜턴 경영 */
+.mgmt { display: grid; grid-template-columns: 330px 1fr 260px; grid-template-rows: auto 1fr; gap: 12px; padding: 14px; box-sizing: border-box; background: radial-gradient(ellipse at 50% 0%, #2a1b12, #0d0806 75%); color: #f3e3b3; height: 100%; }
+.mgmt .mg-head { grid-column: 1 / 4; } .mgmt .mg-head h2 { margin: 0; color: #f7b04d; font-size: 22px; } .mgmt .mg-head p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+.mgmt .mg-plan { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+.mgmt .mg-opt b { display: block; font-size: 11px; letter-spacing: .5px; color: #ffe9a8; margin-bottom: 2px; }
+.mgmt .mg-vals { display: flex; gap: 4px; flex-wrap: wrap; }
+.mgmt .mg-v { background: rgba(255,255,255,.06); border: 1px solid rgba(247,176,77,.35); color: #f3e3b3; border-radius: 6px; padding: 4px 8px; font-size: 12px; cursor: pointer; }
+.mgmt .mg-v.on { background: #f7b04d; color: #2a1a05; font-weight: 800; } .mgmt .mg-v:disabled { opacity: .35; cursor: default; }
+.mgmt .mg-run { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mgmt .mg-brief { font-size: 12px; background: rgba(0,0,0,.3); border-radius: 8px; padding: 8px 10px; line-height: 1.5; }
+.mgmt .mg-brief .mg-over { color: #ff8a7a; font-weight: 800; } .mgmt .mg-edges { opacity: .7; font-size: 11px; }
+.mgmt .mg-chart { display: flex; align-items: flex-end; gap: 2px; height: 120px; padding: 6px; background: rgba(0,0,0,.3); border-radius: 8px; }
+.mgmt .mg-bar { flex: 1; height: 100%; position: relative; display: flex; align-items: flex-end; }
+.mgmt .mg-bar i { position: absolute; bottom: 0; left: 0; right: 0; background: #c99a3c; border-radius: 2px 2px 0 0; }
+.mgmt .mg-bar i.tb { background: #8e1d2a; right: 35%; }
+.mgmt .mg-pl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mgmt .mg-pl td { padding: 3px 8px; border-bottom: 1px solid rgba(255,255,255,.07); } .mgmt .mg-pl td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.mgmt .mg-pl tr.tot td { font-weight: 900; color: #ffe9a8; border-top: 2px solid rgba(247,176,77,.5); } .mgmt .mg-pl tr.sub td { opacity: .75; }
+.mgmt .mg-side { display: flex; flex-direction: column; gap: 8px; }
+.mgmt .mg-side h4 { margin: 0; font-size: 13px; letter-spacing: 1px; color: #ffe9a8; }
+.mgmt .mg-dscr { font: 900 56px/1 'Georgia', serif; text-align: center; padding: 8px; border-radius: 10px; }
+.mgmt .mg-dscr.ok { color: #9fe0b5; background: rgba(47,138,79,.18); } .mgmt .mg-dscr.bad { color: #ff8a7a; background: rgba(192,57,43,.18); }
+.mgmt .mg-cap { font-size: 11px; text-align: center; opacity: .8; }
+.mgmt .mg-rep b { font-size: 12px; margin-right: 6px; } .mgmt .mg-repbar { height: 8px; background: rgba(255,255,255,.1); border-radius: 4px; margin-top: 4px; }
+.mgmt .mg-repbar i { display: block; height: 100%; background: linear-gradient(90deg, #c0392b, #f7b04d, #2f8a4f); border-radius: 4px; }
+.mgmt .mg-find { color: #ff8a7a; font-size: 12px; } .mgmt .mg-clean { color: #9fe0b5; font-size: 12px; }
+.mgmt .mg-mission { font-size: 12px; background: rgba(247,176,77,.12); border: 1px solid rgba(247,176,77,.4); border-radius: 8px; padding: 6px 8px; white-space: pre-line; }
+.mgmt .mg-acts { position: static; display: flex; flex-direction: column; gap: 6px; margin-top: auto; }

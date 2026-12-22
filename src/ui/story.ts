@@ -12,7 +12,7 @@ import { hasMission, missionDone, startMission } from './missions';
 
 const MANIFEST = ART as Record<string, string>;
 const tx = (x: Text) => (lang === 'ko' ? x.ko : x.en);
-const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', dusty: '14_dusty', priya: '07_priya', oscar: '29_oscar', joy: '15_joy', teddy: '09_teddy', santiago: '22_santiago', hassan: '24_hassan', lucia: '16_lucia', bernie: '17_bernie', dave: '08_dave', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney', theodore: '26_theodore', bridget: '23_bridget', grace: '25_grace', wei: '10_wei', daniel: '20_daniel', mei: '21_mei', lau: '31_lau' };
+const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', dusty: '14_dusty', priya: '07_priya', oscar: '29_oscar', joy: '15_joy', teddy: '09_teddy', santiago: '22_santiago', hassan: '24_hassan', lucia: '16_lucia', bernie: '17_bernie', dave: '08_dave', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney', theodore: '26_theodore', bridget: '23_bridget', grace: '25_grace', wei: '10_wei', daniel: '20_daniel', mei: '21_mei', lau: '31_lau', helen: '12_helen', richard: '30_richard' };
 const EXTRA: Record<string, string> = { grandma: 'EX-grandma_slots', cashier: 'EX-cage_clerk', pit: 'EX-pitboss', dealer: 'EX-dealer_f', driver: 'EX-limo_driver' };
 
 const UI = {

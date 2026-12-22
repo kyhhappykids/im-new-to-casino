@@ -18,12 +18,16 @@ import { PARADISE_FREEBET, paiGowScreen, threeCardScreen, uthScreen } from './pa
 import { pokerScreen } from './poker';
 import { BAC_COUNT, BAC_DRAW, DT_BASICS, SALON_PAY, VIP_HOSTING } from '../lessons/part5';
 import { dragonTigerScreen, LUMEN_MINI, lumenBaccaratScreen, paiGowTilesScreen, sicBoScreen } from './part5games';
+import { CASH_REPORTING, HOLD_EDGE, LEDGER, PAST_POST, REGULATORS, SURVEILLANCE } from '../lessons/part6';
+import { LOTTIE_PLAN, OLD_PLAN, Quarter } from '../mgmt/sim';
+import { mgmtScreen, MgmtState, oneOffOf } from './mgmt';
 import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
 
 const T = (en: string, ko: string): L => ({ en, ko });
+const kd = (n: number) => (n < 0 ? '−' : '') + '$' + Math.round(Math.abs(n) / 1000).toLocaleString('en-US') + 'k';
 const f = (x: L, v: Record<string, string | number>) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 /** 이미 고른 언어로 만든 문장도 받는다 */
 type Txt = L | string;
@@ -332,6 +336,82 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         if (hands >= 20) finish(true, f(T('Twenty hands, the same $25 every time. Longest streak: {s}. You stood up when you said you would.', '20판, 매번 같은 $25. 가장 긴 연속: {s}. 말한 때에 일어섰다.'), { s: longest }));
       },
       onLeave: i => { if (hands > 0 && i.rail < 25 && !ended) { finish(true, T('The $200 is gone and so are you: the stop worked exactly as planned.', '200달러가 바닥났고, 당신도 일어섰다. 멈춤 선이 계획대로 작동했다.')); return true; } },
+    });
+  },
+  // ---- 6부
+  p6c1: (stage, back) => quizMission(stage, back, 'p6c1', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(LEDGER, () => r.next()); }, { pass: 8, title: T('The ledger · {n} / {t}', '장부 · {n} / {t}') }),
+  p6c2: (stage, back) => drillMission(stage, back, 'p6c2', [HOLD_EDGE], { count: 12, mistakes: 1, seconds: 25, title: T('Edge or hold · {n} / {t}', '엣지인가 홀드인가 · {n} / {t}') }),
+  // 48장: 프리야의 모델로 3:2와 6:5를 1년씩 돌려 비교
+  p6c3: (stage, back) => {
+    const runs: Partial<Record<'3:2' | '6:5', Quarter>> = {}; let ended = false;
+    const start: MgmtState = { ...OLD_PLAN, renovation: false };
+    const status = () => f(T('Mission: run a full year with 3:2, and a full year with 6:5.\n3:2 {a} · 6:5 {b}', '미션: 3:2로 1년, 6:5로 1년 돌리기.\n3:2 {a} · 6:5 {b}'),
+      { a: runs['3:2'] ? kd(runs['3:2'].cashFlow) : '—', b: runs['6:5'] ? kd(runs['6:5'].cashFlow) : '—' });
+    mgmtScreen(stage, {
+      title: T('Priya’s model', '프리야의 모델'), brief: T('The old Silver Lantern, one rule at a time. Change only the blackjack payout and run 52 weeks each way. The math is exact; how people react is an estimate.', '예전 실버 랜턴, 규칙 하나씩. 블랙잭 배당만 바꿔서 각각 52주를 돌려 보자. 계산은 정확하고, 사람들의 반응은 추정이다.'),
+      weeks: 52, start, withFine: false, locked: ['crapsOdds', 'vp', 'slotHold', 'comps', 'promo', 'priceTags', 'surveillance', 'nightSupervisor', 'auditor', 'marketing', 'renovation'], status,
+      onRun: (q, s) => {
+        runs[s.bj] = q;
+        if (runs['3:2'] && runs['6:5'] && !ended) {
+          ended = true; complete('p6c3');
+          const a = runs['3:2'], b = runs['6:5'];
+          result(stage, true, f(T('Over a year: 3:2 cash flow {a}, reputation {ra}. 6:5 cash flow {b}, reputation {rb}. Table win rose with 6:5, and the regulars who left took their slot play with them.', '1년 동안: 3:2 현금 흐름 {a}, 평판 {ra}. 6:5 현금 흐름 {b}, 평판 {rb}. 6:5로 테이블 윈은 늘었지만, 떠난 단골이 슬롯 플레이까지 데려갔다.'),
+            { a: kd(a.cashFlow), b: kd(b.cashFlow), ra: Math.round(a.reputation), rb: Math.round(b.reputation) }), back, () => RUNNERS.p6c3(stage, back));
+        }
+      },
+      onExit: back,
+    });
+  },
+  p6c4: (stage, back) => quizMission(stage, back, 'p6c4', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SURVEILLANCE, () => r.next()); }, { pass: 8, title: T('Surveillance shift · {n} / {t}', '감시실 근무 · {n} / {t}') }),
+  p6c5: (stage, back) => drillMission(stage, back, 'p6c5', [PAST_POST], { count: 12, mistakes: 1, seconds: 20, title: T('Review the clips · {n} / {t}', '영상 검토 · {n} / {t}') }),
+  p6c6: (stage, back) => drillMission(stage, back, 'p6c6', [CASH_REPORTING], { count: 12, mistakes: 1, seconds: 25, title: T('Audit with Helen · {n} / {t}', '헬렌과 감사 · {n} / {t}') }),
+  p6c7: (stage, back) => quizMission(stage, back, 'p6c7', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(REGULATORS, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Before the Commission · {n} / {t}', '커미션 앞에서 · {n} / {t}') }),
+  // 53장: 예산 안에서 재개장 계획. 청문회 약속(케이지 감독관, 외부 감사, 감시 상근)과 명판 약속(3:2, 가격 표시)을 지키고, 예상 비율 1.25 이상
+  p6c8: (stage, back) => {
+    const budget = 90000; let ended = false;
+    const start: MgmtState = { ...OLD_PLAN, renovation: false };
+    mgmtScreen(stage, {
+      title: T('Reopening plan', '재개장 계획'), brief: T('Cash on hand for one-off costs: $90k (the $20k fine and the $4k camera are already in). Keep the hearing promises and the plate promises, and aim for an expected ratio of 1.25 or better.', '일회성 비용에 쓸 현금: $90k ($20k 벌금과 $4k 카메라는 이미 포함). 청문회 약속과 명판 약속을 지키고, 예상 비율 1.25 이상을 노리자.'),
+      weeks: 13, start, withFine: true, budget, planOnly: true,
+      status: () => tr(T('Promises: night cage supervisor · outside auditor · full-time surveillance · 3:2 blackjack · price plates', '약속: 케이지 야간 감독관 · 외부 감사 · 감시 상근 · 블랙잭 3:2 · 가격 명판')),
+      onPlan: (s, e) => {
+        if (ended) return;
+        const broken: string[] = [];
+        if (!s.nightSupervisor) broken.push(tr(T('night cage supervisor', '케이지 야간 감독관')));
+        if (!s.auditor) broken.push(tr(T('outside auditor', '외부 감사')));
+        if (s.surveillance !== 'full') broken.push(tr(T('full-time surveillance', '감시 상근')));
+        if (s.bj !== '3:2') broken.push(tr(T('3:2 on the plates', '명판의 3:2')));
+        if (!s.priceTags) broken.push(tr(T('price plates', '가격 명판')));
+        const over = oneOffOf(s, true) > budget;
+        ended = true;
+        if (broken.length || over || e.dscr < 1.25) {
+          result(stage, false, broken.length ? f(T('A promise is missing: {x}.', '빠진 약속: {x}.'), { x: broken.join(', ') }) : over ? T('Over budget. The renovation is nice; the ratio is necessary.', '예산 초과. 리노베이션은 좋지만 비율은 필수다.') : f(T('Expected ratio {d}. Look at the promotions, comps and marketing lines.', '예상 비율 {d}. 프로모션, 콤프, 마케팅 줄을 보자.'), { d: e.dscr.toFixed(2) }), back, () => RUNNERS.p6c8(stage, back));
+          return;
+        }
+        try { localStorage.setItem('lantern_plan', JSON.stringify(s)); } catch { /* 저장 불가 */ }
+        complete('p6c8');
+        result(stage, true, f(T('Plan filed. Expected ratio {d}, one-off costs ${o}k. Now the quarter has to happen.', '계획 제출. 예상 비율 {d}, 일회성 비용 ${o}k. 이제 분기가 실제로 지나가야 한다.'), { d: e.dscr.toFixed(2), o: Math.round(oneOffOf(s, true) / 1000) }), back, () => RUNNERS.p6c8(stage, back));
+      },
+      onExit: back,
+    });
+  },
+  // 54장: 13주 운영. 비율 1.25 이상, 준법 지적 없음, 명판 약속 유지
+  p6c9: (stage, back) => {
+    let saved: MgmtState | null = null;
+    try { saved = JSON.parse(localStorage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
+    const start: MgmtState = saved ?? { ...LOTTIE_PLAN, renovation: true };
+    mgmtScreen(stage, {
+      title: T('Quarter One', '첫 분기'), brief: T('Thirteen weeks of the reopened Silver Lantern. Luck will move the result; a plan with a margin survives a bad week.', '재개장한 실버 랜턴의 13주. 운이 결과를 흔든다. 여유 있는 계획은 나쁜 한 주를 버틴다.'),
+      weeks: 13, start, withFine: true, locked: ['bj', 'priceTags'],
+      status: () => tr(T('Mission: ratio 1.25 or better, no compliance findings.', '미션: 비율 1.25 이상, 준법 지적 없음.')),
+      onRun: (q, s) => {
+        const ok = q.dscr >= 1.25 && q.findings.length === 0 && s.bj === '3:2' && s.priceTags;
+        if (ok) complete('p6c9');
+        result(stage, ok, ok ? f(T('Ratio {d}. Meridian gets an audited report by certified mail.', '비율 {d}. 메리디언은 감사받은 보고서를 등기로 받는다.'), { d: q.dscr.toFixed(2) })
+          : q.findings.length ? T('The ratio is not the only promise. A compliance finding this quarter and the Board is back.', '비율만이 약속은 아니다. 이번 분기에 준법 지적이 나오면 보드가 다시 온다.')
+          : f(T('Ratio {d}. Bad luck, a thin plan, or both. Give the plan more margin and run it again.', '비율 {d}. 운이 나빴거나, 계획에 여유가 없었거나, 둘 다. 여유를 더 두고 다시 돌려 보자.'), { d: q.dscr.toFixed(2) }), back, () => RUNNERS.p6c9(stage, back));
+      },
+      onExit: back,
     });
   },
   p4c8: (stage, back) => quizMission(stage, back, 'p4c8', () => {

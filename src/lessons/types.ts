@@ -12,7 +12,7 @@ export interface Question {
 
 export interface Lesson {
   id: string;
-  module: 'intro' | 'blackjack' | 'craps' | 'roulette' | 'machines' | 'keno' | 'bingo' | 'strip' | 'cards' | 'asian';
+  module: 'intro' | 'blackjack' | 'craps' | 'roulette' | 'machines' | 'keno' | 'bingo' | 'strip' | 'cards' | 'asian' | 'house';
   title: Text;
   /** 설명 문단 */
   explain: Text[];
