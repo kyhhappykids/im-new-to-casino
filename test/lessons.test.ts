@@ -7,7 +7,7 @@ describe('lessons', () => {
   it('every lesson a chapter opens exists', () => {
     for (const ch of CHAPTERS) for (const id of ch.lessons) expect(LESSON_BY_ID[id], `${ch.id} → ${id}`).toBeTruthy();
   });
-  it('12 lessons in part 1, 11 in part 2, 10 in part 3, 9 in part 4', () => { expect(LESSONS.length).toBe(42); });
+  it('12 lessons in part 1, 11 in part 2, 10 in part 3, 9 in part 4, 10 in part 5', () => { expect(LESSONS.length).toBe(52); });
   for (const l of LESSONS) it(l.id + ': ten valid questions, en+ko everywhere', () => {
     const rng = new Xoshiro128(42); const r = () => rng.next();
     for (let k = 0; k < 20; k++) {
@@ -32,7 +32,7 @@ describe('free mode', () => {
   });
   it('every room has a positive edge and minimum', () => {
     for (const c of CASINOS) for (const r of c.rooms) { if (!r.rake && !r.variable) expect(r.edge).toBeGreaterThan(0); expect(r.min).toBeGreaterThan(0); }
-    expect(CASINOS.length).toBe(10);
+    expect(CASINOS.length).toBe(11);
   });
 });
 

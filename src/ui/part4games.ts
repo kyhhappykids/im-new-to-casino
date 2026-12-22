@@ -31,17 +31,17 @@ export const PARADISE_FREEBET: BjVenue = {
 };
 
 // ================================================================ 공용 조각
-const W = {
+export const W = {
   rail: T('Rail', '레일'), deal: T('Deal', '딜'), clear: T('Clear', '지우기'), leave: T('Leave', '나가기'), rebet: T('Same bet', '같은 베팅'),
   coach: T('Coach', '코치'), hands: T('Hands', '판 수'),
 };
-function cardImg(c: Card | null, cls = 'ccard') {
+export function cardImg(c: Card | null, cls = 'ccard') {
   const i = el('img', cls) as HTMLImageElement;
   i.src = c === null ? 'assets/cards/back_default.svg' : `assets/cards/card_${isJoker(c) ? 'JK' : cardStr(c)}.svg`;
   return i;
 }
-interface Shell { root: HTMLElement; felt: HTMLElement; dealerRow: HTMLElement; boardRow: HTMLElement; playerRow: HTMLElement; circles: HTMLElement; actions: HTMLElement; coach: HTMLElement; hud: HTMLElement; railBox: HTMLElement; missionBox: HTMLElement; say: (s: string, ms?: number) => void; }
-function shell(stage: HTMLElement, cls: string, title: string, sign: string[]): Shell {
+export interface Shell { root: HTMLElement; felt: HTMLElement; dealerRow: HTMLElement; boardRow: HTMLElement; playerRow: HTMLElement; circles: HTMLElement; actions: HTMLElement; coach: HTMLElement; hud: HTMLElement; railBox: HTMLElement; missionBox: HTMLElement; say: (s: string, ms?: number) => void; }
+export function shell(stage: HTMLElement, cls: string, title: string, sign: string[]): Shell {
   stage.innerHTML = '';
   const root = el('div', 'screen ctable ' + cls); stage.append(root);
   const felt = el('div', 'cfelt'); root.append(felt);
@@ -54,14 +54,14 @@ function shell(stage: HTMLElement, cls: string, title: string, sign: string[]): 
   root.append(actions, coach, hud, railBox, msg, missionBox);
   return { root, felt, dealerRow, boardRow, playerRow, circles, actions, coach, hud, railBox, missionBox, say: makeSay(msg) };
 }
-function circle(label: string, amt: number, on: (() => void) | null, note = '') {
+export function circle(label: string, amt: number, on: (() => void) | null, note = '') {
   const c = el('div', 'ccircle' + (on ? ' live' : ''));
   c.append(el('b', '', label)); if (note) c.append(el('span', '', note));
   const p = el('div', 'pile'); chipPile(p, 0, 0, amt, { size: 34 }); c.append(p);
   if (on) c.onclick = on;
   return c;
 }
-function hudLine(box: HTMLElement, a: string, b: string) { const d = el('div', '', a); d.append(el('b', '', b)); box.append(d); }
+export function hudLine(box: HTMLElement, a: string, b: string) { const d = el('div', '', a); d.append(el('b', '', b)); box.append(d); }
 
 // ================================================================ 쓰리 카드 포커
 export interface TcVenue { header: string; title: string; sign: string[]; min: number; max: number; pp: PairPlusTable; buyins: number[]; }

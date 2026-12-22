@@ -376,3 +376,59 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ctable .csign div:first-child { font-size: 15px; color: #f7b04d; }
 .ctable .coachbox { bottom: 96px; }
 .ctable .msg { top: 480px; }
+
+/* ---------------- 5부: 팔라초 루멘 */
+.ctable.bac .cfelt { background: radial-gradient(ellipse at 50% 20%, #8e1d2a, #4a0b14 80%); }
+.ctable.bac.ez .cfelt { background: radial-gradient(ellipse at 50% 20%, #1d5a36, #0a2c19 80%); }
+.ctable.bac.salon .cfelt { border-color: #6b4a18; background: radial-gradient(ellipse at 50% 20%, #7a1522, #3a0710 80%); }
+.ctable.dt .cfelt { background: radial-gradient(ellipse at 50% 20%, #1d5a36, #0a2c19 80%); }
+.ctable.sicbo .cfelt { background: radial-gradient(ellipse at 50% 15%, #1d5a36, #0a2c19 80%); }
+.ctable.tiles .cfelt { background: radial-gradient(ellipse at 50% 20%, #1f4d32, #0a2216 80%); }
+.ctable .bacside { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; padding: 4px 10px 8px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25); margin: 0 14px; min-width: 220px; min-height: 124px; box-sizing: border-box; }
+.ctable .bacside > b { width: 100%; text-align: center; font-size: 12px; letter-spacing: 3px; color: #ffe9a8; }
+.ctable.bac .crow.cr-board, .ctable.dt .crow.cr-board { top: 176px; }
+.ctable.bac .crow.cr-dealer, .ctable.dt .crow.cr-dealer { top: 30px; }
+.ctable .bacside.p { background: rgba(47,111,176,.35); border-color: #6aa6e0; } .ctable .bacside.b { background: rgba(192,57,43,.35); border-color: #e0786a; }
+.ctable .ccard.third { transform: rotate(90deg); margin: 0 12px; }
+.ctable .ccard.squeeze { cursor: pointer; box-shadow: 0 0 0 3px #f7b04d, 0 3px 8px rgba(0,0,0,.45); }
+.ctable .ccard.peeling { animation: peel .9s ease-in-out; }
+@keyframes peel { 0% { transform: perspective(400px) rotateX(0); } 50% { transform: perspective(400px) rotateX(38deg) translateY(-6px); } 100% { transform: perspective(400px) rotateX(0); } }
+.ctable .roads { display: flex; gap: 10px; padding: 6px; background: rgba(250,246,236,.95); border-radius: 8px; }
+.ctable .road { display: grid; grid-template-rows: repeat(6, 14px); gap: 1px; background-image: linear-gradient(#d9d2c3 1px, transparent 1px), linear-gradient(90deg, #d9d2c3 1px, transparent 1px); background-size: 15px 15px; }
+.ctable .road.bead6 { grid-template-columns: repeat(10, 14px); } .ctable .road.big6 { grid-template-columns: repeat(26, 14px); }
+.ctable .road i { width: 14px; height: 14px; border-radius: 50%; font: 900 9px/14px sans-serif; text-align: center; font-style: normal; color: #fff; }
+.ctable .road i.b.p { background: #2f6fb0; } .ctable .road i.b.b { background: #c0392b; } .ctable .road i.b.t { background: #2f8a4f; }
+.ctable .road i.r { background: transparent; border: 2.5px solid; box-sizing: border-box; color: #2f8a4f; line-height: 9px; }
+.ctable .road i.r.p { border-color: #2f6fb0; } .ctable .road i.r.b { border-color: #c0392b; }
+.ctable .road i.r.tie { background: linear-gradient(135deg, transparent 44%, #2f8a4f 44%, #2f8a4f 56%, transparent 56%); }
+.ctable .ccircle.bc-player, .ctable .ccircle.dt-tiger { border-color: #6aa6e0; color: #cfe3ff; }
+.ctable .ccircle.bc-banker, .ctable .ccircle.dt-dragon { border-color: #e0786a; color: #ffd6cf; }
+.ctable .ccircle.bc-tie, .ctable .ccircle.dt-tie, .ctable .ccircle.dt-suitedTie { border-color: #7fd39a; color: #d4f5df; }
+.ctable .ccircle.bc-dragon7, .ctable .ccircle.bc-panda8 { width: 80px; height: 80px; border-style: dashed; margin-top: -34px; }
+/* 시크보 */
+.ctable .dome { display: flex; gap: 8px; padding: 10px 16px; border-radius: 50px; background: radial-gradient(ellipse at 40% 30%, rgba(255,255,255,.35), rgba(255,255,255,.08) 60%); border: 2px solid rgba(255,255,255,.4); }
+.die { width: 44px; height: 44px; border-radius: 8px; background: #fbf7ee; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 5px; box-sizing: border-box; box-shadow: 0 2px 5px rgba(0,0,0,.4); }
+.die.blank { background: rgba(251,247,238,.25); }
+.die i { border-radius: 50%; margin: 2px; } .die i.on { background: #222; } .die i.red { background: #c0392b; }
+.die.d1 i.red { margin: 0; }
+.ctable .sbboard { position: absolute; left: 24px; right: 24px; top: 132px; display: flex; flex-direction: column; gap: 5px; }
+.ctable .sbrow { display: flex; gap: 4px; justify-content: center; }
+.ctable .sbc { position: relative; flex: 1; min-width: 0; height: 52px; border: 1.5px solid #e8c77a; border-radius: 6px; color: #f3e3b3; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; background: rgba(0,0,0,.12); }
+.ctable .sbc.wide { flex: 2.2; } .ctable .sbc.xs { font-size: 11px; } .ctable .sbc span { font-size: 9px; opacity: .75; }
+.ctable .sbc:hover { background: rgba(255,233,168,.15); }
+.ctable .sbc.lit { background: rgba(255,214,110,.55); color: #2a1a05; box-shadow: 0 0 14px rgba(255,214,110,.8); }
+.ctable .sbc .pile { position: absolute; right: 14px; top: 26px; }
+/* 파이고우 타일 */
+.tile { width: 38px; height: 78px; border-radius: 6px; background: #f7efdc; border: 1px solid #b9a77f; display: flex; flex-direction: column; box-shadow: 0 3px 6px rgba(0,0,0,.45); box-sizing: border-box; }
+.tile.back { background: #f1e6cc; background-image: radial-gradient(circle, #fff 18%, transparent 20%); }
+.tile .th { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 4px; }
+.tile .th + .th { border-top: 1px solid #d9cba8; }
+.tile .th i { border-radius: 50%; margin: 1.5px; }
+.tile .th i.on { background: #fff; box-shadow: inset 0 0 0 1.4px #333; } .tile .th i.red { background: #c0392b; }
+.tile .th.n1 i.red { margin: 0; }
+.ctable .tset { display: flex; align-items: center; gap: 10px; } .ctable .tset > b { color: #ffe9a8; font-size: 12px; letter-spacing: 1px; }
+.ctable .thand { display: flex; gap: 4px; align-items: center; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.25); }
+.ctable .thand span { margin-left: 6px; color: #ffe9a8; font-weight: 800; font-size: 13px; }
+.ctable .tset.pick { gap: 14px; }
+.tile.pick { cursor: pointer; transition: transform .15s; } .tile.pick.up { transform: translateY(-18px); box-shadow: 0 0 0 3px #f7b04d, 0 6px 14px rgba(0,0,0,.5); }
+.tile.pick.hw:not(.up) { box-shadow: 0 0 0 2px rgba(159,224,181,.9), 0 3px 8px rgba(0,0,0,.45); }

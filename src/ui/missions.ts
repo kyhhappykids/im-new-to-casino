@@ -16,6 +16,8 @@ import { el } from './dom';
 import { PART4_LESSONS, POOL_CSM, S21_BASICS } from '../lessons/part4';
 import { PARADISE_FREEBET, paiGowScreen, threeCardScreen, uthScreen } from './part4games';
 import { pokerScreen } from './poker';
+import { BAC_COUNT, BAC_DRAW, DT_BASICS, SALON_PAY, VIP_HOSTING } from '../lessons/part5';
+import { dragonTigerScreen, LUMEN_MINI, lumenBaccaratScreen, paiGowTilesScreen, sicBoScreen } from './part5games';
 import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
@@ -265,6 +267,71 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       logo: 'BELLE RIVIERA', header: 'BELLE RIVIERA POKER ROOM · $1/$2 NO-LIMIT HOLD’EM · RAKE 10% TO $5',
       status: () => f(T('Mission: two hours (60 hands) and keep at least half your buy-in.\nHands {h} / 60', '미션: 두 시간(60판), 바이인의 절반 이상 지키기.\n{h} / 60판'), { h: last.rounds }),
       onHand: i => { last = i; if (i.stack < i.buy / 2) finish(false, T('Down half. Get up and buy Grace a coffee: that was the deal.', '절반을 잃었다. 일어나서 그레이스에게 커피를 사자. 그게 약속이었다.')); else if (i.rounds >= 60) finish(true, T('Sixty hands, more than half your chips. You folded like an adult.', '60판, 칩 절반 이상. 어른처럼 폴드했다.')); },
+    });
+  },
+  // ---- 5부
+  p5c1: (stage, back) => drillMission(stage, back, 'p5c1', [BAC_COUNT], { count: 12, mistakes: 1, seconds: 10, title: T('Count the hand · {n} / {t}', '손 세기 · {n} / {t}') }),
+  p5c2: (stage, back) => drillMission(stage, back, 'p5c2', [BAC_DRAW], { count: 15, mistakes: 1, seconds: 10, title: T('Drawing rules · {n} / {t}', '드로 규칙 · {n} / {t}') }),
+  // 39장: 로드를 보면서도 같은 금액을 뱅커에 30판
+  p5c3: (stage, back) => {
+    let hands = 0, unit = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p5c3'); result(stage, ok, text, back, () => RUNNERS.p5c3(stage, back)); };
+    void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before 30 hands.', '30판 전에 일어섰다.')); }, { ...LUMEN_MINI, buyins: [1000] }, {
+      status: () => f(T('Mission: 30 hands, the same bet on Banker every hand, whatever the road says.\nHands {h} / 30{u}', '미션: 로드가 뭐라 하든 30판 동안 매 판 뱅커에 같은 금액.\n{h} / 30판{u}'), { h: hands, u: unit ? ` · ${money(unit)}` : '' }),
+      onHand: i => {
+        const b = i.bets; const other = b.player + b.tie + b.dragon7 + b.panda8;
+        if (!unit) unit = b.banker;
+        if (other > 0 || b.banker !== unit) { finish(false, T('The road moved your hand. Same bet, same side, every hand: that is the whole mission.', '로드가 손을 움직였다. 같은 금액, 같은 쪽, 매 판: 미션은 그게 전부다.')); return; }
+        hands++;
+        if (hands >= 30) finish(true, f(T('Thirty hands, {u} on Banker each time. The longest streak you saw was just a streak.', '30판, 매번 뱅커에 {u}. 지켜본 가장 긴 연속은 그냥 연속이었다.'), { u: money(unit) }));
+      },
+    });
+  },
+  p5c4: (stage, back) => drillMission(stage, back, 'p5c4', [DT_BASICS], { count: 15, mistakes: 1, seconds: 12, title: T('Dragon Tiger payouts · {n} / {t}', '드래곤 타이거 정산 · {n} / {t}') }),
+  p5c5: (stage, back) => {
+    let hands = 0, banked = 0, fouls = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p5c5'); result(stage, ok, text, back, () => RUNNERS.p5c5(stage, back)); };
+    void paiGowTilesScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before 10 hands.', '10판 전에 일어섰다.')); }, {
+      status: () => f(T('Mission: 10 hands with no foul, and bank at least once (every other hand).\nHands {h} / 10 · banked {b} · foul attempts {x}', '미션: 파울 없이 10판, 최소 한 번 뱅커 잡기(두 판에 한 번 가능).\n{h} / 10판 · 뱅커 {b} · 파울 시도 {x}'), { h: hands, b: banked, x: fouls }),
+      onHand: i => {
+        hands++; fouls = i.fouls; if (i.banked) banked++;
+        if (hands >= 10) finish(fouls === 0 && banked > 0, fouls ? T('The dealer caught a foul. The high hand must not rank below the low hand.', '딜러가 파울을 잡았다. 높은 손이 낮은 손보다 낮으면 안 된다.')
+          : banked ? T('Ten hands, no foul, and you sat in Mei’s favorite chair: the bank.', '10판, 파울 없음, 그리고 메이가 좋아하는 자리, 뱅커에도 앉았다.') : T('You never banked. Mei’s whole lesson is the bank: try it on the second hand.', '뱅커를 한 번도 잡지 않았다. 메이의 수업은 뱅커가 전부다. 두 번째 판에 잡아 보자.'));
+      },
+    });
+  },
+  p5c6: (stage, back) => {
+    let rolls = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p5c6'); result(stage, ok, text, back, () => RUNNERS.p5c6(stage, back)); };
+    void sicBoScreen(stage, { cash: 500 }, () => { if (!ended) finish(false, T('You left before 30 rolls.', '30회 전에 일어섰다.')); }, {
+      status: () => f(T('Mission: 30 rolls, only Small or Big.\nRolls {r} / 30', '미션: 30회, 스몰이나 빅에만.\n{r} / 30회'), { r: rolls }),
+      onRoll: i => {
+        if (i.bets.some(b => b.bet.kind !== 'small' && b.bet.kind !== 'big')) { finish(false, T('A bright square caught you. Small and Big are 2.78%; everything else is 7.9% to 19%.', '밝은 칸에 걸렸다. 스몰·빅은 2.78%, 나머지는 7.9%~19%.')); return; }
+        rolls++;
+        if (rolls >= 30) finish(true, T('Thirty rolls on the cheapest squares. You watched the triples light up and kept your chips dark.', '가장 싼 칸에서 30회. 트리플이 빛나는 걸 보고도 칩은 어두운 칸에 두었다.'));
+      },
+    });
+  },
+  p5c7: (stage, back) => quizMission(stage, back, 'p5c7', () => {
+    const r = new Xoshiro128(cryptoSeed()); return makeTest(VIP_HOSTING, () => r.next()).slice(0, 6).concat([
+      { q: T('Mr. Lau arrives. Wei bows slightly. You…', '라우 선생님 도착. 웨이가 살짝 고개를 숙인다. 당신은?'), choices: [T('Bow a little, and let him speak first', '살짝 고개 숙이고 먼저 말씀하시게 한다'), T('Hand him a business card with one hand and start talking', '한 손으로 명함을 건네며 말을 시작한다'), T('Point to the salon with chopsticks', '젓가락으로 살롱을 가리킨다')], answer: 0, why: T('Wei’s rule: the guest speaks first.', '웨이의 규칙: 손님이 먼저 말한다.') },
+      { q: T('Which floor will Mr. Lau’s suite never be on?', '라우 선생님의 스위트가 절대 없을 층은?'), choices: [T('The 44th: the hotel skips it', '44층: 호텔에 없다'), T('The 8th', '8층'), T('The 28th', '28층')], answer: 0, why: T('Four sounds like death.', '4는 죽음과 소리가 같다.') },
+    ]);
+  }, { pass: 7, title: T('New Year prep · {n} / {t}', '설맞이 준비 · {n} / {t}') }),
+  p5c8: (stage, back) => drillMission(stage, back, 'p5c8', [SALON_PAY], { count: 12, mistakes: 1, seconds: 12, title: T('Squeeze salon · {n} / {t}', '스퀴즈 살롱 · {n} / {t}') }),
+  // 45장: $200, 판당 $25 뱅커, 20판
+  p5c9: (stage, back) => {
+    let hands = 0, longest = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p5c9'); result(stage, ok, text, back, () => RUNNERS.p5c9(stage, back)); };
+    void lumenBaccaratScreen(stage, { cash: 200 }, () => { if (!ended) finish(false, T('You stood up before 20 hands without hitting your stop.', '멈춤 선에 닿지 않았는데 20판 전에 일어섰다.')); }, { ...LUMEN_MINI, buyins: [200] }, {
+      status: () => f(T('Mission: $25 on Banker, every hand, 20 hands (or until the $200 is gone).\nHands {h} / 20 · longest streak {s}', '미션: 매 판 뱅커에 $25, 20판(또는 $200가 바닥날 때까지).\n{h} / 20판 · 가장 긴 연속 {s}'), { h: hands, s: longest }),
+      onHand: i => {
+        const b = i.bets;
+        if (b.banker !== 25 || b.player + b.tie + b.dragon7 + b.panda8 > 0) { finish(false, T('The plan was $25 on Banker. The streak talked, and you listened.', '계획은 뱅커에 $25였다. 연속이 말을 걸었고, 당신은 들었다.')); return; }
+        hands++; if (i.streak.side && i.streak.side !== 'tie') longest = Math.max(longest, i.streak.n);
+        if (hands >= 20) finish(true, f(T('Twenty hands, the same $25 every time. Longest streak: {s}. You stood up when you said you would.', '20판, 매번 같은 $25. 가장 긴 연속: {s}. 말한 때에 일어섰다.'), { s: longest }));
+      },
+      onLeave: i => { if (hands > 0 && i.rail < 25 && !ended) { finish(true, T('The $200 is gone and so are you: the stop worked exactly as planned.', '200달러가 바닥났고, 당신도 일어섰다. 멈춤 선이 계획대로 작동했다.')); return true; } },
     });
   },
   p4c8: (stage, back) => quizMission(stage, back, 'p4c8', () => {

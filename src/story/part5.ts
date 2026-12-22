@@ -10,8 +10,8 @@ import { Chapter } from './types';
 export const P5C1: Chapter = {
   id: 'p5c1', part: 5, no: 1,
   title: { en: 'Palazzo Lumen', ko: '팔라초 루멘' },
-  lessons: [],
-  mission: { en: 'Learn the baccarat layout: place 10 bets exactly where the guests ask.', ko: '바카라 레이아웃 익히기: 손님이 말하는 자리에 베팅 10개 정확히 놓기.' },
+  lessons: ['bac_count'],
+  mission: { en: 'Count 12 baccarat hands (last digit, naturals) with at most one mistake.', ko: '바카라 손 12개 세기(끝자리, 내추럴), 실수 1개 이하.' },
   lines: [
     { who: 'narr', bg: 'palazzo_exterior',
       en: 'Palazzo Lumen: two towers of white stone and gold glass, a lobby with a ceiling painted like dawn, and the quietest casino floor on the Strip.',
@@ -52,8 +52,8 @@ export const P5C1: Chapter = {
 export const P5C2: Chapter = {
   id: 'p5c2', part: 5, no: 2,
   title: { en: 'Punto Banco', ko: '푼토 반코' },
-  lessons: [],
-  mission: { en: 'Call 15 hands by the drawing rules: does Player draw, does Banker draw, who wins?', ko: '드로 규칙으로 15판 판정: 플레이어가 받나, 뱅커가 받나, 누가 이기나?' },
+  lessons: ['bac_draw', 'bac_bets'],
+  mission: { en: 'Call 15 hands by the drawing rules: does Banker draw? At most one mistake.', ko: '드로 규칙으로 15판 판정: 뱅커가 받나? 실수 1개 이하.' },
   lines: [
     { who: 'narr', bg: 'lumen_pit',
       en: 'The mini baccarat pit beside the salon. Lower limits, one dealer per table, cards dealt face up and never touched by the guests.',
@@ -95,8 +95,8 @@ export const P5C2: Chapter = {
 export const P5C3: Chapter = {
   id: 'p5c3', part: 5, no: 3,
   title: { en: 'The Road', ko: '로드' },
-  lessons: [],
-  mission: { en: 'Track one shoe on the Big Road, then bet flat on Banker through it without changing your bet.', ko: '한 슈를 빅 로드로 기록하고, 그동안 베팅 금액을 바꾸지 않고 뱅커에 같은 금액만 걸기.' },
+  lessons: ['bac_roads'],
+  mission: { en: 'Play 30 hands of mini baccarat with the roads on: the same bet on Banker every hand.', ko: '로드를 켠 미니 바카라 30판: 매 판 뱅커에 같은 금액.' },
   lines: [
     { who: 'narr', bg: 'lumen_pit', cg: 'CG-036',
       en: 'Above every baccarat table, a screen of red and blue circles. On the rail, little cards and golf pencils, free for anyone. Half the guests are filling them in like scientists.',
@@ -129,8 +129,8 @@ export const P5C3: Chapter = {
 export const P5C4: Chapter = {
   id: 'p5c4', part: 5, no: 4,
   title: { en: 'Dragon Tiger', ko: '드래곤 타이거' },
-  lessons: [],
-  mission: { en: 'Deal 20 rounds of Dragon Tiger and settle every tie correctly.', ko: '드래곤 타이거 20판 딜, 타이 정산을 전부 맞게.' },
+  lessons: ['dt_basics'],
+  mission: { en: 'Settle 15 Dragon Tiger bets (ties cost half) with at most one mistake.', ko: '드래곤 타이거 정산 15개(비기면 절반), 실수 1개 이하.' },
   lines: [
     { who: 'narr', bg: 'lumen_pit',
       en: 'A smaller table with a gold dragon on one side and a gold tiger on the other. The dealer deals one card to each. Higher card wins. The whole round takes about twenty-five seconds.',
@@ -160,8 +160,8 @@ export const P5C4: Chapter = {
 export const P5C5: Chapter = {
   id: 'p5c5', part: 5, no: 5,
   title: { en: 'Tiles', ko: '타일' },
-  lessons: [],
-  mission: { en: 'Set 10 pai gow tile hands without a foul, and bank at least once.', ko: '파이고우 타일 10판을 파울 없이 세팅하고, 최소 한 번 뱅커 잡기.' },
+  lessons: ['tiles_basics'],
+  mission: { en: 'Set 10 pai gow tile hands with no foul, and bank at least once.', ko: '파이고우 타일 10판을 파울 없이 세팅하고, 최소 한 번 뱅커 잡기.' },
   lines: [
     { who: 'narr', bg: 'lumen_tiles',
       en: 'At the back of the pit, a table with no cards at all: thirty-two ivory-colored tiles in a woodpile of eight stacks, three dice in a cup, and a woman of about sixty who has been sitting in seat five since before Lottie was born.',
@@ -197,8 +197,8 @@ export const P5C5: Chapter = {
 export const P5C6: Chapter = {
   id: 'p5c6', part: 5, no: 6,
   title: { en: 'Sic Bo', ko: '시크보' },
-  lessons: [],
-  mission: { en: 'Play 30 rolls of Sic Bo using only Small and Big, then name the edge of the brightest square.', ko: '시크보 30회를 스몰·빅으로만 걸고, 가장 밝게 빛나는 칸의 엣지 맞히기.' },
+  lessons: ['sicbo_basics'],
+  mission: { en: 'Play 30 rolls of Sic Bo betting only Small or Big.', ko: '시크보 30회를 스몰·빅으로만 걸기.' },
   lines: [
     { who: 'narr', bg: 'lumen_pit', sfx: 'dice_rattle',
       en: 'Three dice under a glass dome. When they settle, the winning squares on the table light up from below. Some squares light up a lot. Some light up once a night.',
@@ -231,8 +231,8 @@ export const P5C6: Chapter = {
 export const P5C7: Chapter = {
   id: 'p5c7', part: 5, no: 7,
   title: { en: 'Red Lanterns', ko: '붉은 등' },
-  lessons: [],
-  mission: { en: 'Prepare the salon for New Year: answer 8 hospitality and rebate questions.', ko: '설맞이 살롱 준비: 환대와 손실 할인 문제 8개.' },
+  lessons: ['vip_hosting'],
+  mission: { en: 'Prepare the salon for New Year: 8 hospitality and rebate questions, 7 to pass.', ko: '설맞이 살롱 준비: 환대와 손실 할인 문제 8개, 7개 이상.' },
   lines: [
     { who: 'narr', bg: 'palazzo_lobby', cg: 'CG-038', sfx: 'crowd_cheer',
       en: 'Lunar New Year. Two thousand red lanterns over the lobby, a lion dance at the door, oranges in silver bowls, and not a single room on the forty-fourth floor, because there is no forty-fourth floor.',
@@ -272,8 +272,8 @@ export const P5C7: Chapter = {
 export const P5C8: Chapter = {
   id: 'p5c8', part: 5, no: 8,
   title: { en: 'The Squeeze', ko: '스퀴즈' },
-  lessons: [],
-  mission: { en: 'Run the squeeze table for one shoe: every card to the right guest, every payout correct, no comment on the road.', ko: '스퀴즈 테이블 한 슈: 카드는 맞는 손님에게, 지급은 전부 맞게, 로드 얘기는 하지 않기.' },
+  lessons: ['salon_pay'],
+  mission: { en: 'Run the squeeze salon: 12 payouts and guest questions with at most one mistake.', ko: '스퀴즈 살롱 근무: 지급과 손님 질문 12개, 실수 1개 이하.' },
   lines: [
     { who: 'narr', bg: 'lumen_private', cg: 'CG-039',
       en: 'The private salon. One table, nine chairs, one guest. Daniel deals the cards face down and slides the Player cards to the guest with the highest Player bet. Tonight that is always Mr. Lau.',
@@ -317,8 +317,8 @@ export const P5C8: Chapter = {
 export const P5C9: Chapter = {
   id: 'p5c9', part: 5, no: 9,
   title: { en: 'Gambler’s Fallacy', ko: '도박사의 오류' },
-  lessons: [],
-  mission: { en: 'Sit at mini baccarat with $200 and a stop. Play through a long streak without chasing it, then stand up.', ko: '미니 바카라에 $200와 멈춤 선을 들고 앉기. 긴 연속을 쫓지 않고 치다가 일어서기.' },
+  lessons: ['gamblers_fallacy'],
+  mission: { en: 'Sit at mini baccarat with $200: $25 on Banker every hand for 20 hands, no matter what the road does.', ko: '$200로 미니 바카라: 로드가 어떻든 20판 동안 매 판 뱅커에 $25.' },
   lines: [
     { who: 'narr', bg: 'lumen_pit',
       en: 'Four in the morning, the last night of the holiday. Lottie’s shift is over. She changes out of the vest, takes two hundred dollars of her own, and sits down at a mini baccarat table as a guest.',

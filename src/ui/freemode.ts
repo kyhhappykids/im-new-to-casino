@@ -1,4 +1,4 @@
-// 자유 모드: 라스베이거스 카지노 8곳, 방마다 최소 베팅과 입장 문턱. 지갑은 따로 저장한다.
+// 자유 모드: 라스베이거스 카지노 11곳, 방마다 최소 베팅과 입장 문턱. 지갑은 따로 저장한다.
 // 니나의 40배 규칙을 켜면 "테이블 최소 × 40" (기계는 최대 베팅 한 판 × 40)이 있어야 앉는다. 끄면 한 판 베팅만 있으면 된다.
 import { LANTERN_RULES, SIX_FIVE_RULES } from '../games/blackjack';
 import { storage } from '../platform/storage';
@@ -12,6 +12,7 @@ import { bigSixScreen, bingoScreen, BURRO_LIVE_KENO, BURRO_VIDEO_KENO, kenoScree
 import { RULES_345 } from '../games/craps';
 import { pokerScreen } from './poker';
 import { PARADISE_FREEBET, PARADISE_POOL_BJ, PARADISE_S21, paiGowScreen, threeCardScreen, uthScreen } from './part4games';
+import { dragonTigerScreen, LUMEN_EZ, LUMEN_MINI, LUMEN_SALON, lumenBaccaratScreen, paiGowTilesScreen, sicBoScreen } from './part5games';
 import { BIG_TOP_STADIUM, rouletteScreen, RouletteVenue, SILVER_LANTERN_ROULETTE } from './roulette';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
@@ -124,6 +125,16 @@ export const CASINOS: Casino[] = [
     rooms: [
       { name: T('Poker room: $1/$2 No-Limit', '포커룸: $1/$2 노리밋'), min: 100, unit: 100, ruleUnit: 2.5, edge: 0, rake: true, rules: T('Rake 10% up to $5 · no flop, no drop', '레이크 10% 최대 $5 · 플랍 없으면 안 뗌'), launch: (s, w, b) => void pokerScreen(s, w, b, { logo: 'BELLE RIVIERA', header: 'BELLE RIVIERA POKER ROOM · $1/$2 NO-LIMIT HOLD’EM · RAKE 10% TO $5' }) },
       { name: T('Blackjack', '블랙잭'), min: 15, unit: 15, ruleUnit: 15, edge: 0.0043, rules: T('3:2 · S17 · 6 decks', '3:2 · S17 · 6덱'), launch: (s, w, b) => void blackjackScreen(s, w, b, BR_BJ) },
+    ] },
+  { id: 'palazzo_lumen', name: T('Palazzo Lumen', '팔라초 루멘'), area: T('The Strip · Asian games', '스트립 · 아시안 게임'),
+    blurb: T('White stone, gold glass, the quietest floor on the Strip. Baccarat salon, tiles and dice.', '흰 돌과 금빛 유리, 스트립에서 가장 조용한 플로어. 바카라 살롱, 타일, 주사위.'),
+    rooms: [
+      { name: T('Mini baccarat', '미니 바카라'), min: 25, unit: 25, ruleUnit: 25, edge: 0.0106, rules: T('8 decks · 5% commission · roads', '8덱 · 5% 커미션 · 로드'), launch: (s, w, b) => void lumenBaccaratScreen(s, w, b, LUMEN_MINI) },
+      { name: T('EZ Baccarat', 'EZ 바카라'), min: 25, unit: 25, ruleUnit: 25, edge: 0.0102, rules: T('No commission · Dragon 7 · Panda 8', '수수료 없음 · 드래곤 7 · 판다 8'), launch: (s, w, b) => void lumenBaccaratScreen(s, w, b, LUMEN_EZ) },
+      { name: T('Dragon Tiger', '드래곤 타이거'), min: 10, unit: 10, ruleUnit: 10, edge: 0.0373, rules: T('Tie takes half · Tie 11:1', '비기면 절반 · 타이 11:1'), launch: (s, w, b) => void dragonTigerScreen(s, w, b) },
+      { name: T('Sic Bo', '시크보'), min: 10, unit: 10, ruleUnit: 10, edge: 0.0278, rules: T('Small/Big 2.78% · triples 180:1', '스몰·빅 2.78% · 트리플 180:1'), launch: (s, w, b) => void sicBoScreen(s, w, b) },
+      { name: T('Pai gow tiles', '파이고우 타일'), min: 25, unit: 25, ruleUnit: 25, edge: 0.025, rules: T('32 tiles · bank every other hand', '타일 32개 · 두 판에 한 번 뱅커'), launch: (s, w, b) => void paiGowTilesScreen(s, w, b) },
+      { name: T('Lumen Salon: baccarat', '루멘 살롱: 바카라'), min: 100, unit: 100, ruleUnit: 100, edge: 0.0106, rules: T('High limit · squeeze', '하이리밋 · 스퀴즈'), launch: (s, w, b) => void lumenBaccaratScreen(s, w, b, LUMEN_SALON) },
     ] },
 ];
 const BR_BJ: BjVenue = { ...SILVER_LANTERN_BJ, header: 'BELLE RIVIERA · BLACKJACK $15–$2,000 · 6D S17 DAS 3:2', min: 15, max: 2000, buyins: [600, 800, 1000], house: { en: 'Belle Riviera', ko: '벨 리비에라' } };
