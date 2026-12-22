@@ -171,7 +171,7 @@ const UI = {
   pcList: T('Postcards: {a} sit down · {b} 30 minutes here · {c} leave ahead — all three: {m}', '엽서: {a} 앉기 · {b} 여기서 30분 · {c} 이기고 일어나기 — 셋 다: {m}'),
   prize: T('All three postcards from {c}: the host sends {m} in free play.', '{c}의 엽서 세 장 완성: 호스트가 프리 플레이 {m}를 보냈다.'),
   nextTier: T('{t} in {m} theo and {h} h: {p} (machine play counts 40%)', '{t}까지 띠오 {m}, {h}시간: {p} (기계 플레이는 40%만)'), topTier: T('Top tier. The host knows your name.', '최고 등급. 호스트가 이름을 안다.'),
-  redeem: T('Redeem {m} comps as free play', '콤프 {m}를 프리 플레이로'), needsTier: T('{t} card', '{t} 카드 필요'),
+  redeem: T('Redeem {m} comps as free play (must be bet once: you keep about 90%)', '콤프 {m}를 프리 플레이로 (한 번은 걸어야 한다: 약 90%가 남는다)'), needsTier: T('{t} card', '{t} 카드 필요'),
   brokeComps: T('Your wallet is empty, but your card has comps. The Players Club desk can turn them into free play.', '지갑은 비었지만 카드에 콤프가 있다. 플레이어스 클럽 데스크에서 프리 플레이로 바꿀 수 있다.'),
   storyLock: T('Opens when the story reaches Part {p}.', '스토리 {p}부에 닿으면 열린다.'),
   pending: T('Plus {m} saved from story missions', '스토리 미션으로 모은 {m}도 함께'),
@@ -232,6 +232,8 @@ export function storyPart(): number {
 }
 /** 콤프를 프리 플레이로: 동네 카지노처럼 콤프 달러를 크레딧으로. 레이팅이 정직하니(콤프 < 기대 손실) 돈 복사는 안 된다 */
 const REDEEM_MIN = 5;
+/** 프리 플레이는 현금이 아니다: 한 번은 걸어야 하고, 좋은 기계에서도 그동안 약 10%를 내준다 */
+const FREEPLAY_KEEP = 0.9;
 /** 카지노마다 엽서 세 장: 한 번 앉기, 그곳에서 30분, 이겨서 일어나기. 셋 다 모으면 작은 상금 */
 const POSTCARD_PRIZE = 50;
 let prizeMsg = '';
@@ -257,20 +259,20 @@ function lanternRooms(base: Room[]): Room[] {
   });
 }
 /** 여행 리허설: 돌아가며 나오는 브리프. 예산을 따로 떼어 두고, 그 돈을 다 잃으면 실패. 통과하면 콤프와 기록 */
-interface Brief { name: L; text: L; budget: number; hours: number; price: number; casinos?: string[]; minTable?: number; game?: { name: string; hours: number; label: L }; reward: number }
+interface Brief { name: L; text: L; budget: number; hours: number; price: number; casinos?: string[]; minTable?: number; game?: { name: string; hours: number; label: L }; reward: 'buffet' | 'show' }
 const BRIEFS: Brief[] = [
-  { name: T('Downtown weekend', '다운타운 주말'), text: T('Fremont Street only. $300 set aside, three hours, an average price under 1.5%.', '프리몬트 스트리트만. 따로 뗀 $300, 세 시간, 평균 가격 1.5% 미만.'), budget: 300, hours: 3, price: 0.015, casinos: ['silver_lantern', 'golden_spur', 'copper_corner'], reward: 40 },
-  { name: T('A night on the Strip', '스트립의 밤'), text: T('Strip casinos only, at tables with a $15 minimum or more. $600 set aside, three hours, an average price under 2%.', '스트립 카지노만, 최소 $15 이상 테이블에서. 따로 뗀 $600, 세 시간, 평균 가격 2% 미만.'), budget: 600, hours: 3, price: 0.02, casinos: ['aurelian', 'paradise', 'belle_riviera', 'palazzo_lumen', 'big_top'], minTable: 15, reward: 80 },
-  { name: T('The dice trip', '주사위 여행'), text: T('Any two casinos, at least an hour and a half of craps, $400 set aside, four hours in all, average price under 1%.', '아무 카지노 두 곳, 크랩스 최소 한 시간 반, 따로 뗀 $400, 모두 네 시간, 평균 가격 1% 미만.'), budget: 400, hours: 4, price: 0.01, game: { name: 'raps', hours: 1.5, label: T('craps', '크랩스') }, reward: 60 },
-  { name: T('Locals’ day', '현지인의 하루'), text: T('Desert Star, Lucky Burro and Riverbend only. $200 set aside, four hours, average price under 3%: bingo and keno count.', '데저트 스타, 러키 버로, 리버벤드만. 따로 뗀 $200, 네 시간, 평균 가격 3% 미만: 빙고와 키노도 친다.'), budget: 200, hours: 4, price: 0.03, casinos: ['desert_star', 'lucky_burro', 'riverbend'], reward: 40 },
+  { name: T('Downtown weekend', '다운타운 주말'), text: T('Fremont Street only. $300 set aside, three hours, an average price under 1.5%.', '프리몬트 스트리트만. 따로 뗀 $300, 세 시간, 평균 가격 1.5% 미만.'), budget: 300, hours: 3, price: 0.015, casinos: ['silver_lantern', 'golden_spur', 'copper_corner'], reward: 'buffet' },
+  { name: T('A night on the Strip', '스트립의 밤'), text: T('Strip casinos only, at tables with a $15 minimum or more. $600 set aside, three hours, an average price under 2%.', '스트립 카지노만, 최소 $15 이상 테이블에서. 따로 뗀 $600, 세 시간, 평균 가격 2% 미만.'), budget: 600, hours: 3, price: 0.02, casinos: ['aurelian', 'paradise', 'belle_riviera', 'palazzo_lumen', 'big_top'], minTable: 15, reward: 'show' },
+  { name: T('The dice trip', '주사위 여행'), text: T('Any two casinos, at least an hour and a half of craps, $400 set aside, four hours in all, average price under 1%.', '아무 카지노 두 곳, 크랩스 최소 한 시간 반, 따로 뗀 $400, 모두 네 시간, 평균 가격 1% 미만.'), budget: 400, hours: 4, price: 0.01, game: { name: 'raps', hours: 1.5, label: T('craps', '크랩스') }, reward: 'buffet' },
+  { name: T('Locals’ day', '현지인의 하루'), text: T('Desert Star, Lucky Burro and Riverbend only. $200 set aside, four hours, average price under 3%. Bingo and keno count toward the time, but keno’s 25–30% will sink the average.', '데저트 스타, 러키 버로, 리버벤드만. 따로 뗀 $200, 네 시간, 평균 가격 3% 미만. 빙고와 키노도 시간에는 들어가지만, 키노의 25~30%는 평균을 무너뜨린다.'), budget: 200, hours: 4, price: 0.03, casinos: ['desert_star', 'lucky_burro', 'riverbend'], reward: 'buffet' },
 ];
 function rehearsalPanel(stage: HTMLElement, st: FreeSave, redraw: () => void): HTMLElement {
   const box = el('div', 'rehearsal');
   const R = st.rehearsal; const card = st.card!;
   const trips = card.trips ?? []; const bestPh = trips.filter(t => t.ok).reduce((a, t) => Math.min(a, t.ph), Infinity);
   if (!R) {
-    const bi = trips.length % BRIEFS.length; const B = BRIEFS[bi];
-    box.append(el('b', '', f(T('Trip rehearsal: {n}', '여행 리허설: {n}'), { n: tr(B.name) })), el('span', '', tr(B.text) + ' ' + f(T('Pass: +{c} comps.', '통과: 콤프 +{c}.'), { c: money(B.reward) }) + (bestPh < Infinity ? ' ' + f(T('Your cheapest passed trip: {p}/hour.', '가장 싸게 통과한 여행: 시간당 {p}.'), { p: money(r2(bestPh)) }) : '')));
+    const bi = trips.filter(t => t.ok).length % BRIEFS.length; const B = BRIEFS[bi]; // 통과해야 다음 브리프로: 실패한 여행은 다시 해 볼 수 있다
+    box.append(el('b', '', f(T('Trip rehearsal: {n}', '여행 리허설: {n}'), { n: tr(B.name) })), el('span', '', tr(B.text) + ' ' + f(T('Pass: {c} on the house.', '통과: {c} 무료.'), { c: tr(SHOP.find(x => x.id === B.reward)!.name) }) + (bestPh < Infinity ? ' ' + f(T('Your cheapest passed trip: {p}/hour.', '가장 싸게 통과한 여행: 시간당 {p}.'), { p: money(r2(bestPh)) }) : '')));
     const b = el('button', 'btn small gold', tr(T('Start', '시작'))); b.disabled = st.cash < B.budget; b.title = b.disabled ? f(T('Needs {m} in the wallet', '지갑에 {m} 필요'), { m: money(B.budget) }) : '';
     b.onclick = () => { st.rehearsal = { brief: bi, cash0: st.cash, minutes: 0, handle: 0, expected: 0, result: 0, casinos: [], games: {} }; save(st); redraw(); }; box.append(b);
     return box;
@@ -278,13 +280,14 @@ function rehearsalPanel(stage: HTMLElement, st: FreeSave, redraw: () => void): H
   const B = BRIEFS[R.brief] ?? BRIEFS[0];
   const price = R.handle ? R.expected / R.handle : 0;
   const gameH = B.game ? Object.entries(R.games).filter(([k]) => k.includes(B.game!.name)).reduce((a, [, m]) => a + m, 0) / 60 : 0;
-  const broke = st.cash < R.cash0 - B.budget;
+  const broke = st.cash - Math.max(0, R.cash0 - B.budget) < 1; // 따로 뗀 예산을 다 썼다
   const ok = { c: B.casinos ? R.casinos.length >= 1 : R.casinos.length >= 2, h: R.minutes / 60 >= B.hours, p: R.handle > 0 && price < B.price, g: !B.game || gameH >= B.game.hours, m: !broke };
   const mark = (x: boolean) => (x ? '✓' : '·');
   box.append(el('b', '', f(T('Rehearsal: {n}', '리허설: {n}'), { n: tr(B.name) })),
     el('span', '', [f(T('{a} hours {h}/{H}', '{a} 시간 {h}/{H}'), { a: mark(ok.h), h: (R.minutes / 60).toFixed(1), H: B.hours }), f(T('{a} price {p}% (under {P}%)', '{a} 가격 {p}% ({P}% 미만)'), { a: mark(ok.p), p: (price * 100).toFixed(2), P: (B.price * 100).toFixed(1) }),
       B.game ? f(T('{a} {g} {x}/{X} h', '{a} {g} {x}/{X}시간'), { a: mark(ok.g), g: tr(B.game.label), x: gameH.toFixed(1), X: B.game.hours }) : '', f(T('{a} casinos {c}', '{a} 카지노 {c}'), { a: mark(ok.c), c: R.casinos.length }),
       f(T('{a} budget left {b}', '{a} 남은 예산 {b}'), { a: mark(ok.m), b: money(r2(Math.max(0, st.cash - (R.cash0 - B.budget)))) }), R.outside ? f(T('({m} min outside the brief did not count)', '(브리프 밖 {m}분은 안 셈)'), { m: Math.round(R.outside) }) : ''].filter(Boolean).join(' · ')));
+  if (broke) box.append(el('div', 'freenote broke', tr(T('The money you set aside is gone. The napkin says the trip is over: end it here. The rest of your wallet stays in the safe.', '따로 뗀 돈이 다 떨어졌다. 냅킨은 여행이 끝났다고 한다: 여기서 끝내자. 나머지 지갑은 금고에 있다.'))));
   const end = el('button', 'btn small gold', tr(T('End the trip', '여행 끝내기')));
   end.onclick = () => {
     const pass = ok.c && ok.h && ok.p && ok.g && ok.m;
@@ -297,8 +300,8 @@ function rehearsalPanel(stage: HTMLElement, st: FreeSave, redraw: () => void): H
     L2(T('Average price', '평균 가격'), (price * 100).toFixed(2) + '%'); L2(T('Price per hour', '시간당 가격'), money(r2(ph)));
     L2(T('What actually happened', '실제 결과'), (R.result >= 0 ? '+' : '−') + money(r2(Math.abs(R.result))));
     L2(T('Luck', '운'), (R.result + R.expected >= 0 ? '+' : '−') + money(r2(Math.abs(R.result + R.expected))));
-    p.append(el('p', pass ? 'reward' : 'freenote', pass ? f(T('Rehearsal passed: +{c} comps on your card. You know what this trip costs before you take it.', '리허설 통과: 카드에 콤프 +{c}. 떠나기 전에 이 여행의 가격을 안다.'), { c: money(B.reward) }) : tr(broke ? T('The budget you set aside ran out. In real life that is the moment to go to dinner.', '따로 뗀 예산이 다 떨어졌다. 실제라면 저녁 먹으러 갈 때다.') : T('Not quite the trip in the brief. The receipt shows where the money went.', '브리프의 여행은 아니었다. 영수증이 돈이 어디로 갔는지 보여 준다.'))));
-    if (pass) { card.comps += B.reward; if (!card.stamps.includes('rehearsal')) card.stamps.push('rehearsal'); }
+    p.append(el('p', pass ? 'reward' : 'freenote', pass ? f(T('Rehearsal passed: {c} on the house. You know what this trip costs before you take it.', '리허설 통과: {c} 무료. 떠나기 전에 이 여행의 가격을 안다.'), { c: tr(SHOP.find(x => x.id === B.reward)!.name) }) : tr(broke ? T('The budget you set aside ran out. In real life that is the moment to go to dinner.', '따로 뗀 예산이 다 떨어졌다. 실제라면 저녁 먹으러 갈 때다.') : T('Not quite the trip in the brief. The receipt shows where the money went.', '브리프의 여행은 아니었다. 영수증이 돈이 어디로 갔는지 보여 준다.'))));
+    if (pass) { card.stamps.push(B.reward); if (!card.stamps.includes('rehearsal')) card.stamps.push('rehearsal'); }
     (card.trips ??= []).push({ b: R.brief, ok: pass, ph: r2(ph) });
     st.rehearsal = undefined; save(st);
     p.append(button(tr(T('Close', '닫기')), 'gold', () => { m.remove(); redraw(); })); m.append(p); stage.querySelector('.screen')?.append(m);
@@ -390,7 +393,9 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
     for (const r of openCasino.id === 'silver_lantern' ? lanternRooms(openCasino.rooms) : openCasino.rooms) {
       const need = threshold(r, st.rule40);
       const tierOk = (r.tier ?? 0) <= tier; const partOk = (r.part ?? 0) <= storyPart();
-      const ok = st.cash >= need && tierOk && partOk;
+      const RBr = st.rehearsal ? BRIEFS[st.rehearsal.brief] ?? BRIEFS[0] : null;
+      const avail = st.rehearsal && RBr ? st.cash - Math.max(0, st.rehearsal.cash0 - RBr.budget) : st.cash;
+      const ok = avail >= need && tierOk && partOk;
       const b = el('button', 'room' + (ok ? '' : ' locked')) as HTMLButtonElement;
       b.append(el('span', 'rn', tr(r.name)), el('span', 'rr', r.rake || r.variable ? `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })}` : `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })} · ${f(UI.edge, { e: (r.edge * 100).toFixed(2) })}`));
       if (!partOk) b.append(el('span', 'need', f(UI.storyLock, { p: r.part! })));
@@ -399,11 +404,14 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
       b.disabled = !ok;
       b.onclick = () => {
         sfx('ui_click');
-        const wallet = { cash: st.cash };
+        // 리허설 중에는 따로 뗀 예산만 들고 앉는다: 나머지는 금고에 (예산이 다 떨어지면 그 자리에서 끝)
+        const RB = st.rehearsal ? BRIEFS[st.rehearsal.brief] ?? BRIEFS[0] : null;
+        const aside = st.rehearsal && RB ? Math.min(st.cash, Math.max(0, st.rehearsal.cash0 - RB.budget)) : 0;
+        const wallet = { cash: st.cash - aside };
         // 테이블에서 앱을 닫으면: 지갑 + 레일의 칩을 저장한다 (판에 걸려 있던 칩은 잃은 것으로). 닫았다 열어서 손실을 지울 수 없다
         liveRail.get = null; const t0 = Date.now(), cash0 = st.cash;
         atTable = () => {
-          const now = Math.round((wallet.cash + (liveRail.get?.() ?? 0)) * 100) / 100;
+          const now = Math.round((wallet.cash + aside + (liveRail.get?.() ?? 0)) * 100) / 100;
           // 닫힌 세션도 카드에 남긴다: 앉아 있던 시간과 결과 (레이팅 슬립이 없으니 띠오·콤프는 0)
           if (sessionSink.fn && Date.now() - t0 > 60000) { sessionSink.fn({ theo: 0, comp: 0, minutes: Math.min(240, (Date.now() - t0) / 60000), result: now - cash0, handle: 0 }); }
           st.cash = now; save(st); atTable = null;
@@ -415,7 +423,7 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
             else { R.minutes += log.minutes; R.handle += log.handle; R.expected += log.expected ?? log.theo; R.result += log.result; R.games[r.name.en.toLowerCase()] = (R.games[r.name.en.toLowerCase()] ?? 0) + log.minutes; if (log.minutes >= 5 && !R.casinos.includes(openCasino.id)) R.casinos.push(openCasino.id); } } if (log.minutes < 5) { c.comps += Math.max(0, log.comp); c.net += log.result; return; } // 5분도 안 앉은 건 세션·엽서로 세지 않는다
           const v = ((c.visits ??= {})[openCasino.id] ??= { s: 0, m: 0, up: 0 }); v.s++; v.m += log.minutes; if (log.result > 0) v.up++;
           if (!v.prize && postcards(v) === 3) { v.prize = true; prizeMsg = f(UI.prize, { c: tr(openCasino.name), m: money(POSTCARD_PRIZE) }); } const th = Math.max(0, log.theo); c.theo += th; c.qTheo += log.machine ? th * 0.4 : th; /* 기계 띠오는 등급 자격에 40%만: 빠른 스핀으로 등급을 사지 못하게 */ c.comps += Math.max(0, log.comp) * TIERS[tierOf(c)].comp; c.minutes += log.minutes; c.qMin += log.minutes; c.sessions++; c.net += log.result; c.best = Math.max(c.best, log.result); };
-        r.launch(stage, wallet, () => { sessionSink.fn = null; atTable = null; liveRail.get = null; st.cash = Math.round((wallet.cash + (prizeMsg ? POSTCARD_PRIZE : 0)) * 100) / 100; save(st); const pm = prizeMsg; prizeMsg = ''; freeMode(stage, onBack, openCasino.id); if (pm) { const n = el('div', 'reward prize', pm); stage.querySelector('.screen')?.prepend(n); sfx('mission_pass'); } });
+        r.launch(stage, wallet, () => { sessionSink.fn = null; atTable = null; liveRail.get = null; st.cash = Math.round((wallet.cash + aside + (prizeMsg ? POSTCARD_PRIZE : 0)) * 100) / 100; save(st); const pm = prizeMsg; prizeMsg = ''; freeMode(stage, onBack, openCasino.id); if (pm) { const n = el('div', 'reward prize', pm); stage.querySelector('.screen')?.prepend(n); sfx('mission_pass'); } });
       };
       rooms.append(b);
     }
@@ -471,7 +479,7 @@ function clubDesk(stage: HTMLElement, st: FreeSave, back: () => void) {
   }
   const fp = el('button', 'btn', f(UI.redeem, { m: money(Math.floor(card.comps)) })) as HTMLButtonElement;
   fp.disabled = card.comps < REDEEM_MIN;
-  fp.onclick = () => { const n = Math.floor(card.comps); card.comps -= n; st.cash += n; save(st); sfx('coin_shower'); m.remove(); back(); };
+  fp.onclick = () => { const n = Math.floor(card.comps); card.comps -= n; st.cash += Math.round(n * FREEPLAY_KEEP * 100) / 100; save(st); sfx('coin_shower'); m.remove(); back(); };
   list.append(fp);
   const close = el('button', 'btn', tr(UI.back)); close.onclick = () => { m.remove(); back(); };
   p.append(list, say, close); m.append(p); stage.querySelector('.screen')?.append(m);

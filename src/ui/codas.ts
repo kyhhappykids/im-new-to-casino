@@ -54,7 +54,7 @@ export const CODAS: Record<string, L | { who: string; text: L }> = {
   p6c4: { who: 'joy', text: T('“A camera down is a report, not a secret. Screen nineteen is back, and so is my coffee.”', '“카메라 고장은 보고할 일이지 숨길 일이 아니에요. 19번 화면이 돌아왔고, 내 커피도요.”') },
   p6c5: T('“You watched the hands, not the drink. That’s the whole trick, and you didn’t fall for it.”', '“음료 말고 손을 봤어요. 그게 수법의 전부고, 안 넘어갔네요.”'),
   p6c6: T('“Clean file. I don’t say that often, Miss Ashford.”', '“깨끗한 서류예요. 자주 하는 말 아니에요, 애시퍼드 양.”'),
-  p6c7: { who: 'nina', text: T('“Five to nothing. Grandpa Sal sat in that room in 1987 and got four to one. Don’t tell him I said that.”', '“5 대 0. 살 할아버지가 1987년에 그 방에서 4 대 1을 받았어. 내가 이 말 했다고 하지 마.”') },
+  p6c7: { who: 'nina', text: T('“Five to nothing. Grandpa Sal sat in that room in 1987 and got four to one. He’d have hated that I said it.”', '“5 대 0. 살 할아버지가 1987년에 그 방에서 4 대 1을 받았어. 내가 이 말 한 걸 아셨으면 싫어하셨을 거야.”') },
   p6c8: T('“The doors are open, the prices are on the wall, and the tea is still hot. Good evening, Miss Ashford.”', '“문은 열렸고, 가격은 벽에 있고, 차는 아직 따뜻하네요. 좋은 저녁입니다, 애시퍼드 양.”'),
   p6c9: T('“One quarter in the green. Don’t frame it. Run the next one.”', '“한 분기 흑자. 액자에 넣지 마. 다음 분기 돌려.”'),
   p7c1: T('“You can price a comp now. Most players never ask what their dinner cost them.”', '“이제 콤프에 값을 매길 수 있군요. 대부분은 저녁이 얼마였는지 묻지도 않죠.”'),

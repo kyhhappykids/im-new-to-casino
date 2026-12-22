@@ -39,7 +39,7 @@ import { CHAPTERS, NAMES } from '../story';
 import { SPEAKER_NUM } from './speakers';
 import { answerFx, missionFx } from './juice';
 import { CODAS } from './codas';
-import { clearFlag, setFlag } from './flags';
+import { clearFlag, flag, setFlag } from './flags';
 import { SCENES } from './scenedefs';
 
 const T = (en: string, ko: string): L => ({ en, ko });
@@ -79,7 +79,7 @@ function result(stage: HTMLElement, ok: boolean, text: Txt, back: () => void, re
   justEarned = 0;
   const row = el('div', 'row');
   if (!ok) { const r = el('button', 'btn gold', tr(T('Try again', '다시 하기'))); r.onclick = retry; row.append(r); }
-  const b = el('button', ok ? 'btn gold big' : 'btn', ok ? tr(T('Continue', '계속')) : tr(T('Back', '돌아가기'))); b.onclick = back;
+  const b = el('button', ok ? 'btn gold big' : 'btn', ok ? tr(T('Continue', '계속')) : midChapter ? tr(T('Continue the story (retry later)', '이야기 계속 (나중에 다시)')) : tr(T('Back', '돌아가기'))); b.onclick = back;
   row.append(b); s.append(row);
   missionFx(s, ok);
 }
@@ -88,7 +88,7 @@ export function hasMission(chapterId: string) { return chapterId in RUNNERS; }
 
 /** 문제 화면을 장면처럼: 이 장의 배경과, 가장 많이 말한 사람(로티 빼고)이 묻는다 */
 let scene: { bg: string; who: string; name: L } | null = null;
-let curChapter = '';
+let curChapter = ''; let midChapter = false;
 function sceneOf(chapterId: string) {
   const ch = CHAPTERS.find(c => c.id === chapterId); if (!ch) return null;
   let bg = ''; const cnt = new Map<string, number>();
@@ -107,8 +107,8 @@ function dress(s: HTMLElement, face = 'neutral') {
   s.classList.add('dressed'); s.prepend(img);
   const tag = el('div', 'qwho', tr(scene.name)); s.prepend(tag);
 }
-export function startMission(stage: HTMLElement, chapterId: string, back: () => void) {
-  coachMode.after = true; scene = sceneOf(chapterId); curChapter = chapterId; temptPending = false; setBuyinNote(null);
+export function startMission(stage: HTMLElement, chapterId: string, back: () => void, mid = false) {
+  midChapter = mid; coachMode.after = true; scene = sceneOf(chapterId); curChapter = chapterId; temptPending = false; setBuyinNote(null);
   RUNNERS[chapterId]?.(stage, () => { coachMode.after = false; setBuyinNote(null); back(); });
 }
 
@@ -1076,6 +1076,8 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
   const m: Record<string, number> = Object.fromEntries(def.meters.map(x => [x.key, x.start]));
   let k = 0, timer = 0; const picks = new Map<string, string | number>();
   const retry = () => sceneMission(stage, back, id, def);
+  // 중간에 그만두거나 규칙을 어기면: 이야기는 실패 쪽으로 이어진다 (이미 통과한 적이 있으면 그대로)
+  const markFail = () => { if (flag('scene_' + id) !== 'ok') setFlag('scene_' + id, 'fail'); };
   const nameOf = (who: string) => who === 'narr' ? '' : tr((NAMES as Record<string, L>)[who] ?? { en: who, ko: who });
   function frame(who: string, face = 'neutral') {
     stage.innerHTML = '';
@@ -1107,7 +1109,7 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
     const rng = new Xoshiro128(cryptoSeed());
     const order = b.options.map((_, i) => i).sort(() => rng.next() - 0.5);
     let left = b.seconds ?? 0; const clock = el('div', 'stimer');
-    if (left) { clock.textContent = f(T('{s}s', '{s}초'), { s: left }); s.append(clock); timer = window.setInterval(() => { left--; clock.textContent = f(T('{s}s', '{s}초'), { s: left }); if (left <= 0) pick(b.options.length - 1); }, 1000); }
+    if (left) { clock.textContent = f(T('{s}s', '{s}초'), { s: left }); s.append(clock, el('div', 'stimeout', f(T('No answer in time = “{o}”', '시간 안에 못 고르면 = “{o}”'), { o: tr(b.options[b.options.length - 1].label) }))); timer = window.setInterval(() => { left--; clock.textContent = f(T('{s}s', '{s}초'), { s: left }); if (left <= 0) pick(b.options.length - 1); }, 1000); }
     const pick = (i: number) => {
       clearInterval(timer);
       const o = b.options[i];
@@ -1115,7 +1117,7 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
       if (o.flag) picks.set(o.flag[0], o.flag[1]);
       const fx = Object.entries(o.fx).filter(([, d]) => d).map(([key, d]) => `${tr(def.meters.find(x => x.key === key)?.label ?? { en: key, ko: key })} ${d > 0 ? '+' : ''}${d}`).join(' · ');
       sfx(Object.values(o.fx).reduce((a, d) => a + d, 0) >= 0 ? 'chip_bet' : 'lose_soft', 0.5);
-      if (o.foul) { result(stage, false, o.foul, back, retry, 'narr'); return; }
+      if (o.foul) { markFail(); result(stage, false, o.foul, back, retry, 'narr'); return; }
       const s2 = frame(o.who ?? b.who, Object.values(o.fx).reduce((a, d) => a + d, 0) >= 0 ? 'smile' : 'serious');
       const rb = el('div', 'textbox stext'); const w = o.who ?? b.who;
       if (w !== 'narr') rb.append(el('div', 'name', nameOf(w)));
@@ -1125,7 +1127,7 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
       const nb = el('button', 'btn gold snext', tr(k + 1 < def.beats.length ? T('Next', '다음') : T('See how it went', '결과 보기'))); nb.onclick = () => { k++; show(); }; s2.append(nb);
     };
     for (const i of order) { const bt = el('button', 'btn option', tr(b.options[i].label)); bt.onclick = () => pick(i); opts.append(bt); }
-    const stop = el('button', 'btn small sstop', tr(T('Stop', '그만하기'))); stop.onclick = () => { clearInterval(timer); back(); }; s.append(stop);
+    const stop = el('button', 'btn small sstop', tr(T('Stop', '그만하기'))); stop.onclick = () => { clearInterval(timer); markFail(); back(); }; s.append(stop);
   }
   show();
 }

@@ -293,6 +293,8 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     for (const o of outs) {
       net += o.net;
       const stillUp = table.bets.includes(o.bet);
+      // 이기고도 그대로 남는 베팅(플레이스·바이·레이·하드웨이)은 다시 건 것과 같다: 건 돈에 다시 센다 (피트도 결정마다 레이팅한다)
+      if (o.result === 'win' && stillUp) stats.handle += o.bet.amount;
       if (o.result === 'win') rail += o.net + (stillUp ? 0 : o.bet.amount + (o.bet.odds ?? 0));
       else if (o.result === 'push' && !stillUp) rail += o.bet.amount;
       if (o.returned) rail += o.returned;

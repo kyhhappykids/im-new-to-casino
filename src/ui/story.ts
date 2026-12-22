@@ -98,7 +98,7 @@ export function continueStory(stage: HTMLElement, onBack: () => void) {
   const ch = (p && CHAPTERS.find(c => c.id === p.id)) || CHAPTERS.find(c => !done.includes(c.id)) || CHAPTERS[CHAPTERS.length - 1];
   reader(stage, ch, () => storyMenu(stage, onBack), p && p.id === ch.id ? p.i : 0);
 }
-export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, startAt = 0) {
+export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, startAt = 0, resume = false) {
   stage.innerHTML = '';
   const s = el('div', 'screen reader'); stage.append(s);
   const bgImg = el('img', 'bg') as HTMLImageElement; const cgImg = el('img', 'cg') as HTMLImageElement;
@@ -208,7 +208,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
       played.add(i);
       if (!missionDone(ch.id)) {
         window.removeEventListener('keydown', key); savePlace(ch.id, i);
-        startMission(stage, ch.id, () => { savePlace(ch.id, i + 1); reader(stage, ch, onDone, i + 1); });
+        startMission(stage, ch.id, () => { savePlace(ch.id, i + 1); reader(stage, ch, onDone, i + 1, true); }, true);
         return;
       }
     }
@@ -238,6 +238,8 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
     if (e.key === 'Escape') { window.removeEventListener('keydown', key); clearTimeout(autoT); onDone(); } // 자리는 저장돼 있다: 타이틀의 “이어 하기”
   };
   window.addEventListener('keydown', key);
+  // 장 한가운데 미션에서 돌아왔으면 장 카드 없이 바로 이어 읽는다
+  if (resume) { cardUp = false; card.remove(); if (i < 0) i = 0; show(); }
 }
 
 /**

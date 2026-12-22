@@ -76,8 +76,8 @@ export const SCENES: Record<string, SceneDef> = {
       { who: 'joy', seconds: 25, text: T('“It’s eleven at night. Table three’s camera has been black for nine days. Enforcement’s after-hours line is open. If you call, it goes on the record tonight. If you wait for the repair, maybe nobody ever knows.”', '“밤 11시예요. 3번 테이블 카메라가 9일째 꺼져 있어요. 집행국 야간 번호는 열려 있고요. 지금 전화하면 오늘 밤 기록에 남아요. 수리를 기다리면, 어쩌면 아무도 모를 수도.”'),
         options: [
           { label: T('Call Enforcement now and report it yourself', '지금 집행국에 전화해 직접 신고한다'), fx: { comp: 30 }, reply: T('The agent on duty takes the details, the table number, the dates. “Get coverage on that table tonight and call us when it’s fixed.” It takes six minutes. It feels like an hour.', '근무 요원이 내용과 테이블 번호, 날짜를 받아 적는다. “오늘 밤 그 테이블에 대체 감시를 붙이고, 고치면 연락 주세요.” 6분 걸린다. 한 시간 같다.'), who: 'joy', flag: ['selfreport', 1] },
-          { label: T('Email the Board first thing tomorrow with the repair quote attached', '내일 아침 첫 시간에 수리 견적을 붙여 보드에 이메일을 보낸다'), fx: { comp: 12 }, reply: T('Better than nothing, and in writing. Joy: “The rule says immediately. Tomorrow at nine is ten more hours of a live table with no picture.”', '아무것도 안 하는 것보단 낫고, 서면이다. 조이: “규정은 ‘즉시’예요. 내일 9시면 사진 없는 테이블이 열 시간 더 도는 거예요.”'), who: 'joy' },
-          { label: T('Close table three until the camera is fixed and report it then', '카메라를 고칠 때까지 3번 테이블을 닫고 그때 신고한다'), fx: { comp: 5, cash: -2 }, reply: T('That is what Nina did, nine days ago. Closing the table helps; it does not replace the report. Joy writes the time in the log without a word.', '9일 전에 니나가 한 일이다. 테이블을 닫는 건 도움이 되지만 신고를 대신하지 않는다. 조이가 말없이 시간을 기록에 적는다.'), who: 'joy' },
+          { label: T('Email the Board first thing tomorrow with the repair quote attached', '내일 아침 첫 시간에 수리 견적을 붙여 보드에 이메일을 보낸다'), fx: { comp: 12 }, flag: ['selfreport', 'email'], reply: T('Better than nothing, and in writing. Joy: “The rule says immediately. Tomorrow at nine is ten more hours of a live table with no picture.”', '아무것도 안 하는 것보단 낫고, 서면이다. 조이: “규정은 ‘즉시’예요. 내일 9시면 사진 없는 테이블이 열 시간 더 도는 거예요.”'), who: 'joy' },
+          { label: T('Close table three until the camera is fixed and report it then', '카메라를 고칠 때까지 3번 테이블을 닫고 그때 신고한다'), fx: { comp: 5, cash: -2 }, flag: ['selfreport', 'late'], reply: T('That is what Nina did, nine days ago. Closing the table helps; it does not replace the report. Joy writes the time in the log without a word.', '9일 전에 니나가 한 일이다. 테이블을 닫는 건 도움이 되지만 신고를 대신하지 않는다. 조이가 말없이 시간을 기록에 적는다.'), who: 'joy' },
         ] },
       { who: 'joy', text: T('“Friday night is our best night, and table three is our busiest table. Until the camera works, it needs other coverage. Your options.”', '“금요일 밤은 우리 최고의 밤이고 3번은 가장 바쁜 테이블이에요. 카메라가 될 때까지 다른 감시가 필요해요. 방법은요.”'),
         options: [
@@ -100,13 +100,13 @@ export const SCENES: Record<string, SceneDef> = {
 
   // 51장 감독관: 케이지의 금요일 밤
   p6c6: {
-    meters: [{ key: 'comp', label: T('Compliance', '준법'), start: 40 }, { key: 'cash', label: T('Monthly cost ($k)', '월 비용 ($k)'), start: 8 }],
+    meters: [{ key: 'comp', label: T('Compliance', '준법'), start: 40 }, { key: 'cash', label: T('Monthly room in the budget ($k)', '월 예산 여유 ($k)'), start: 4 }],
     beats: [
       { who: 'carmen', seconds: 30, text: T('Friday, 1 a.m., window two. Mr. Hollis again: “Fifty-five hundred, please.” The shared log shows he cashed out sixty-two hundred at window one at nine. Same gaming day.', '금요일 새벽 1시, 2번 창구. 또 홀리스 씨: “5,500 부탁해요.” 공유 기록을 보니 9시에 1번 창구에서 6,200을 바꿨다. 같은 게이밍 데이.'),
         options: [
           { label: T('Ask for his ID first, then pay and file the CTR on the total', '먼저 신분증을 받고, 지급한 뒤 합계로 CTR을 낸다'), fx: { comp: 25 }, reply: T('He grumbles and hands over his license. Carmen enters it, pays, and the CTR goes in for eleven thousand seven hundred. Four minutes.', '투덜대며 면허증을 건넨다. 카르멘이 입력하고 지급하고, CTR은 11,700으로 들어간다. 4분.'), who: 'carmen' },
-          { label: T('Pay him now and file the CTR in the morning from the log', '지금 지급하고 아침에 기록을 보고 CTR을 낸다'), fx: { comp: 8 }, reply: T('The report gets filed, but without the ID you were supposed to verify before the cash left the window. Helen would call that half a report.', '보고는 들어가지만, 현금이 창구를 떠나기 전에 확인했어야 할 신분증이 없다. 헬렌이라면 반쪽 보고라고 할 것이다.'), who: 'carmen' },
           { label: T('Pay only forty-five hundred so the night stays under ten thousand', '오늘 밤 1만 달러 아래가 되게 4,500만 지급한다'), fx: { comp: 0 }, reply: T('', ''), foul: T('Helping a customer stay under the threshold is structuring, by the casino. Over $10,000 in a gaming day gets a CTR, whatever the windows. Try the night again.', '손님이 기준 아래에 머물게 돕는 건 카지노가 하는 구조화다. 게이밍 데이에 1만 달러를 넘으면 창구와 상관없이 CTR. 밤을 다시 해 보자.') },
+          { label: T('Pay him now and file the CTR in the morning from the log', '지금 지급하고 아침에 기록을 보고 CTR을 낸다'), fx: { comp: -10 }, reply: T('The report gets filed, but without the ID you were supposed to verify before the cash left the window. The rule is ID before the transaction is concluded; Helen would call this half a report.', '보고는 들어가지만, 현금이 창구를 떠나기 전에 확인했어야 할 신분증이 없다. 규정은 거래가 끝나기 전에 신분증이다. 헬렌이라면 반쪽 보고라고 할 것이다.'), who: 'carmen' },
         ] },
       { who: 'carmen', text: T('A different regular, at the counter, quietly: “Fourteen thousand in chips. Do it as seven now and seven tomorrow, would you? I hate paperwork.”', '다른 단골이 카운터에서 조용히: “칩 1만 4천이요. 오늘 7천, 내일 7천으로 해 주시겠어요? 서류가 싫어서.”'),
         options: [
@@ -116,13 +116,13 @@ export const SCENES: Record<string, SceneDef> = {
         ] },
       { who: 'helen', text: T('“Your corrective plan says a night supervisor. That is sixty-five hundred a month. Some small houses cross-train two cashiers and share one log instead. Either can satisfy the Board if it works. Which is yours?”', '“시정 계획에 야간 감독자가 있네요. 월 6,500이죠. 작은 업장 중에는 대신 케이지 직원 둘을 교차 교육하고 기록 하나를 공유하는 곳도 있어요. 제대로 돌아가면 어느 쪽이든 보드는 받아들입니다. 어느 쪽인가요?”'),
         options: [
-          { label: T('A full-time night supervisor on every shift', '모든 교대에 상근 야간 감독자'), fx: { comp: 15, cash: -6.5 }, reply: T('“The most expensive answer, and the easiest to audit.” Nina winces at the number and signs.', '“가장 비싼 답이고, 감사하기 가장 쉬운 답이죠.” 니나가 숫자에 움찔하고 서명한다.'), who: 'helen' },
+          { label: T('A full-time night supervisor on every shift', '모든 교대에 상근 야간 감독자'), fx: { comp: 15, cash: -6.5 }, reply: T('“The most expensive answer, and the easiest to audit.” Nina does the sum twice: sixty-five hundred a month the Lantern does not have this quarter.', '“가장 비싼 답이고, 감사하기 가장 쉬운 답이죠.” 니나가 숫자에 움찔하고 서명한다.'), who: 'helen' },
           { label: T('Cross-train two cashiers and share one log, reviewed every morning', '케이지 직원 둘 교차 교육, 매일 아침 검토하는 공유 기록 하나'), fx: { comp: 10, cash: -2 }, reply: T('“Cheaper, and it only works if someone reads the log every morning. I will check that it’s read.” A real choice, and now Lottie owns it.', '“더 싸고, 누군가 매일 아침 기록을 읽어야만 돌아가요. 읽는지 확인하겠습니다.” 진짜 선택이고, 이제 로티의 몫이다.'), who: 'helen' },
           { label: T('Keep things as they are and add a reminder on the cage computer', '지금처럼 두고 케이지 컴퓨터에 알림을 추가한다'), fx: { comp: -10 }, reply: T('“A reminder is what you had in March.” Helen writes a sentence Lottie cannot read upside down.', '“알림은 3월에도 있었죠.” 헬렌이 로티가 거꾸로 읽을 수 없는 문장을 적는다.'), who: 'helen' },
         ] },
     ],
     judge: m => m.comp >= 75 && m.cash >= 0
-      ? { ok: true, text: T('Every report filed, nothing tipped off, and a corrective plan the Lantern can afford. Helen leaves at noon and does not come back for a long time.', '모든 보고는 제출됐고, 귀띔은 없었고, 랜턴이 감당할 수 있는 시정 계획. 헬렌은 정오에 떠나 오래 돌아오지 않는다.') }
+      ? { ok: true, text: T('ID before cash, every report filed, nothing tipped off, and a corrective plan the Lantern can afford. Helen leaves at noon and does not come back for a long time.', '모든 보고는 제출됐고, 귀띔은 없었고, 랜턴이 감당할 수 있는 시정 계획. 헬렌은 정오에 떠나 오래 돌아오지 않는다.') }
       : { ok: false, text: T('The cage needs three things at once: the total of the gaming day, ID before cash, and silence about what gets reported. Then a plan that someone actually checks.', '케이지에는 세 가지가 동시에 필요하다: 게이밍 데이 합계, 현금 전에 신분증, 무엇을 보고하는지에 대한 침묵. 그리고 누군가 실제로 확인하는 계획.') },
   },
 
@@ -150,8 +150,8 @@ export const SCENES: Record<string, SceneDef> = {
         ] },
     ],
     judge: m => m.board >= 70
-      ? { ok: true, text: T('The motion carries, five to nothing. The Board notes the self-report and the cooperation. The Silver Lantern keeps its license, its fine and its plan.', '5 대 0으로 가결. 보드는 자진 신고와 협조를 기록한다. 실버 랜턴은 면허와 벌금과 계획을 지킨다.') }
-      : { ok: false, text: T('The stipulation passes, but two commissioners ask for a second hearing in ninety days. The Commission listens for ownership: what failed, what you changed, and no blame.', '합의안은 통과됐지만 위원 두 명이 90일 뒤 재청문을 요구한다. 위원회는 책임을 듣는다: 무엇이 실패했고, 무엇을 바꿨고, 누구 탓도 없는지.') },
+      ? { ok: true, text: T('You named what failed, accepted the terms, and let the owner answer for herself. Ownership, a plan already working, and no blame: that is what a Commission listens for.', '무엇이 실패했는지 말했고, 조건을 받아들였고, 주인이 직접 답하게 했다. 책임, 이미 돌아가는 계획, 남 탓 없음: 위원회가 듣는 건 그것이다.') }
+      : { ok: false, text: T('The Commission listens for ownership: what failed, what you changed, and no blame. Arguing terms or answering for the owner makes the plan sound weaker than it is.', '위원회는 책임을 듣는다: 무엇이 실패했고, 무엇을 바꿨고, 누구 탓도 없는지. 조건을 다투거나 주인 대신 답하면 계획이 실제보다 약하게 들린다.') },
   },
 
   // 55장 콤프: 길디드 룸의 저녁
@@ -178,18 +178,18 @@ export const SCENES: Record<string, SceneDef> = {
         ] },
     ],
     judge: m => m.read >= 70 && m.free >= 15
-      ? { ok: true, text: T('She leaves with the invitation, no line, nothing on deposit, and every number on the card priced. Richard pays for dinner. It was comped, of course.', '초대장은 들고, 라인도 예치금도 없이, 카드의 모든 숫자에 값을 매긴 채 나온다. 저녁은 리처드가 낸다. 물론 콤프였다.') }
+      ? { ok: true, text: T('Every offer priced in theo before you answered it, and nothing signed or deposited. A comp is the house giving back part of what it expects you to lose; knowing that number is the whole defense.', '대답하기 전에 모든 제안을 띠오로 값매겼고, 서명도 예치도 없었다. 콤프는 하우스가 당신이 잃을 거라 예상하는 돈의 일부를 돌려주는 것이다. 그 숫자를 아는 게 방어의 전부다.') }
       : m.free < 15 ? { ok: false, text: T('A comfortable evening that ends with money on deposit or a signed line forty floors below her bed. The invitation was free; the door was the price.', '편안한 저녁이 예치금이나 서명한 라인으로 끝났다. 침대 40층 아래에. 초대는 공짜였고, 문이 가격이었다.') }
       : { ok: false, text: T('Richard enjoyed the dinner more than you did. Price every offer in theo before you answer it.', '리처드가 당신보다 저녁을 더 즐겼다. 대답하기 전에 모든 제안을 띠오로 값매기자.') },
   },
 
   // 64장 옥상: 조이와 플로어 돌기
   p8c1: {
-    meters: [{ key: 'care', label: T('Floor ready', '플로어 준비'), start: 30 }, { key: 'budget', label: T('Training budget ($k)', '교육 예산 ($k)'), start: 6 }],
+    meters: [{ key: 'care', label: T('Floor ready', '플로어 준비'), start: 30 }, { key: 'budget', label: T('Training budget ($k)', '교육 예산 ($k)'), start: 7 }],
     beats: [
       { who: 'joy', text: T('By the ATM. A woman in scrubs takes out three hundred, walks to the slots, and comes back eight minutes later for three hundred more. The helpline card on the ATM still shows the old number.', '현금 인출기 옆. 간호복 차림 여성이 300을 뽑아 슬롯으로 가더니, 8분 뒤 300을 더 뽑으러 돌아온다. 인출기 옆 상담 카드에는 아직 예전 번호가 있다.'),
         options: [
-          { label: T('Replace the cards with the new 1-800-MY-RESET number on every ATM tonight, and leave her alone', '오늘 밤 모든 인출기 카드를 새 번호 1-800-MY-RESET으로 바꾸고, 그분은 그냥 둔다'), fx: { care: 20 }, reply: T('Joy nods. “The sign is the job. Watching her is not; we don’t diagnose customers.” The new cards go up before ten.', '조이가 고개를 끄덕인다. “안내가 우리 일이에요. 그분을 지켜보는 건 아니고요. 우리는 손님을 진단하지 않아요.” 10시 전에 새 카드가 붙는다.'), who: 'joy' },
+          { label: T('Replace the cards with the new 1-800-MY-RESET number on every ATM tonight, and leave her alone', '오늘 밤 모든 인출기 카드를 새 번호 1-800-MY-RESET으로 바꾸고, 그분은 그냥 둔다'), fx: { care: 20, budget: -1 }, reply: T('Joy nods. “The sign is the job. Watching her is not; we don’t diagnose customers.” The new cards go up before ten.', '조이가 고개를 끄덕인다. “안내가 우리 일이에요. 그분을 지켜보는 건 아니고요. 우리는 손님을 진단하지 않아요.” 10시 전에 새 카드가 붙는다.'), who: 'joy' },
           { label: T('Walk over and ask her, kindly, whether she’s all right', '다가가 다정하게 괜찮으냐고 묻는다'), fx: { care: 5 }, reply: T('She stiffens. “I’m fine. I work nights.” Joy, afterward: “Kind, and you put her on the spot. Training is about knowing the signs and where help is. Make the help easy to find.”', '그녀가 굳는다. “괜찮아요. 야간 근무해요.” 나중에 조이: “다정했지만 곤란하게 만들었어요. 교육은 징후와 도움이 어디 있는지 아는 거예요. 도움을 찾기 쉽게 만들어요.”'), who: 'joy' },
           { label: T('Ask the cage to stop her from withdrawing more', '케이지에 더 인출하지 못하게 막아 달라고 한다'), fx: { care: -10 }, reply: T('Carmen shakes her head. “We can’t bar a customer who hasn’t asked. If she signs the self-limit form, then yes, in writing.” The tool exists; it belongs to her.', '카르멘이 고개를 젓는다. “요청하지 않은 손님을 막을 순 없어요. 자기 제한 서류에 서명하면, 그땐 서면으로 돼요.” 도구는 있다. 그녀의 것이다.'), who: 'carmen' },
         ] },
@@ -202,7 +202,7 @@ export const SCENES: Record<string, SceneDef> = {
       { who: 'joy', text: T('“Last thing. Training. The Board wants every employee who deals with customers in the gaming area trained on the signs and the help. Who do we put through it first?”', '“마지막. 교육이요. 보드는 게이밍 구역에서 손님을 상대하는 모든 직원에게 징후와 도움을 교육하라고 해요. 누구부터 시킬까요?”'),
         options: [
           { label: T('Everyone on the floor: dealers, cage, slot techs, cocktail servers', '플로어 전원: 딜러, 케이지, 슬롯 기술자, 칵테일 서버'), fx: { care: 20, budget: -6 }, reply: T('“Servers too?” “They see more than anyone.” Joy books four sessions and adds one for herself.', '“서버도요?” “누구보다 많이 보잖아요.” 조이가 교육 네 번을 잡고, 자기 것도 하나 넣는다.'), who: 'joy' },
-          { label: T('Managers first, then they teach their teams', '관리자부터, 그다음 그들이 팀을 가르친다'), fx: { care: 12, budget: -2 }, reply: T('It is cheaper and slower, and the dealers working Friday will not hear it for a month.', '더 싸고 더 느리다. 금요일 근무 딜러들은 한 달 동안 못 듣는다.'), who: 'joy' },
+          { label: T('Managers first, then they teach their teams', '관리자부터, 그다음 그들이 팀을 가르친다'), fx: { care: 4, budget: -2 }, reply: T('It is cheaper and slower, and the dealers working Friday will not hear it for a month.', '더 싸고 더 느리다. 금요일 근무 딜러들은 한 달 동안 못 듣는다.'), who: 'joy' },
           { label: T('Security, since they deal with problems', '문제를 다루는 보안팀'), fx: { care: 3, budget: -1 }, reply: T('Security is not who sees a customer reach for the ATM the third time. The rule is about everyone who deals with patrons on the floor.', '인출기에 세 번째 손을 뻗는 손님을 보는 건 보안팀이 아니다. 규정은 플로어에서 손님을 상대하는 모두다.'), who: 'joy' },
         ] },
     ],
@@ -269,8 +269,8 @@ export const SCENES: Record<string, SceneDef> = {
         ] },
     ],
     judge: m => m.suit >= 80
-      ? { ok: true, text: T('Five hands. The motion carries. A full disclosure, a clean source of funds, and a reason that was hers. Licensed.', '다섯 손. 가결. 빠짐없는 공개, 깨끗한 자금 출처, 그리고 그녀만의 이유. 면허.') }
-      : { ok: false, text: T('The Board recommends approval with conditions, and the Commission continues the item for more information. Disclose everything; show where every dollar came from; tell them why in your own words.', '보드는 조건부 승인을 권고하고, 위원회는 추가 자료를 위해 안건을 연기한다. 모두 공개하고, 모든 달러의 출처를 보이고, 이유는 자기 말로.') },
+      ? { ok: true, text: T('Everything disclosed, every dollar traced, and a reason in your own words. A suitability hearing is not asking whether you are perfect; it asks whether you told them everything.', '모두 공개했고, 모든 달러를 추적할 수 있고, 이유는 자기 말로. 적격성 심사는 완벽한지를 묻지 않는다. 전부 말했는지를 묻는다.') }
+      : { ok: false, text: T('Omissions and complicated money slow a license down more than an old marker ever could. Disclose everything; show where every dollar came from; tell them why in your own words.', '누락과 복잡한 자금은 오래된 마커보다 라이선스를 훨씬 늦춘다. 모두 공개하고, 모든 달러의 출처를 보이고, 이유는 자기 말로.') },
   },
 
   // 71장 일어서기: 공항 가는 차 안, 다음 사람의 냅킨
@@ -285,7 +285,7 @@ export const SCENES: Record<string, SceneDef> = {
         ] },
       { who: 'nina', text: T('“Line two: where and how much a hand?”', '“둘째 줄: 어디서, 한 판에 얼마?”'),
         options: [
-          { label: T('$10 at a 3:2 table downtown: about $4 an hour, twenty bets of cushion', '다운타운 3:2 $10: 시간당 약 $4, 베팅 스무 번의 여유'), fx: { safe: 20, fun: 10 }, reply: T('“And she can talk to the dealer.” Cheap, slow, sociable.', '“딜러랑 얘기도 할 수 있고.” 싸고, 느리고, 어울리기 좋다.'), who: 'nina' },
+          { label: T('$5 at a 3:2 table downtown: about $2 an hour, forty bets of cushion', '다운타운 3:2 $5: 시간당 약 $2, 베팅 마흔 번의 여유'), fx: { safe: 20, fun: 10 }, reply: T('“And she can talk to the dealer.” Cheap, slow, sociable.', '“딜러랑 얘기도 할 수 있고.” 싸고, 느리고, 어울리기 좋다.'), who: 'nina' },
           { label: T('$5 craps on the pass line with odds, for the crowd', '사람들 때문에, 패스 라인에 오즈 붙인 $5 크랩스'), fx: { safe: 15, fun: 20 }, reply: T('“Loud, cheap, and the best bet in the house. She’ll come home hoarse.” The odds swing more, and she will love it.', '“시끄럽고 싸고 하우스 최고의 베팅. 목이 쉬어서 오겠네.” 오즈 때문에 출렁임은 크지만 그녀는 좋아할 것이다.'), who: 'nina' },
           { label: T('Penny slots, so the money lasts', '돈이 오래가게 페니 슬롯'), fx: { safe: -5, fun: 5 }, reply: T('“At a dollar fifty a spin? That’s a hundred an hour.” Lasting is not the same as cheap.', '“스핀당 1.50에? 시간당 100이야.” 오래가는 것과 싼 건 다르다.'), who: 'nina' },
         ] },
