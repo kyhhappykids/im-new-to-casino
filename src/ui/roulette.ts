@@ -48,6 +48,7 @@ const S = {
   rail: { en: 'Chips on the rail', ko: '레일 위 칩' }, onLayout: { en: 'On the layout', ko: '레이아웃 위' }, last: { en: 'Last numbers', ko: '지난 숫자' },
   spins: { en: 'Spins', ko: '스핀 수' },
   expectedNote: { en: 'Each bet at its exact edge for this wheel', ko: '베팅마다 이 휠의 정확한 엣지' },
+  stays: { en: 'Winning bets stay up: take them down with Clear, or let them ride.', ko: '이긴 베팅은 그대로 남는다: 지우기로 내리거나, 그대로 두거나.' },
   theoNote: { en: 'Rated at the wheel’s real edge', ko: '휠의 실제 엣지로 계산' },
   lastNote: { en: 'Past numbers do not predict the next one. Every spin is new.', ko: '지난 숫자는 다음 숫자를 알려 주지 않는다. 스핀은 매번 새것이다.' },
 };
@@ -193,7 +194,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
       const { wins, payout } = coverage(s.bet);
       stats.handle += s.amount;
       stats.expected += s.amount * houseEdge(s.bet, WHEEL);
-      if (wins.includes(result)) { net += s.amount * payout; rail += s.amount * (payout + 1); } else net -= s.amount;
+      if (wins.includes(result)) { net += s.amount * payout; rail += s.amount * payout; } else net -= s.amount; // 이긴 베팅은 레이아웃에 남고, 지급만 손님 앞으로 (실제 룰렛 진행)
     }
     stats.rounds++; stats.result += net; past.push(result);
     payoff(root, net, { bet: spots.reduce((a, sp) => a + sp.amount, 0) });
@@ -204,7 +205,9 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
     const cell = z.cells[String(result)];
     if (cell) { const d = el('div', 'dolly'); d.style.left = `${cell[0]}px`; d.style.top = `${cell[1]}px`; chips.append(d); }
     await sleep(1800);
-    lastSpots = spots.map(s => ({ ...s })); spots = [];
+    lastSpots = spots.map(s => ({ ...s }));
+    spots = spots.filter(sp => coverage(sp.bet).wins.includes(result)); // 진 칩은 딜러가 쓸어 가고, 이긴 베팅은 그대로 선다
+    if (spots.length) say(tr(S.stays), 2200);
     busy = false; draw();
   }
 

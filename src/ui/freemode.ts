@@ -182,6 +182,11 @@ const NEW_CARD = (): Card => ({ theo: 0, comps: 0, minutes: 0, sessions: 0, net:
 function load(): FreeSave { try { const s = JSON.parse(storage.getItem('free') ?? ''); if (typeof s.cash === 'number') { s.card = { ...NEW_CARD(), ...(s.card ?? {}) }; s.rule40 = true; return s; } } catch { /* first time */ } return { cash: 0, rule40: true, started: false, card: NEW_CARD() }; }
 function save(s: FreeSave) { storage.setItem('free', JSON.stringify(s)); }
 /** 미션 보상: 자유 모드 지갑에 더한다 (아직 시작 전이면 출발 자금에 얹는다) */
+/** 트루 엔딩에 보이는 자유 모드 기록 (한 번도 안 했으면 null) */
+export function freeRecord(): { tier: string; hours: string; net: string } | null {
+  const s = load(); const c = s.card!; if (!c.sessions) return null;
+  return { tier: tr(TIERS[tierOf(c)].name), hours: (c.minutes / 60).toFixed(1), net: (c.net >= 0 ? '+' : '−') + money(r2(Math.abs(c.net))) };
+}
 /** 미션으로 모은 여행 자금 (시작 전이면 출발 자금, 시작 후면 지갑에 들어간 합) */
 export function freeSavings() { const s = load(); return (s.pending ?? 0) + (s.started ? s.cash : 0); }
 export function addFreeCash(n: number) { const s = load(); if (s.started) s.cash += n; else s.pending = (s.pending ?? 0) + n; save(s); }
