@@ -103,13 +103,13 @@ const OPTS = new Map<Record<string, number>, VpOptimizer>();
 const LOW_PT = new Map<Record<string, number>, Record<string, number>>();
 /** 미국 세법: 슬롯·비디오 포커 한 번의 당첨이 $2,000 이상이면 핸드페이와 W-2G (2026년 1월 1일부터, 그 전엔 $1,200) */
 export const HAND_PAY = 2000;
-function handPay(root: HTMLElement, dollars: number): Promise<void> {
+export function handPay(root: HTMLElement, dollars: number, game: L = { en: 'The machine locks up and the candle on top flashes.', ko: '기계가 잠기고 위의 캔들이 깜박인다.' }): Promise<void> {
   return new Promise(resolve => {
     sfx('win_big');
     const m = el('div', 'modal'); const p = el('div', 'panel');
     p.append(el('h3', '', tr({ en: `Hand pay · ${money(dollars)}`, ko: `핸드페이 · ${money(dollars)}` })),
-      el('p', '', tr({ en: 'The machine locks up and the candle on top flashes. Anything of $2,000 or more on one spin or hand is paid by hand, not to credits.', ko: '기계가 잠기고 위의 캔들이 깜박인다. 한 번에 $2,000 이상이면 크레딧이 아니라 손으로 지급한다.' })),
-      el('p', '', tr({ en: 'An attendant and a supervisor arrive, check your photo ID and Social Security number, and fill in IRS Form W-2G. You sign it and get a copy. With your SSN nothing is withheld; the win goes on your tax return, and your losses can offset it only if you itemize and keep records.', ko: '직원과 감독자가 와서 사진 신분증과 사회보장번호를 확인하고 IRS 양식 W-2G를 작성한다. 서명하고 사본을 받는다. 사회보장번호를 주면 원천징수는 없다. 당첨은 세금 신고에 들어가고, 손실은 항목별 공제를 하고 기록을 남겼을 때만 상계할 수 있다.' })),
+      el('p', '', tr(game) + ' ' + tr({ en: 'A win of $2,000 or more on one spin or hand (on keno, after subtracting the ticket price) is paid by hand and reported on a W-2G.', ko: '한 번의 스핀이나 판에서 $2,000 이상(키노는 티켓값을 뺀 금액)이면 손으로 지급하고 W-2G로 보고한다.' })),
+      el('p', '', tr({ en: 'An attendant and a supervisor arrive, check your photo ID and Social Security number, and fill in IRS Form W-2G. You sign it and get a copy. With your SSN nothing is withheld; the win goes on your tax return. Losses offset it only if you itemize and keep records, and from 2026 only 90% of your losses count.', ko: '직원과 감독자가 와서 사진 신분증과 사회보장번호를 확인하고 IRS 양식 W-2G를 작성한다. 서명하고 사본을 받는다. 사회보장번호를 주면 원천징수는 없다. 당첨은 세금 신고에 들어간다. 손실은 항목별 공제를 하고 기록을 남겼을 때만 상계되고, 2026년부터는 손실의 90%만 인정된다.' })),
       el('p', 'freenote', tr({ en: 'The cash is counted out to you in front of the machine. A tip for the attendant is customary, never required.', ko: '현금은 기계 앞에서 세어 준다. 직원 팁은 관례일 뿐, 의무는 아니다.' })));
     const b = button(tr({ en: 'Sign the W-2G and take the cash', ko: 'W-2G에 서명하고 현금 받기' }), 'gold', () => { m.remove(); sfx('cash_register'); resolve(); });
     p.append(b); m.append(p); root.append(m);

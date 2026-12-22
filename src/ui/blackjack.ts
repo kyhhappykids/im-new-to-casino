@@ -382,14 +382,15 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     const ctx = round.context();
     const best = coachPick(ctx);
     { const ht = handTotal(ctx.cards); H.onDecision?.({ soft: ht.soft, pair: ctx.canSplit, total: ht.total, best, chosen: a }); }
-    if (a !== best && !ctx.doubled) {
+    if (a !== best && (!ctx.doubled || S.doubledEvs)) { // 스패니시 21은 리더블·레스큐도 채점한다
       const evs = actionEvs(S, ctx);
       const loss = Math.max(0, (evs[best] ?? 0) - (evs[a] ?? 0)) * round.current.bet;
       stats.mistakes++; stats.missCost += loss;
       const ht = handTotal(ctx.cards); const uv = handTotal([round.dealer[0]]).total; const ko = lang === 'ko';
       const pv = ctx.canSplit && ctx.cards.length === 2 ? handTotal([ctx.cards[0]]).total : 0;
       const hand = pv ? (ko ? `페어 ${pv === 11 ? 'A' : pv}` : `a pair of ${pv === 11 ? 'aces' : pv + 's'}`) : (ko ? `${ht.soft ? '소프트' : '하드'} ${ht.total}` : `${ht.soft ? 'soft' : 'hard'} ${ht.total}`);
-      coachNote = t('mistake', { amt: money(round2(loss)), best: t(best as Key).toUpperCase(), you: t(a as Key).toLowerCase(), hand, up: uv === 11 ? (ko ? 'A' : 'ace') : String(uv) });
+      const nm = (x: Action) => ctx.doubled && x === 'double' ? (ko ? '리더블' : 'redouble') : ctx.doubled && x === 'surrender' ? (ko ? '레스큐' : 'rescue') : t(x as Key);
+      coachNote = t('mistake', { amt: money(round2(loss)), best: nm(best).toUpperCase(), you: nm(a).toLowerCase(), hand, up: uv === 11 ? (ko ? 'A' : 'ace') : String(uv) });
     } else coachNote = t('good');
     if ((a === 'double' || a === 'split') && !round.isFree(a)) { rail -= a === 'double' && round.current.doubled ? round.current.bet : round.current.unit; sfx('chip_bet'); } // 리더블은 지금 걸린 금액 전체를 한 번 더
     else if (a === 'double' || a === 'split') { sfx('chip_bet'); coachNote += (lang === 'ko' ? ' 하우스가 공짜 래머를 놓았다.' : ' The house puts down a free lammer.'); }

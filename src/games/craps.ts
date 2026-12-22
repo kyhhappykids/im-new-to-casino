@@ -175,6 +175,36 @@ function oddsWin(p: number, odds: number) { const [x, y] = TRUE_ODDS[p]; return 
 function layWin(p: number, odds: number) { const [x, y] = TRUE_ODDS[p]; return odds * y / x; }
 function oddsLayFactor(p: number) { const [x, y] = TRUE_ODDS[p]; return x / y; }
 
+/**
+ * 실제 금액으로 본 엣지: 브레이키지(내림)와 $1 최소 커미션까지 넣는다. 결정 한 번 기준, 건 금액 대비.
+ * $5 플레이스 6은 $5를 받으니 9.09%, $6은 $7을 받으니 1.52%. 오즈는 내림으로 잃는 센트만큼.
+ */
+export function betEdge(kind: BetKind, amount: number, rules: CrapsRules, hop?: [number, number], point?: number): number {
+  const brk = (x: number) => rules.breakage ? Math.floor(x / rules.breakage + 1e-9) * rules.breakage : x;
+  const P = (n: number) => WAYS[n] / 36;
+  if (amount <= 0) return 0;
+  if (kind.startsWith('place') || kind.startsWith('buy')) {
+    const n = Number(kind.replace(/\D/g, '')); const q = pointBefore7(n);
+    const win = kind.startsWith('buy') ? brk(amount * TRUE_ODDS[n][0] / TRUE_ODDS[n][1]) - (rules.buyVigOnWinOnly ? vig(amount) : 0) : brk(amount * PLACE_PAYS[n][0] / PLACE_PAYS[n][1]);
+    const lose = amount + (kind.startsWith('buy') && !rules.buyVigOnWinOnly ? vig(amount) : 0);
+    return -(q * win - (1 - q) * lose) / amount;
+  }
+  if (kind.startsWith('lay')) {
+    const n = Number(kind.slice(3)); const q = 1 - pointBefore7(n);
+    const w = brk(amount * TRUE_ODDS[n][1] / TRUE_ODDS[n][0]); const win = w - vig(w);
+    return -(q * win - (1 - q) * amount) / amount;
+  }
+  if (kind === 'horn') { const u = amount / 4; const ev = (P(2) + P(12)) * (brk(u * 30) - 3 * u) + (P(3) + P(11)) * (brk(u * 15) - 3 * u) - (1 - P(2) - P(3) - P(11) - P(12)) * amount; return -ev / amount; }
+  if (kind === 'ce') { const h = amount / 2; const ev = (P(2) + P(3) + P(12)) * (brk(h * 7) - h) + P(11) * (brk(h * 15) - h) - (1 - P(2) - P(3) - P(11) - P(12)) * amount; return -ev / amount; }
+  if (kind === 'hop') { const hard = hop && hop[0] === hop[1]; const p = hard ? 1 / 36 : 2 / 36; return -(p * amount * (hard ? 30 : 15) - (1 - p) * amount) / amount; }
+  // 오즈: 진짜 배당이라 엣지 0, 내림으로 잃는 센트만 (point가 있을 때)
+  if ((kind === 'passOdds' || kind === 'dontPassOdds') && point) {
+    const [x, y] = TRUE_ODDS[point]; const q = kind === 'passOdds' ? pointBefore7(point) : 1 - pointBefore7(point);
+    const exact = kind === 'passOdds' ? amount * x / y : amount * y / x; return q * (exact - brk(exact)) / amount;
+  }
+  return NaN; // 나머지는 정해진 엣지 (exactEdges)
+}
+
 // ---- 정확한 하우스 엣지 (해결된 베팅 1단위당) ----
 const pr = (s: number) => WAYS[s] / 36;
 /** 포인트 p가 7보다 먼저 나올 확률 */

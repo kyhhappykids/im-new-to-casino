@@ -8,6 +8,7 @@ import { blackjackScreen, BjHooks, BjVenue, SILVER_LANTERN_BJ } from './blackjac
 import { crapsScreen, CrapsHooks, GOLDEN_SPUR_CRAPS, SILVER_LANTERN_CRAPS, CrapsVenue } from './craps';
 import { CRAPS_COME_PLACE, CRAPS_CREW, CRAPS_ODDS, ROULETTE_BETS } from '../lessons/tables';
 import type { BetKind } from '../games/craps';
+import { betEdge } from '../games/craps';
 import { PART3_LESSONS } from '../lessons/part3';
 import { bingoScreen, BURRO_LIVE_KENO, BURRO_VIDEO_KENO, kenoScreen, slotTournamentScreen } from './part3games';
 import { DESERT_STAR_DW, lanternSlotScreen, videoPokerScreen } from './machines';
@@ -244,7 +245,11 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     return {
       status: () => f(T('Mission: 30 rolls at the Golden Spur with one rule: only bets under 1.6% house edge. That means line, come and odds, and place 6 or 8.\nRolls: {n} / 30', '미션: 골든 스퍼에서 30번, 규칙은 하나: 하우스 엣지 1.6% 미만 베팅만. 라인·컴·오즈, 플레이스 6·8.\n굴림: {n} / 30'), { n }),
       onPlace: k => { if (!OK.includes(k)) { finish(false, f(T('That bet costs {e}. Dusty pays his electric bill with bets like that. Under 1.6% only: line, come, odds, place 6 and 8.', '그 베팅은 {e}. 더스티가 그런 베팅으로 전기 요금을 낸다. 1.6% 미만만: 라인, 컴, 오즈, 플레이스 6·8.'), { e: EDGE[k] ?? '?' })); return false; } },
-      onRoll: i => { if (i.bets.length) n++; if (n >= 30) finish(true, T('Thirty rolls and every dollar on a bet under 1.6%. Dusty says you are no fun at all, and means it as a compliment.', '30번 동안 모든 달러를 1.6% 미만 베팅에만 걸었다. 더스티는 “재미없다”고 하는데, 칭찬이다.')); },
+      onRoll: i => {
+        // 금액까지: 6·8 플레이스는 $6 단위여야 7 대 6을 받는다 ($5면 $5를 받아 9.09%)
+        const bad = i.bets.find(b => (b.kind === 'place6' || b.kind === 'place8') && b.amount % 6 !== 0);
+        if (bad) { finish(false, f(T('${a} on the {n} pays ${p}, not 7 to 6: that makes it a {e} bet. Place the 6 and 8 in $6 units.', '{n}에 ${a}면 7 대 6이 아니라 ${p}을 받는다: {e} 베팅이 된다. 6·8은 $6 단위로.'), { a: bad.amount, n: bad.kind.slice(5), p: Math.floor(bad.amount * 7 / 6), e: (betEdge(bad.kind, bad.amount, GOLDEN_SPUR_CRAPS.rules) * 100).toFixed(2) + '%' })); return; }
+        if (i.bets.length) n++; if (n >= 30) finish(true, T('Thirty rolls and every dollar on a bet under 1.6%. Dusty says you are no fun at all, and means it as a compliment.', '30번 동안 모든 달러를 1.6% 미만 베팅에만 걸었다. 더스티는 “재미없다”고 하는데, 칭찬이다.')); },
     };
   }),
   p2c8: (stage, back) => drillMission(stage, back, 'p2c8', [CRAPS_ODDS, CRAPS_COME_PLACE, ROULETTE_BETS], { count: 20, mistakes: 2, seconds: 12, title: T('Dealer audition · {n} / {t}', '딜러 오디션 · {n} / {t}') }),

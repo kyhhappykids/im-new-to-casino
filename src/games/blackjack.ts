@@ -95,6 +95,7 @@ export interface StrategyTables {
   cardsEv?(up: number, vals: number[], action: 'stand' | 'hit' | 'double', noBonus: boolean): number;
   /** 스패니시 21: 더블한 손의 선택 (스탠드·리더블·레스큐), 남은 더블 횟수까지 본다 */
   doubledPick?(up: number, t: number, soft: boolean, doublesLeft: number, rescue: boolean): Action;
+  doubledEvs?(up: number, t: number, soft: boolean, doublesLeft: number, rescue: boolean): Partial<Record<Action, number>>;
 }
 
 export function buildStrategy(rules: BjRules): StrategyTables {
@@ -395,6 +396,7 @@ export function playRound(shoe: Shoe, rules: BjRules, decide: Decider, bet = 1):
 /** 코치용: 행동별 기대값 (무한 덱 근사, 1단위 베팅 기준) */
 export function actionEvs(S: StrategyTables, ctx: DecisionContext): Partial<Record<Action, number>> {
   const u = bjValue(ctx.up); const { total, soft } = handTotal(ctx.cards);
+  if (ctx.doubled && S.doubledEvs) return S.doubledEvs(u, total, soft, ctx.canDouble ? ctx.doublesLeft ?? 1 : 0, ctx.canSurrender);
   const ev = evOf(S, ctx); void soft; void u;
   const o: Partial<Record<Action, number>> = { stand: ev('stand') };
   if (total < 21) o.hit = ev('hit');

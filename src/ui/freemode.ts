@@ -51,7 +51,7 @@ const T = (en: string, ko: string): L => ({ en, ko });
 // 3부 카지노 (가상): 빅 톱(스트립 북쪽), 데저트 스타·러키 버로(현지인), 리버벤드(래플린)
 const BT_BJ: BjVenue = { ...AUR_PARTY, header: 'THE BIG TOP · PARTY PIT $15–$500 · 6D H17 6:5', max: 500, house: { en: 'The Big Top', ko: '빅 톱' } };
 const BT_ROULETTE: RouletteVenue = { ...AUR_ROULETTE, header: 'THE BIG TOP · ROULETTE 0/00/000 · $10 MIN', min: 10, buyins: [400, 600, 1000] };
-const BT_CRAPS: CrapsVenue = { ...SILVER_LANTERN_CRAPS, header: 'THE BIG TOP · CRAPS $10 · 2x ODDS', min: 10, rules: { ...RULES_345, maxOdds: { 4: 2, 5: 2, 6: 2, 8: 2, 9: 2, 10: 2 } }, buyins: [400, 600, 1000], oddsText: { en: 'Max 2x odds on every point.', ko: '모든 포인트 2배 오즈까지.' } };
+const BT_CRAPS: CrapsVenue = { ...SILVER_LANTERN_CRAPS, header: 'THE BIG TOP · CRAPS $10 · 2x ODDS', min: 10, rules: { ...RULES_345, breakage: 1, maxOdds: { 4: 2, 5: 2, 6: 2, 8: 2, 9: 2, 10: 2 } }, buyins: [400, 600, 1000], oddsText: { en: 'Max 2x odds on every point.', ko: '모든 포인트 2배 오즈까지.' } };
 const DS_BJ: BjVenue = { ...SILVER_LANTERN_BJ, header: 'DESERT STAR · BLACKJACK $5–$300 · 6D S17 DAS 3:2', max: 300, house: { en: 'Desert Star', ko: '데저트 스타' } };
 const BURRO_CRAPS: CrapsVenue = { ...SILVER_LANTERN_CRAPS, header: 'LUCKY BURRO · CRAPS $3 · 3-4-5x ODDS', min: 3, buyins: [120, 200, 300] };
 const RB_BJ: BjVenue = { ...SILVER_LANTERN_BJ, header: 'RIVERBEND · BLACKJACK $5–$500 · 6D H17 DAS 3:2', rules: { ...LANTERN_RULES, hitSoft17: true }, edge: 0.0062, house: { en: 'Riverbend', ko: '리버벤드' } };

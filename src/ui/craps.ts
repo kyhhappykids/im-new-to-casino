@@ -1,6 +1,6 @@
 // 실버 랜턴 크랩스 한 자리 ($5, 3-4-5배 오즈). 엔진 CrapsTable이 판정하고, 화면은 칩과 퍽과 주사위만 그린다.
 import { Xoshiro128, cryptoSeed } from '../core/rng';
-import { BetKind, CrapsBet, CrapsRules, CrapsTable, exactEdges, rollDice, RULES_345 } from '../games/craps';
+import { betEdge, BetKind, CrapsBet, CrapsRules, CrapsTable, exactEdges, rollDice, RULES_345 } from '../games/craps';
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
@@ -146,7 +146,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     const placeN = k.startsWith('place') ? Number(k.slice(5)) : 0;
     const b = k === 'pass' || k === 'dontPass' ? table.bets.find(x => x.kind === k && x.point) : placeN ? table.bets.find(x => (x.kind === 'come' || x.kind === 'dontCome') && x.point === placeN) : undefined;
     if (!b) { say(tr(S.oddsWhich), 2400); draw(); return; }
-    try { if (rail >= sel.value) { table.addOdds(b, (b.odds ?? 0) + sel.value); rail -= sel.value; stats.handle += sel.value; stats.odds += sel.value; sfx('chip_bet'); } } catch { say(tr(S.oddsMax), 2000); }
+    try { if (rail >= sel.value) { table.addOdds(b, (b.odds ?? 0) + sel.value); rail -= sel.value; stats.handle += sel.value; stats.odds += sel.value; sfx('chip_bet'); oddsTip(b); } } catch { say(tr(S.oddsMax), 2000); }
     draw();
   }
   function addPending(k: BetKind) {
@@ -160,13 +160,19 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     pending.set(k, (pending.get(k) ?? 0) + sel.value);
     rail -= sel.value; sfx('chip_bet'); draw();
   }
+  /** 5·9 오즈는 짝수로, 6·8 오즈는 $5 단위로: 아니면 내림으로 센트를 잃는다 */
+  function oddsTip(b: CrapsBet) {
+    const p = b.point ?? 0, o = b.odds ?? 0; const dont = b.kind === 'dontPass' || b.kind === 'dontCome';
+    const bad = dont ? ((p === 4 || p === 10) && o % 2) || ((p === 5 || p === 9) && o % 3) || ((p === 6 || p === 8) && o % 6) : ((p === 5 || p === 9) && o % 2) || ((p === 6 || p === 8) && o % 5);
+    if (bad) say(tr(dont ? { en: 'Lay odds in units the true odds divide: 4/10 in $2, 5/9 in $3, 6/8 in $6. Otherwise the cents go to the house.', ko: '레이 오즈는 진짜 배당이 나눠지는 단위로: 4·10은 $2, 5·9는 $3, 6·8은 $6. 아니면 센트가 하우스로 간다.' } : { en: 'Odds on 5/9 go in even amounts and on 6/8 in $5 units, or the dealer rounds the payout down.', ko: '5·9 오즈는 짝수로, 6·8 오즈는 $5 단위로. 아니면 딜러가 지급을 내린다.' }), 3200);
+  }
   function addOdds() {
     const lines = table.bets.filter(b => (b.kind === 'pass' || b.kind === 'come' || b.kind === 'dontPass' || b.kind === 'dontCome') && b.point);
     if (!lines.length) { say(tr(S.oddsHow) + ' ' + tr(V.oddsText), 3200); return; }
     if (lines.length > 1) { mode = 'odds'; say(tr(S.oddsWhich), 2600); draw(); return; } // 어느 베팅에 얹을지 직접 고른다
     for (const b of lines) {
       const want = (b.odds ?? 0) + sel.value;
-      try { if (rail >= sel.value) { table.addOdds(b, want); rail -= sel.value; stats.handle += sel.value; stats.odds += sel.value; sfx('chip_bet'); draw(); return; } } catch { /* 이 베팅은 이미 최대 */ }
+      try { if (rail >= sel.value) { table.addOdds(b, want); rail -= sel.value; stats.handle += sel.value; stats.odds += sel.value; sfx('chip_bet'); oddsTip(b); draw(); return; } } catch { /* 이 베팅은 이미 최대 */ }
     }
     say(tr(S.oddsMax), 2000);
   }
@@ -184,8 +190,13 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     p.append(el('h3', '', tr(S.moreTitle)), el('p', 'freenote', tr(S.moreBody)));
     const row = (items: [string, () => void][]) => { const r = el('div', 'row wrap'); for (const [l, fn] of items) r.append(button(l, 'small', () => { fn(); m.remove(); })); return r; };
     const pt = table.point;
-    p.append(row([['Buy 4', () => speak('buy4')], ['Buy 10', () => speak('buy10')], ...[4, 5, 6, 8, 9, 10].map((n): [string, () => void] => [`Lay ${n}`, () => speak(('lay' + n) as BetKind)])]));
-    p.append(row([['Horn', () => speak('horn')], ['C&E', () => speak('ce')]]));
+    // 지금 고른 칩으로 건다면 실제 엣지: 작은 바이·레이는 $1 최소 커미션 때문에 비싸다
+    const amtFor = (k: BetKind) => k === 'horn' ? Math.max(4, Math.round(sel.value / 4) * 4) : k === 'ce' ? Math.max(2, Math.round(sel.value / 2) * 2) : sel.value;
+    const lab = (name: string, k: BetKind) => `${name} · ${(betEdge(k, amtFor(k), V.rules) * 100).toFixed(2)}%`;
+    p.append(el('div', 'proto', f({ en: 'Edges below are for a {a} chip, after the $1 minimum commission and whole-dollar payouts. Buy 4/10 at $20+, lay 4/10 at $40, lay 5/9 at $30, lay 6/8 at $30 to get the posted price.', ko: '아래 엣지는 {a} 칩 기준, $1 최소 커미션과 1달러 단위 지급까지 넣은 값. 공지된 가격을 받으려면 바이 4·10은 $20 이상, 레이 4·10은 $40, 5·9는 $30, 6·8은 $30.' }, { a: money(sel.value) })));
+    p.append(row([[lab('Buy 4', 'buy4'), () => speak('buy4')], [lab('Buy 10', 'buy10'), () => speak('buy10')], ...[4, 5, 6, 8, 9, 10].map((n): [string, () => void] => [lab(`Lay ${n}`, ('lay' + n) as BetKind), () => speak(('lay' + n) as BetKind)])]));
+    p.append(row([[lab('Horn', 'horn'), () => speak('horn')], [lab('C&E', 'ce'), () => speak('ce')]]));
+    p.append(el('div', 'freenote', tr({ en: 'Horn, C&E and hops are one-roll bets: win or lose, they come down after the next roll.', ko: '혼, C&E, 홉은 한 번 굴림 베팅: 이기든 지든 다음 굴림 뒤에 내려간다.' })));
     p.append(el('div', 'proto', tr(S.hopPick)));
     const hops: [string, () => void][] = [];
     for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) hops.push([`${a}-${b}`, () => speak('hop', [a, b])]);
@@ -270,7 +281,10 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
       const pb = bt.kind.startsWith('place') || bt.kind.startsWith('buy');
       const live = !(pb && (bt.off || (table.point === null && !bt.on))) && !(bt.kind.startsWith('lay') && bt.off);
       if (!live) continue;
-      stats.expected += bt.amount * perRollEdge(bt.kind, edges);
+      // 실제 금액으로: $5 플레이스 6은 9.09%, 홉 하드는 13.9%, 레이 $5는 20%
+      const real = betEdge(bt.kind, bt.amount, V.rules, bt.hop);
+      stats.expected += bt.amount * (Number.isNaN(real) ? perRollEdge(bt.kind, edges) : real / rollsPer(bt.kind));
+      if (bt.odds && bt.point) stats.expected += bt.odds * betEdge(bt.kind === 'pass' || bt.kind === 'come' ? 'passOdds' : 'dontPassOdds', bt.odds, V.rules, undefined, bt.point) / (36 / (WAYS7(bt.point)));
     }
     const snapshot = table.bets.map(b => ({ ...b }));
     const outs = table.roll([a, b]);
@@ -319,13 +333,21 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   draw();
 }
 
+/** 결정까지 평균 굴림 수 (플레이스·바이·레이는 그 숫자나 7까지) */
+function rollsPer(kind: BetKind): number {
+  const n = Number(kind.replace(/\D/g, ''));
+  if (kind.startsWith('place') || kind.startsWith('buy') || kind.startsWith('lay')) return 36 / WAYS7(n);
+  return 1;
+}
+/** 그 숫자 또는 7이 나오는 경우의 수 */
+function WAYS7(n: number) { const W: Record<number, number> = { 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3 }; return (W[n] ?? 0) + 6; }
 /**
  * 한 번 굴릴 때마다 걸린 금액에 곱하는 기대 손실률. 라인·플레이스처럼 여러 번 굴리는 베팅은 "결정당 엣지"를
  * 결정까지 걸리는 평균 굴림 수로 나눈다 (패스 라인 결정까지 평균 3.376번).
  */
 function perRollEdge(kind: BetKind, e: Record<string, number>): number {
   const ROLLS_PER_DECISION: Record<string, number> = { buy4: 4, buy10: 4, lay4: 4, lay10: 4, lay5: 3.6, lay9: 3.6, lay6: 3.273, lay8: 3.273, pass: 3.376, dontPass: 3.376, come: 3.376, dontCome: 3.376, place4: 4, place10: 4, place5: 3.6, place9: 3.6, place6: 3.273, place8: 3.273, big6: 3.273, big8: 3.273, hard4: 4, hard10: 4, hard6: 3.273, hard8: 3.273 };
-  const SAME: Record<string, string> = { buy10: 'buy4', lay10: 'lay4', lay9: 'lay5', lay8: 'lay6', hop: 'hopEasy', come: 'pass', dontCome: 'dontPass', place8: 'place6', place9: 'place5', place10: 'place4', big8: 'big6', hard8: 'hard6', hard10: 'hard4', field: 'field3x' };
+  const SAME: Record<string, string> = { buy10: 'buy4', lay10: 'lay4', lay9: 'lay5', lay8: 'lay6', come: 'pass', dontCome: 'dontPass', place8: 'place6', place9: 'place5', place10: 'place4', big8: 'big6', hard8: 'hard6', hard10: 'hard4', field: 'field3x' };
   // 엔진 표에 없는 한 번 굴림 베팅: 요·에이스듀스 15:1 → 11.11%, 에이시스·박스카 30:1 → 13.89%
   const EXTRA: Record<string, number> = { yo: 2 / 18, aceDeuce: 2 / 18, aces: 5 / 36, boxcars: 5 / 36 };
   const edge = e[SAME[kind] ?? kind] ?? EXTRA[kind] ?? 0;

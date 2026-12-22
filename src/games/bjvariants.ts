@@ -135,9 +135,16 @@ export function buildVariantStrategy(rules: BjRules): StrategyTables {
     const rs = rescue ? -0.5 : -Infinity;
     return r > sEv && r >= rs ? 'double' : rs > sEv ? 'surrender' : 'stand';
   };
+  /** 더블한 손에서 고를 수 있는 것들의 기대값 (지금 걸린 판돈 1 기준) */
+  const evsD = (u: number, t: number, soft: boolean, left: number, rescue: boolean): Partial<Record<Action, number>> => {
+    const st = stand(u, t); const o: Partial<Record<Action, number>> = { stand: st.w - st.l };
+    if (left > 0 && t < 21) o.double = redouble(u, t, soft, left, rescue);
+    if (rescue) o.surrender = -0.5;
+    return o;
+  };
   return {
     rules,
-    ...(sp ? { cardsEv: evC, doubledPick: pickD } : {}),
+    ...(sp ? { cardsEv: evC, doubledPick: pickD, doubledEvs: evsD } : {}),
     ev: (u, t, soft, a) => a === 'stand' ? (() => { const s = stand(u, t); return s.w - s.l; })() : a === 'hit' ? hitEv(u, t, soft) : sp ? dblC(u, t, soft) : dblEv(u, t, soft),
     splitEv: (u, x) => {
       const o = oneSplitHand(u, x);

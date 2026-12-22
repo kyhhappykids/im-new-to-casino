@@ -1,4 +1,5 @@
 // 3부 게임 화면: 키노(라이브·비디오), 빙고 세션, 빅 식스 휠, 슬롯 토너먼트.
+import { handPay, HAND_PAY } from './machines';
 import { Xoshiro128, cryptoSeed } from '../core/rng';
 import { BingoCard, BingoGame, BURRO_SESSION, ballName, completesAt, drawOrder, makeCard, positions, Session } from '../games/bingo';
 import { SIX_PAYS, SIX_WHEEL, SixSpot, sixEdge, sixSpin } from '../games/bigsix';
@@ -82,7 +83,10 @@ export async function kenoScreen(stage: HTMLElement, wallet: { cash: number }, o
     for (const x of d) { drawn.push(x); draw(); if (V.mode === 'live') { sfx('chip_bet', 0.15); await sleep(110); } }
     if (V.mode === 'video') await sleep(250);
     const { caught, pay } = kenoPay(V.table, ps, d);
-    const won = pay * bet; wallet.cash += won;
+    const won = pay * bet;
+    // 키노: 티켓값을 뺀 당첨이 $2,000 이상이면 W-2G와 핸드페이 (2026년부터)
+    if (won - bet >= HAND_PAY) await handPay(root, won, { en: 'The keno writer stops the next game and calls a supervisor.', ko: '키노 직원이 다음 게임을 멈추고 감독자를 부른다.' });
+    wallet.cash += won;
     stats.rounds++; stats.handle += bet; stats.result += won - bet; stats.expected += bet * kenoEdge(V.table, ps.length); stats.minutes += V.minutesPerGame;
     payoff(root, won - bet, { bet, quiet: true, noChips: true });
     say(f(K.caught, { c: caught, n: ps.length, p: won ? money(won) : '—' }), 2000);
