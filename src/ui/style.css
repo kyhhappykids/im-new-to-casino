@@ -607,3 +607,12 @@ img.chip, .coin { will-change: transform; }
 .actions.craps { width: 540px; }
 .actions.craps .row { justify-content: flex-end; }
 .actions.craps .btn { min-width: 0; flex: 0 0 auto; width: auto; }
+
+/* 팝업은 언제나 카드·칩 위에 (카드는 z-index 10+장 수) */
+.modal { z-index: 50; }
+.screen.title .titlesprite { position: absolute; right: 40px; bottom: 0; height: 92%; pointer-events: none; filter: drop-shadow(0 0 30px rgba(0,0,0,.6)); }
+.screen.title .foot.endings { color: var(--gold); }
+.screen.ending .endstamp { color: var(--gold-dim); letter-spacing: 3px; font-size: 13px; text-transform: uppercase; }
+.screen.title .titlesprite { right: auto; left: 30px; height: 88%; }
+.screen.title .foot.endings { bottom: 34px; }
+.screen.title h1, .screen.title h2 { text-shadow: 0 4px 24px rgba(0,0,0,.8); position: relative; }

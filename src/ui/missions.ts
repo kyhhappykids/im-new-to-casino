@@ -129,8 +129,8 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     const order = SPOTS.map((_, k) => k).sort(() => Math.random() - 0.5);
     let used = 0;
     return {
-      status: () => f(T('Mission: Otis deals a training shoe. Every other hand is a double or split spot. Get 10 right before you miss 3.\nRight {r} / 10 · missed {w} / 2', '미션: 오티스의 훈련 슈. 두 판에 한 번은 더블·스플릿 자리. 3번 틀리기 전에 10번 맞히기.\n맞힘 {r} / 10 · 틀림 {w} / 2'), { r: right, w: wrong }),
-      rig: hand => { if (hand % 2) return null; const sp = SPOTS[order[used++ % order.length]]; return [makeCard(sp[0], used % 4), makeCard(sp[1], (used + 1) % 4), makeCard(sp[2], (used + 2) % 4), makeCard(sp[3], (used + 3) % 4)]; },
+      status: () => f(T('Mission: Otis deals a training shoe. Every other hand is a double or split spot. Get 10 right before you miss 3.\nRight {r} / 10 · missed {w} (the third miss ends it)', '미션: 오티스의 훈련 슈. 두 판에 한 번은 더블·스플릿 자리. 3번 틀리기 전에 10번 맞히기.\n맞힘 {r} / 10 · 틀림 {w} (세 번째에 끝)'), { r: right, w: wrong }),
+      rig: hand => { if (hand % 2) return null; const sp = SPOTS[order[used++ % order.length]]; const su = () => Math.floor(Math.random() * 4); return [makeCard(sp[0], su()), makeCard(sp[1], su()), makeCard(sp[2], su()), makeCard(sp[3], su())]; },
       onDecision: d => {
         const moment = d.best === 'double' || d.best === 'split' || d.chosen === 'double' || d.chosen === 'split';
         if (!moment) return;
@@ -145,13 +145,13 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     let dealer = 0, drinksTipped = 0, drinksSkipped = 0, rounds = 0;
     return {
       tips: true,
-      status: () => f(T('Mission: play half an hour (30 hands), bet for the dealer 2+ times, tip every drink with a chip.\nHands {r}/30 · dealer bets {d}/2 · drinks tipped {t}{s}', '미션: 30분(30판) 동안 딜러 몫 2번 이상, 음료마다 칩으로 팁.\n판 {r}/30 · 딜러 몫 {d}/2 · 팁 준 음료 {t}{s}'), { r: rounds, d: dealer, t: drinksTipped, s: drinksSkipped ? (lang === 'ko' ? ` · 팁 빠진 음료 ${drinksSkipped}` : ` · untipped ${drinksSkipped}`) : '' }),
+      status: () => f(T('Mission: play twenty hands, bet for the dealer 2+ times, tip every drink with a chip.\nHands {r}/20 · dealer bets {d}/2 · drinks tipped {t}{s}', '미션: 20판 동안 딜러 몫 2번 이상, 음료마다 칩으로 팁.\n판 {r}/20 · 딜러 몫 {d}/2 · 팁 준 음료 {t}{s}'), { r: rounds, d: dealer, t: drinksTipped, s: drinksSkipped ? (lang === 'ko' ? ` · 팁 빠진 음료 ${drinksSkipped}` : ` · untipped ${drinksSkipped}`) : '' }),
       onTip: k => { if (k === 'dealer') dealer++; if (k === 'drink') drinksTipped++; if (k === 'skip' || k === 'ticket') { drinksSkipped++; finish(false, T('Marisol remembers the drink without a tip. A chip per drink, every time.', '마리솔은 팁 없이 받은 음료를 기억한다. 음료마다 칩 하나, 매번.')); } },
       onRound: r => {
         rounds = r.rounds;
         if (drinksSkipped) { finish(false, T('Marisol remembers the drink without a tip. A chip per drink, every time.', '마리솔은 팁 없이 받은 음료를 기억한다. 음료마다 칩 하나, 매번.')); return; }
-        if (rounds >= 30) finish(dealer >= 2,
-          dealer >= 2 ? T('Half an hour, and the dealers and Marisol are smiling. Tips never changed a card.', '30분. 딜러들과 마리솔이 웃고 있다. 팁은 카드 한 장도 바꾸지 않았다.')
+        if (rounds >= 20) finish(dealer >= 2,
+          dealer >= 2 ? T('Twenty hands, and the dealers and Marisol are smiling. Tips never changed a card.', '20판. 딜러들과 마리솔이 웃고 있다. 팁은 카드 한 장도 바꾸지 않았다.')
             : T('Too few bets for the dealer. Two, at least: it is how dealers get paid.', '딜러 몫이 모자랐다. 적어도 두 번: 딜러는 그걸로 먹고산다.'));
       },
     };
@@ -689,7 +689,7 @@ function zonesGame(stage: HTMLElement, back: () => void) {
   const ko = lang === 'ko';
   const nameOf = (id: string) => tr(spots.find(x => x.id === id)!.name);
   function render() {
-    q.textContent = k < ask.length ? (ko ? `미션: ${nameOf(ask[k])}은(는) 어디? (${k + 1}/3 · 헛걸음 ${wrong}/2)` : `Mission: where is the ${nameOf(ask[k]).toLowerCase()}? (${k + 1}/3 · wrong turns ${wrong}/2)`) : '';
+    q.textContent = k < ask.length ? (ko ? `미션: ${nameOf(ask[k])}은(는) 어디? (${k + 1}/3 · 헛걸음 ${wrong}/2)` : `Mission: where ${ask[k] === 'restroom' ? 'are' : 'is'} the ${nameOf(ask[k]).toLowerCase()}? (${k + 1}/3 · wrong turns ${wrong}/2)`) : '';
   }
   for (const sp of spots) {
     const d = el('div', 'zone'); Object.assign(d.style, { left: `${sp.x}px`, top: `${sp.y}px`, width: `${sp.w}px`, height: `${sp.h}px` });

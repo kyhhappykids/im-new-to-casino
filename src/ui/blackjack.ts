@@ -135,7 +135,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
 
   function drawRail() {
     railBox.innerHTML = '';
-    const counts = railCounts(rail, MIN);
+    const counts = railCounts(rail, H.tips ? 1 : MIN); // 팁을 주는 미션은 $1 칩도 섞어 준다
     for (const d of [1, 5, 25, 100, 500]) {
       const n = counts.get(d) ?? 0;
       const canBet = !round && !busy && rail >= d && bet + d <= MAX;
@@ -458,7 +458,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     // 다음 베팅은 손님이 직접: 칩을 누르거나 “같은 베팅” (자동으로 올려 두면 칩을 누를 때 모르게 늘어난다)
     busy = false; draw();
     H.onRound?.({ net: round2(stats.result), rounds: stats.rounds, handle: stats.handle, result: stats.result });
-    if (H.tips && stats.rounds % 10 === 0) await cocktail();
+    if (H.tips && stats.rounds % 8 === 6) await cocktail(); // 마리솔은 6판째, 14판째, …
     if (H.budget && !budgetDone) await checkBudget();
     if (H.endAfter && stats.rounds >= H.endAfter) { void leave(); return; }
     draw();

@@ -154,7 +154,7 @@ export const P1C6: Chapter = {
   id: 'p1c6', part: 1, no: 6,
   title: { en: 'Tip Your Dealer', ko: '딜러에게 팁을' },
   lessons: ['intro_tips'],
-  mission: { en: 'Play half an hour, tip the way Marisol taught you, and keep the dealer smiling.', ko: '30분 동안 치며 마리솔에게 배운 대로 팁을 주고 딜러를 웃게 하기.' },
+  mission: { en: 'Play twenty hands, tip the way Marisol taught you, and keep the dealer smiling.', ko: '20판 동안 치며 마리솔에게 배운 대로 팁을 주고 딜러를 웃게 하기.' },
   lines: [
     { who: 'narr', bg: 'lantern_vpbar',
       en: 'Week two. Lottie’s registration comes through. Her first job is not dealing. It’s carrying drinks with Marisol.',

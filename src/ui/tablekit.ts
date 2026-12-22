@@ -108,6 +108,8 @@ export interface ReceiptData {
   handle: number; result: number;
   expected: number; expectedNote: string;
   theoEdge: number; compRate: number; theoNote: L;
+  /** 나가기 버튼 문구 (기계는 티켓) */
+  cashLabel?: string;
 }
 
 /** 현실 영수증. 버튼 두 개: 케이지로(나가기), 테이블로(계속) */
@@ -132,7 +134,7 @@ export function receipt(ui: HTMLElement, d: ReceiptData, onCashOut: () => void) 
   L(t('comp'), money(r2(theo * d.compRate)), t('compNote'));
   p.append(el('hr'));
   const row = el('div', 'row');
-  row.append(button(t('cashOut'), 'gold', () => { m.remove(); logSession({ theo, comp: theo * d.compRate, minutes: (d.rounds / d.perHour) * 60, result: d.result, handle: d.handle }); onCashOut(); }), button(t('again'), '', () => m.remove()));
+  row.append(button(d.cashLabel ?? t('cashOut'), 'gold', () => { m.remove(); logSession({ theo, comp: theo * d.compRate, minutes: (d.rounds / d.perHour) * 60, result: d.result, handle: d.handle }); onCashOut(); }), button(t('again'), '', () => m.remove()));
   p.append(row); m.append(p); ui.append(m);
 }
 

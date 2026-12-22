@@ -8,7 +8,8 @@ import { loadProgress } from './progress';
 import { preloadSfx, sfx } from './sound';
 import * as juice from './juice';
 import { TARGET } from '../platform/target';
-import { continueStory, savedPlace, storyMenu } from './story';
+import { continueStory, ENDING_COUNT, savedPlace, seenEndings, storyMenu } from './story';
+import ART from '../story/art_manifest.json';
 
 const stage = document.getElementById('stage')!;
 fitStage(stage);
@@ -34,7 +35,14 @@ function title() {
   const row2 = el('div', 'row');
   const fm = el('button', 'btn gold', L('Vegas free mode', '베이거스 자유 모드')); fm.onclick = go(() => freeMode(stage, title));
   row2.append(fm);
-  s.append(langBtn, el('h1', '', t('title')), el('h2', '', t('subtitle')), row0, row1, row2, el('div', 'foot', t('noMoney')));
+  // 타이틀은 장면 위에: 아우렐리안 입구와 로티
+  const A = ART as Record<string, string>;
+  if (A['BG-aurelian_entrance']) { s.style.backgroundImage = `linear-gradient(rgba(14,8,18,.55), rgba(14,8,18,.85)), url(${A['BG-aurelian_entrance']})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; }
+  const lot = el('img', 'titlesprite') as HTMLImageElement; lot.src = A['lottie-A-smile'] ?? A['01_lottie-A-smile'] ?? ''; lot.onerror = () => lot.remove();
+  const seen = seenEndings().length;
+  s.append(lot, langBtn, el('h1', '', t('title')), el('h2', '', t('subtitle')), row0, row1, row2);
+  if (seen) s.append(el('div', 'foot endings', L(`Endings seen: ${seen} / ${ENDING_COUNT}`, `본 엔딩: ${seen} / ${ENDING_COUNT}`)));
+  s.append(el('div', 'foot', t('noMoney')));
   stage.append(s);
 }
 
