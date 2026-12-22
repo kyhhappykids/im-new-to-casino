@@ -229,7 +229,7 @@ export const SCENES: Record<string, SceneDef> = {
         ] },
       { who: 'helen', text: T('“Section twelve: source of funds for your five percent. Where is the money coming from?”', '“12항: 5퍼센트 지분 자금의 출처. 돈은 어디서 나와요?”'),
         options: [
-          { label: T('“My tournament prize and a year of wages, with the bank statements.”', '“토너먼트 상금과 1년치 급여, 은행 내역서와 함께요.”'), fx: { suit: 20 }, reply: T('Helen checks the statements against the tournament’s W-2G and the payroll records. Every dollar has a paper trail.', '헬렌이 내역서를 토너먼트 W-2G, 급여 기록과 대조한다. 모든 달러에 서류가 있다.'), who: 'helen' },
+          { label: T('“My tournament prize and a year of wages, with the bank statements.”', '“토너먼트 상금과 1년치 급여, 은행 내역서와 함께요.”'), fx: { suit: 20 }, reply: T('Helen checks the statements against the tax form the Aurelian issued for the prize and the payroll records. Every dollar has a paper trail.', '헬렌이 내역서를 아우렐리안이 상금에 발행한 세금 서류, 급여 기록과 대조한다. 모든 달러에 서류가 있다.'), who: 'helen' },
           { label: T('“Part of it is a gift from my father.”', '“일부는 아버지가 주신 선물이에요.”'), fx: { suit: 5 }, reply: T('“Then your father becomes part of the investigation, his holdings in New Jersey included.” Allowed. It also makes the license partly his story.', '“그럼 아버지가 조사 대상이 돼요. 뉴저지 자산까지 포함해서.” 허용된다. 그리고 라이선스가 일부 그의 이야기가 된다.'), who: 'helen' },
           { label: T('“Nina is lending it to me against my future share.”', '“니나가 제 미래 지분을 담보로 빌려줘요.”'), fx: { suit: -5 }, reply: T('“A loan from the existing owner to buy her own shares is a structure the Board will look at very closely.” Not illegal. Complicated, on the record.', '“기존 소유주가 자기 지분을 사라고 빌려주는 구조는 보드가 아주 자세히 볼 거예요.” 불법은 아니다. 기록상 복잡할 뿐.'), who: 'helen' },
         ] },
