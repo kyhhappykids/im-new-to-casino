@@ -1,4 +1,5 @@
 // 스토리: 장 고르기, 대본 읽기, 장 끝 정리(레슨·미션). 그림이 아직 없으면 무대 이름과 자리표시만 보인다.
+import { settings } from './settings';
 import ART from '../story/art_manifest.json';
 import { CHAPTERS, ENDINGS, outfit, NAMES, spriteId } from '../story';
 import type { Chapter, Line, Text } from '../story';
@@ -113,7 +114,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
   const autoB = el('button', 'btn small', tx(UI.auto)); const logB = el('button', 'btn small', tx(UI.log)); const menuB = el('button', 'btn small', tx(UI.menu));
   tools.append(autoB, logB, menuB); s.append(tools);
   let auto = false, autoT = 0;
-  const armAuto = () => { clearTimeout(autoT); if (!auto) return; if (cardUp) { autoT = window.setTimeout(() => { if (stage.contains(s) && auto) next(); }, 1800); return; } const l = lines[i]; if (!l || l.choice || l.play) return; const len = (lang === 'ko' ? l.ko : l.en)?.length ?? 40; autoT = window.setTimeout(() => { if (stage.contains(s) && auto) next(); }, 1400 + len * 45); };
+  const armAuto = () => { clearTimeout(autoT); if (!auto) return; if (cardUp) { autoT = window.setTimeout(() => { if (stage.contains(s) && auto) next(); }, 1800); return; } const l = lines[i]; if (!l || l.choice || l.play) return; const len = (lang === 'ko' ? l.ko : l.en)?.length ?? 40; autoT = window.setTimeout(() => { if (stage.contains(s) && auto) next(); }, (1400 + len * 45) * settings().autoSpeed); };
   autoB.onclick = e => { e.stopPropagation(); auto = !auto; autoB.classList.toggle('gold', auto); sfx('ui_click'); armAuto(); };
   logB.onclick = e => {
     e.stopPropagation(); auto = false; autoB.classList.remove('gold');

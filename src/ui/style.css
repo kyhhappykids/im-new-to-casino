@@ -103,7 +103,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* prologue reader */
 .reader { background: #0d0a10; }
 .reader .bgname { position: absolute; top: 18px; left: 22px; font-size: 13px; letter-spacing: 3px; color: var(--gold-dim); text-transform: uppercase; }
-.reader .textbox { position: absolute; left: 80px; right: 80px; bottom: 30px; min-height: 160px; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; padding: 28px 34px 22px; font-size: 23px; line-height: 1.6; cursor: pointer; }
+.reader .textbox { position: absolute; left: 80px; right: 80px; bottom: 30px; min-height: 160px; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; padding: 28px 34px 22px; font-size: calc(23px * var(--text-scale, 1)); line-height: 1.6; cursor: pointer; }
 .reader .textbox .name { position: absolute; left: 26px; top: -18px; background: linear-gradient(180deg, #e2c06a, #b58f3a); color: #20160a; font-weight: 800; padding: 3px 16px; border-radius: 8px; font-size: 19px; }
 .reader .textbox.narration { font-style: italic; color: var(--ink-dim); }
 .reader .stagenote { position: absolute; left: 80px; right: 80px; top: 70px; font-size: 15px; color: var(--ink-dim); opacity: .8; }
@@ -617,3 +617,8 @@ img.chip, .coin { will-change: transform; }
 .screen.title .titlesprite { right: auto; left: 30px; height: 88%; }
 .screen.title .foot.endings { bottom: 34px; }
 .screen.title h1, .screen.title h2 { text-shadow: 0 4px 24px rgba(0,0,0,.8); position: relative; }
+
+.settings .setrow { justify-content: flex-start; gap: 10px; margin: 10px 0; }
+.settings .setrow b { min-width: 230px; }
+.calm *, .calm *::before, .calm *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+.lesson .question, .lesson .option, .mresult .mtext { font-size: calc(1em * var(--text-scale, 1)); }

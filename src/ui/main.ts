@@ -10,6 +10,7 @@ import * as juice from './juice';
 import { TARGET } from '../platform/target';
 import { continueStory, ENDING_COUNT, savedPlace, seenEndings, storyMenu } from './story';
 import ART from '../story/art_manifest.json';
+import { applySettings, settingsScreen } from './settings';
 
 const stage = document.getElementById('stage')!;
 fitStage(stage);
@@ -17,6 +18,7 @@ juice.installJuice(stage);
 if (TARGET === 'web') (window as unknown as { __juice: typeof juice }).__juice = juice; // 개발 빌드에서만: 연출 확인용
 window.addEventListener('pointerdown', () => preloadSfx(['ui_tick', 'chip_bet', 'card_deal', 'card_flip', 'chip_stack', 'win_small', 'win_big', 'lose_soft', 'push_soft', 'coin_shower', 'reel_stop', 'slot_spin', 'roulette_spin', 'dice_throw', 'mission_pass', 'mission_fail']), { once: true });
 setLang(lang);
+applySettings();
 const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
 
 function title() {
@@ -31,7 +33,8 @@ function title() {
   const row1 = el('div', 'row');
   const story = el('button', started ? 'btn' : 'btn gold big', started ? L('Chapters', '장 목록') : L('Start the story', '이야기 시작')); story.onclick = go(() => (started ? storyMenu(stage, title) : continueStory(stage, title)));
   const academy = el('button', 'btn', L('Academy', '아카데미')); academy.onclick = go(academyMenu);
-  row1.append(story, academy);
+  const setB = el('button', 'btn', L('Settings', '설정')); setB.onclick = go(() => settingsScreen(stage, title));
+  row1.append(story, academy, setB);
   const row2 = el('div', 'row');
   const fm = el('button', 'btn gold', L('Vegas free mode', '베이거스 자유 모드')); fm.onclick = go(() => freeMode(stage, title));
   row2.append(fm);

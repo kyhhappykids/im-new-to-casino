@@ -3,7 +3,9 @@
 // 승패 연출(payoff)은 정산하는 곳에서 직접 부른다.
 import { sfx, Sfx } from './sound';
 
-const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const osReduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 설정의 「움직임 줄이기」도 따른다 (html.calm)
+const calm = () => osReduce || (typeof document !== 'undefined' && document.documentElement.classList.contains('calm'));
 const BACK = /back_default|\bback\b/;
 
 // ---------------------------------------------------------------- 자리 열쇠
@@ -44,7 +46,7 @@ function chipKey(e: Element) { const s = (e as HTMLElement).style; return pathOf
 
 // ---------------------------------------------------------------- 자동 연출
 function dealIn(e: HTMLElement, i: number) {
-  if (reduce) return;
+  if (calm()) return;
   const delay = i * 85;
   const r = e.getBoundingClientRect();
   // 슈(오른쪽 위)에서 날아오는 느낌: 화면 오른쪽 위 방향으로 떨어진 곳에서 출발
@@ -57,7 +59,7 @@ function dealIn(e: HTMLElement, i: number) {
   sfx('card_deal', 0.5, { delay: delay / 1000 });
 }
 function flipIn(e: HTMLElement, i: number) {
-  if (reduce) return;
+  if (calm()) return;
   const delay = i * 70;
   e.animate([
     { transform: 'perspective(500px) rotateY(90deg) scale(1.06)' },
@@ -68,7 +70,7 @@ function flipIn(e: HTMLElement, i: number) {
 }
 let chipSoundBudget = 0;
 function chipDrop(e: HTMLElement, i: number) {
-  if (reduce) return;
+  if (calm()) return;
   const delay = Math.min(i, 8) * 28;
   e.animate([
     { transform: 'translateY(-26px) scale(1.18)', opacity: 0 },
@@ -78,7 +80,7 @@ function chipDrop(e: HTMLElement, i: number) {
   if (chipSoundBudget-- > 0) sfx('chip_bet', 0.45, { delay: delay / 1000 });
 }
 function dieTumble(e: HTMLElement, i: number) {
-  if (reduce) return;
+  if (calm()) return;
   e.animate([
     { transform: `translate(${-40 - i * 10}px, -18px) rotate(${-200 - i * 60}deg) scale(.8)` },
     { transform: 'translate(4px, 2px) rotate(12deg) scale(1.05)', offset: 0.75 },
@@ -94,7 +96,7 @@ function countUp(e: HTMLElement, from: number, to: number) {
   const fmt = (v: number) => text.replace(MONEY, (_all, _sign, _n) => (v < 0 ? '-' : '') + (text.includes('$') ? '$' : '') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));
   const up = to > from;
   e.classList.remove('num-up', 'num-down'); void e.offsetWidth; e.classList.add(up ? 'num-up' : 'num-down');
-  if (reduce || Math.abs(to - from) < 1e-9) return;
+  if (calm() || Math.abs(to - from) < 1e-9) return;
   const t0 = performance.now(), dur = Math.min(700, 250 + Math.abs(to - from) * 2);
   const step = (now: number) => {
     const k = Math.min(1, (now - t0) / dur); const ease = 1 - (1 - k) ** 3;
@@ -180,7 +182,7 @@ export function floatText(root: HTMLElement, text: string, kind: 'win' | 'lose' 
 }
 /** 반짝이 터짐: n개 조각이 (x, y)에서 퍼진다 */
 export function burst(root: HTMLElement, n = 18, x = 0.5, y = 0.6, colors = ['#f6d77a', '#e2b84a', '#fff4c4', '#ffd36b']) {
-  if (reduce) return;
+  if (calm()) return;
   const fx = layerOf(root);
   for (let i = 0; i < n; i++) {
     const p = document.createElement('i'); p.className = 'spark';
@@ -199,7 +201,7 @@ export function burst(root: HTMLElement, n = 18, x = 0.5, y = 0.6, colors = ['#f
 }
 /** 화면 흔들기 */
 export function shake(root: HTMLElement, power = 6) {
-  if (reduce) return;
+  if (calm()) return;
   root.animate([
     { transform: 'translate(0,0)' }, { transform: `translate(${-power}px, ${power / 2}px)` }, { transform: `translate(${power}px, ${-power / 2}px)` },
     { transform: `translate(${-power / 2}px, ${power / 3}px)` }, { transform: `translate(${power / 3}px, 0)` }, { transform: 'translate(0,0)' },
@@ -207,7 +209,7 @@ export function shake(root: HTMLElement, power = 6) {
 }
 /** 화면 가장자리 빛 (금색: 승리, 어두움: 패배) */
 export function flash(root: HTMLElement, kind: 'gold' | 'dim') {
-  if (reduce) return;
+  if (calm()) return;
   const fx = layerOf(root); const d = document.createElement('div'); d.className = 'edgeflash ' + kind; fx.append(d);
   const a = d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: kind === 'gold' ? 900 : 600, easing: 'ease-out' });
   a.onfinish = () => d.remove();
@@ -215,7 +217,7 @@ export function flash(root: HTMLElement, kind: 'gold' | 'dim') {
 
 /** 칩이 날아간다: 이기면 딜러 트레이(위)에서 내 자리로, 지면 내 자리에서 트레이로 */
 export function chipFly(root: HTMLElement, n: number, from: [number, number], to: [number, number], denom = 25) {
-  if (reduce) return;
+  if (calm()) return;
   const fx = layerOf(root); const W = root.clientWidth, H = root.clientHeight;
   for (let i = 0; i < n; i++) {
     const c = document.createElement('img'); c.className = 'flychip'; c.src = `assets/chips/sl_${denom}.svg`;
@@ -267,7 +269,7 @@ export function reelStops(container: HTMLElement, sel: string, cols?: number) {
   for (let c = 0; c < n; c++) {
     const delay = c * 130;
     sfx('reel_stop', 0.55, { delay: delay / 1000 });
-    if (reduce) continue;
+    if (calm()) continue;
     items.filter((_, i) => (cols ? i % cols : i) === c).forEach(e => e.animate([
       { transform: 'translateY(-34px)', filter: 'blur(3px)', opacity: 0.6 },
       { transform: 'translateY(5px)', filter: 'blur(0)', opacity: 1, offset: 0.7 },
@@ -278,7 +280,7 @@ export function reelStops(container: HTMLElement, sel: string, cols?: number) {
 /** 문제 풀이: 맞으면 짧은 차임과 반짝, 틀리면 낮은 소리와 좌우 흔들림 */
 export function answerFx(btn: HTMLElement | null, ok: boolean) {
   if (ok) { sfx('chip_bet', 0.4); sfx('win_small', 0.35, { delay: 0.04 }); } else sfx('lose_soft', 0.3);
-  if (!btn || !btn.isConnected || reduce) return;
+  if (!btn || !btn.isConnected || calm()) return;
   if (ok) {
     btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
     const r = btn.getBoundingClientRect(); const root = (btn.closest('.screen') as HTMLElement | null); if (!root) return;
