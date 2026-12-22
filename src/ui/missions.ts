@@ -215,11 +215,13 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   // 16장: 골든 스퍼에서 가운데 베팅 없이 60번
   p2c7: (stage, back) => crapsMission(stage, back, 'p2c7', GOLDEN_SPUR_CRAPS, finish => {
     let n = 0;
-    const CENTER: BetKind[] = ['any7', 'anyCraps', 'yo', 'aceDeuce', 'aces', 'boxcars', 'hard4', 'hard6', 'hard8', 'hard10', 'big6', 'big8', 'field'];
+    // 규칙은 하나: 하우스 엣지 1.6% 미만인 베팅만 (라인·컴·오즈, 플레이스 6·8). 나머지는 엣지와 함께 알려 준다
+    const OK: BetKind[] = ['pass', 'dontPass', 'come', 'dontCome', 'place6', 'place8'];
+    const EDGE: Partial<Record<BetKind, string>> = { place4: '6.67%', place10: '6.67%', place5: '4.00%', place9: '4.00%', field: '2.78%', buy4: '1.67%', buy10: '1.67%', lay4: '1.67%', lay10: '1.67%', lay5: '2.00%', lay9: '2.00%', lay6: '2.27%', lay8: '2.27%', big6: '9.09%', big8: '9.09%', hard6: '9.09%', hard8: '9.09%', hard4: '11.1%', hard10: '11.1%', any7: '16.7%', anyCraps: '11.1%', yo: '11.1%', aceDeuce: '11.1%', aces: '13.9%', boxcars: '13.9%', horn: '12.5%', ce: '11.1%', hop: '11–14%' };
     return {
-      status: () => f(T('Mission: 30 rolls at the Golden Spur. Line, odds, come and place bets only: nothing in the middle, no field, no Big 6/8.\nRolls: {n} / 30', '미션: 골든 스퍼에서 30번. 라인·오즈·컴·플레이스만: 가운데·필드·빅 6/8 금지.\n굴린 횟수: {n} / 30'), { n }),
-      onPlace: k => { if (CENTER.includes(k)) { finish(false, T('Dusty pays his electric bill with that bet. Line and odds only.', '더스티가 그 베팅으로 전기 요금을 낸다. 라인과 오즈만.')); return false; } },
-      onRoll: i => { if (i.bets.length) n++; if (n >= 30) finish(true, T('Thirty rolls and not a dollar in the middle. Dusty says you are no fun at all, and means it as a compliment.', '30번 동안 가운데에 1달러도 안 걸었다. 더스티는 “재미없는 손님”이라며, 칭찬으로 말했다.')); },
+      status: () => f(T('Mission: 30 rolls at the Golden Spur with one rule: only bets under 1.6% house edge. That means line, come and odds, and place 6 or 8.\nRolls: {n} / 30', '미션: 골든 스퍼에서 30번, 규칙은 하나: 하우스 엣지 1.6% 미만 베팅만. 라인·컴·오즈, 플레이스 6·8.\n굴림: {n} / 30'), { n }),
+      onPlace: k => { if (!OK.includes(k)) { finish(false, f(T('That bet costs {e}. Dusty pays his electric bill with bets like that. Under 1.6% only: line, come, odds, place 6 and 8.', '그 베팅은 {e}. 더스티가 그런 베팅으로 전기 요금을 낸다. 1.6% 미만만: 라인, 컴, 오즈, 플레이스 6·8.'), { e: EDGE[k] ?? '?' })); return false; } },
+      onRoll: i => { if (i.bets.length) n++; if (n >= 30) finish(true, T('Thirty rolls and every dollar on a bet under 1.6%. Dusty says you are no fun at all, and means it as a compliment.', '30번 동안 모든 달러를 1.6% 미만 베팅에만 걸었다. 더스티는 “재미없다”고 하는데, 칭찬이다.')); },
     };
   }),
   p2c8: (stage, back) => drillMission(stage, back, 'p2c8', [CRAPS_ODDS, CRAPS_COME_PLACE, ROULETTE_BETS], { count: 20, mistakes: 2, seconds: 12, title: T('Dealer audition · {n} / {t}', '딜러 오디션 · {n} / {t}') }),

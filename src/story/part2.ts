@@ -355,7 +355,7 @@ export const P2C7: Chapter = {
   id: 'p2c7', part: 2, no: 7,
   title: { en: 'The Golden Spur', ko: '골든 스퍼' },
   lessons: ['craps_dont', 'craps_center', 'roulette_bigsix'],
-  mission: { en: 'Play 30 rolls at the Golden Spur without a single center bet.', ko: '골든 스퍼에서 가운데 베팅 없이 30번 굴리기.' },
+  mission: { en: 'Play 30 rolls at the Golden Spur with one rule: only bets under 1.6% house edge (line, come, odds, place 6 and 8).', ko: '골든 스퍼에서 30번, 규칙은 하나: 하우스 엣지 1.6% 미만 베팅만 (라인, 컴, 오즈, 플레이스 6·8).' },
   lines: [
     { who: 'narr', bg: 'golden_spur_pit',
       en: 'Two blocks down Fremont: the Golden Spur. Brass, cowhide, a money wheel by the door, and a craps sign that says 10X ODDS in letters as tall as Lottie.',

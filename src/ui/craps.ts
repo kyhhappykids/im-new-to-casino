@@ -19,13 +19,13 @@ export interface CrapsHooks {
   onRoll?(info: { roll: [number, number]; before: number | null; after: number | null; bets: CrapsBet[]; net: number; maxOdds: (b: CrapsBet) => number }): void;
 }
 export const SILVER_LANTERN_CRAPS: CrapsVenue = {
-  svg: 'craps_silver_lantern', header: 'SILVER LANTERN · CRAPS $5 · 3-4-5x ODDS', rules: RULES_345, min: 5, max: 1000, ratedEdge: 0.015, compRate: 0.3, buyins: [200, 300, 500],
+  svg: 'craps_silver_lantern', header: 'SILVER LANTERN · CRAPS $5 · 3-4-5x ODDS', rules: { ...RULES_345, breakage: 1 }, min: 5, max: 1000, ratedEdge: 0.015, compRate: 0.3, buyins: [200, 300, 500],
   oddsText: { en: 'Max 3x on 4/10, 4x on 5/9, 5x on 6/8.', ko: '4·10은 3배, 5·9는 4배, 6·8은 5배까지.' },
 };
 
 type Zone = [number, number, number, number];
 export const GOLDEN_SPUR_CRAPS: CrapsVenue = {
-  svg: 'craps_golden_spur', header: 'GOLDEN SPUR · CRAPS $5 · 10x ODDS', rules: { ...RULES_345, maxOdds: { 4: 10, 5: 10, 6: 10, 8: 10, 9: 10, 10: 10 } }, min: 5, max: 2000, ratedEdge: 0.015, compRate: 0.3, buyins: [200, 500, 1000],
+  svg: 'craps_golden_spur', header: 'GOLDEN SPUR · CRAPS $5 · 10x ODDS', rules: { ...RULES_345, breakage: 1, maxOdds: { 4: 10, 5: 10, 6: 10, 8: 10, 9: 10, 10: 10 } }, min: 5, max: 2000, ratedEdge: 0.015, compRate: 0.3, buyins: [200, 500, 1000],
   oddsText: { en: 'Golden Spur allows 10x odds on every point.', ko: '골든 스퍼는 모든 포인트에 10배 오즈까지.' },
 };
 interface Zones { [k: string]: Zone | unknown; puck: Record<string, [number, number]>; }
@@ -45,6 +45,14 @@ const S = {
   placeUnit: { en: 'Place 6 and 8 in $6 units so they pay $7.', ko: '플레이스 6·8은 $6 단위로 걸어야 $7을 받습니다.' },
   overMax: { en: 'That is over the table maximum.', ko: '테이블 최대 베팅을 넘습니다.' },
   noBets: { en: 'Put a bet down first.', ko: '먼저 베팅하세요.' },
+  more: { en: 'Buy · lay · props', ko: '바이 · 레이 · 프롭' },
+  moreTitle: { en: 'Call it to the dealer', ko: '딜러에게 말로 거는 베팅' },
+  moreBody: { en: 'These bets are called out and the dealer books them. Buy 4/10: true odds, 5% commission on a win only (1.67%). Lay: you bet the 7 comes first, true odds, 5% of the win (1.67–2.27%). Horn, C&E and hops are one-roll bets at 11–14%. Payouts are in whole dollars: the cents stay with the house, so bet $6 on 6/8 and even amounts of odds on 5/9.', ko: '말로 부르면 딜러가 놓아 주는 베팅. 바이 4·10: 진짜 배당, 이길 때만 5% 커미션 (1.67%). 레이: 7이 먼저 나온다에 건다, 진짜 배당, 이긴 금액의 5% (1.67~2.27%). 혼, C&E, 홉은 한 번 굴림 베팅 11~14%. 지급은 1달러 단위: 센트는 하우스 몫이니 6·8은 $6, 5·9 오즈는 짝수로.' },
+  offOn: { en: 'Place & buy: {s}', ko: '플레이스·바이: {s}' }, sOff: { en: 'off this roll', ko: '이번 굴림 꺼짐' }, sNorm: { en: 'normal (off on the come-out)', ko: '보통 (컴아웃엔 꺼짐)' }, sOn: { en: 'working on the come-out', ko: '컴아웃에도 켜짐' },
+  downXtra: { en: 'Take down buys and lays', ko: '바이·레이 내리기' },
+  hopPick: { en: 'Hop: pick two dice', ko: '홉: 주사위 두 개 고르기' },
+  unit4: { en: 'A horn bet goes in units of $4 (one dollar on each number).', ko: '혼은 $4 단위 (숫자마다 1달러).' },
+  unit2: { en: 'C&E goes in units of $2.', ko: 'C&E는 $2 단위.' },
   coach: { en: 'Nina’s coaching', ko: '니나의 코칭' },
   coachText: { en: 'Pass line 1.41%. Odds behind it: 0%, the only bet in the casino with no house edge. Place 6/8 1.52%, field 2.78%. Everything in the middle is 9–17%: that is where the table makes its money.', ko: '패스 라인 1.41%. 그 뒤에 얹는 오즈는 0%, 카지노에서 하우스 엣지가 없는 유일한 베팅이다. 플레이스 6·8 1.52%, 필드 2.78%. 가운데 프로포지션은 9~17%: 테이블은 거기서 돈을 번다.' },
   rolls: { en: 'Rolls', ko: '굴린 횟수' },
@@ -97,6 +105,10 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   const KINDS: BetKind[] = ['pass', 'dontPass', 'come', 'dontCome', 'field', 'place4', 'place5', 'place6', 'place8', 'place9', 'place10', 'big6', 'big8', 'any7', 'anyCraps', 'yo', 'aceDeuce', 'aces', 'boxcars', 'hard4', 'hard6', 'hard8', 'hard10'];
   /** 아직 굴리지 않은, 새로 놓은 베팅 */
   const pending = new Map<BetKind, number>();
+  /** 말로 건 베팅 (버튼으로): 바이·레이·혼·C&E·홉 */
+  const spoken: { kind: BetKind; amount: number; hop?: [number, number] }[] = [];
+  /** 플레이스·바이 켜기/끄기: 0 보통, 1 이번 굴림 끔, 2 컴아웃에도 켬 */
+  let placeMode = 0;
 
   hit.onclick = e => {
     if (busy) return;
@@ -159,15 +171,48 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     say(tr(S.oddsMax), 2000);
   }
 
+  function speak(kind: BetKind, hop?: [number, number]) {
+    let amt = sel.value;
+    if (kind === 'horn' && amt % 4) { say(tr(S.unit4), 2600); amt = Math.max(4, Math.round(amt / 4) * 4); }
+    if (kind === 'ce' && amt % 2) { say(tr(S.unit2), 2600); amt = Math.max(2, Math.round(amt / 2) * 2); }
+    if (rail < amt) return;
+    if (H.onPlace?.(kind, amt) === false) return;
+    spoken.push({ kind, amount: amt, hop }); rail -= amt; sfx('chip_bet'); draw();
+  }
+  function moreBets() {
+    const m = el('div', 'modal'); const p = el('div', 'panel wide crapsmore');
+    p.append(el('h3', '', tr(S.moreTitle)), el('p', 'freenote', tr(S.moreBody)));
+    const row = (items: [string, () => void][]) => { const r = el('div', 'row wrap'); for (const [l, fn] of items) r.append(button(l, 'small', () => { fn(); m.remove(); })); return r; };
+    const pt = table.point;
+    p.append(row([['Buy 4', () => speak('buy4')], ['Buy 10', () => speak('buy10')], ...[4, 5, 6, 8, 9, 10].map((n): [string, () => void] => [`Lay ${n}`, () => speak(('lay' + n) as BetKind)])]));
+    p.append(row([['Horn', () => speak('horn')], ['C&E', () => speak('ce')]]));
+    p.append(el('div', 'proto', tr(S.hopPick)));
+    const hops: [string, () => void][] = [];
+    for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) hops.push([`${a}-${b}`, () => speak('hop', [a, b])]);
+    p.append(row(hops));
+    const xtra = table.bets.filter(b => b.kind.startsWith('buy') || b.kind.startsWith('lay'));
+    const tail = el('div', 'row');
+    if (xtra.length || spoken.length) tail.append(button(tr(S.downXtra), '', () => { for (const b of xtra) rail += b.amount; table.bets = table.bets.filter(b => !xtra.includes(b)); for (const sp of spoken.splice(0)) rail += sp.amount; sfx('chip_bet'); m.remove(); draw(); }));
+    tail.append(button(tr({ en: 'Close', ko: '닫기' }), 'gold', () => m.remove()));
+    p.append(tail); m.append(p); ui.append(m); void pt;
+  }
+
   // ---------------------------------------------------------------- 그리기
   function betPos(b: CrapsBet): [number, number] {
     if ((b.kind === 'come' || b.kind === 'dontCome') && b.point) { const [x, y, , h] = Z('place' + b.point); return [x + (b.kind === 'come' ? -26 : 26), y - h / 2 + 20]; }
     if (b.kind === 'pass') { const [x, y] = Z('pass'); return [x - 120, y + 4]; }
     if (b.kind === 'dontPass') { const [x, y] = Z('dontPass'); return [x + 120, y]; }
-    const [x, y] = Z(b.kind); return [x, y];
+    return posOf(b.kind, b.hop);
+  }
+  function posOf(kind: BetKind, hop?: [number, number]): [number, number] {
+    if (kind.startsWith('buy')) { const [x, y, , h] = Z('place' + kind.slice(3)); return [x, y - h / 2 + 8]; }
+    if (kind.startsWith('lay')) { const [x, y, , h] = Z('place' + kind.slice(3)); return [x + 30, y - h / 2 + 8]; }
+    if (kind === 'horn' || kind === 'ce' || kind === 'hop') { const [x, y] = Z('anyCraps'); return [x + (kind === 'horn' ? -60 : kind === 'ce' ? 0 : 60) + (hop ? (hop[0] - 3) * 6 : 0), y - 34]; }
+    const [x, y] = Z(kind); return [x, y];
   }
   function draw() {
     chips.innerHTML = '';
+    for (const sp of spoken) { const [x, y] = posOf(sp.kind, sp.hop); chipPile(chips, x, y, sp.amount, { size: 28 }); }
     for (const b of table.bets) {
       const [x, y] = betPos(b);
       chipPile(chips, x, y, b.amount, { size: 32 });
@@ -179,7 +224,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     const [px, py] = table.point ? zones.puck[String(table.point)] : zones.puck.off;
     pk.style.left = `${px}px`; pk.style.top = `${py}px`; chips.append(pk);
     railSelector(railBox, sel, () => rail, () => !busy, draw);
-    const onTable = table.bets.reduce((a, b) => a + b.amount + (b.odds ?? 0), 0) + [...pending.values()].reduce((a, v) => a + v, 0);
+    const onTable = table.bets.reduce((a, b) => a + b.amount + (b.odds ?? 0), 0) + [...pending.values()].reduce((a, v) => a + v, 0) + spoken.reduce((a, v) => a + v.amount, 0);
     hud.innerHTML = '';
     const line = (a: string, b: string) => { const d = el('div', '', a); d.append(el('b', '', b)); hud.append(d); };
     line(tr(S.rail), money(rail)); line(tr(S.onTable), money(onTable));
@@ -187,7 +232,11 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     actions.innerHTML = '';
     const r1 = el('div', 'row');
     r1.append(button('?', 'small', () => say(tr(S.coach) + ': ' + tr(S.coachText), 7000)), button(tr(S.odds), '', addOdds, !busy && table.point !== null), button(tr(S.takeDown), mode === 'down' ? 'gold' : '', () => { mode = mode === 'down' ? '' : 'down'; if (mode) say(tr(S.takeHow), 2400); draw(); }, !busy && (pending.size > 0 || table.bets.length > 0)), button(tr(S.roll), 'gold', () => void doRoll(), !busy), button(tr(S.leave), 'red', () => leave(), !busy && !table.bets.some(b => (b.kind === 'pass' || b.kind === 'come') && b.point)));
-    actions.append(r1);
+    const r2 = el('div', 'row');
+    const hasPlace = table.bets.some(b => b.kind.startsWith('place') || b.kind.startsWith('buy')) || [...pending.keys()].some(k => k.startsWith('place'));
+    r2.append(button(tr(S.more), '', () => moreBets(), !busy),
+      button(f(S.offOn, { s: tr([S.sNorm, S.sOff, S.sOn][placeMode]) }), placeMode ? 'gold' : '', () => { placeMode = (placeMode + 1) % 3; draw(); }, !busy && hasPlace));
+    actions.append(r1, r2);
     missionBox.style.display = H.status ? '' : 'none';
     if (H.status) missionBox.textContent = H.status();
   }
@@ -202,10 +251,15 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   }
 
   async function doRoll() {
-    if (!table.bets.length && !pending.size) { say(tr(S.noBets)); return; }
+    if (!table.bets.length && !pending.size && !spoken.length) { say(tr(S.noBets)); return; }
     busy = true;
     for (const [k, amt] of pending) { table.place(k, amt); stats.handle += amt; }
-    pending.clear(); draw();
+    pending.clear();
+    for (const sp of spoken) { table.place(sp.kind, sp.amount, sp.hop); stats.handle += sp.amount; }
+    spoken.length = 0;
+    // 플레이스·바이 켜기/끄기는 이번 굴림에만
+    for (const bt of table.bets) if (bt.kind.startsWith('place') || bt.kind.startsWith('buy')) { bt.off = placeMode === 1; bt.on = placeMode === 2; }
+    draw();
     // 주사위 굴리는 연출
     sfx('dice_throw', 0.65);
     for (let i = 0; i < 6; i++) { showDice(1 + rng.int(6), 1 + rng.int(6)); await sleep(80); }
@@ -213,7 +267,8 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     const before = table.point;
     // 이번 롤에서 걸려 있던 금액만큼 기대 손실을 더한다 (오즈는 0%)
     for (const bt of table.bets) {
-      const live = !(bt.kind.startsWith('place') && !bt.working);
+      const pb = bt.kind.startsWith('place') || bt.kind.startsWith('buy');
+      const live = !(pb && (bt.off || (table.point === null && !bt.on))) && !(bt.kind.startsWith('lay') && bt.off);
       if (!live) continue;
       stats.expected += bt.amount * perRollEdge(bt.kind, edges);
     }
@@ -234,6 +289,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     if (passBet && before !== null && a + b === before) void cutin(ui, 'hot_roll');
     else if (passBet && before !== null && a + b === 7) void cutin(ui, 'seven_out');
     H.onRoll?.({ roll: [a, b], before, after: table.point, bets: snapshot, net, maxOdds: bt => bt.amount * (V.rules.maxOdds[bt.point ?? 0] ?? 0) });
+    if (placeMode === 1) placeMode = 0; // 끄기는 한 번만
     say(tr(call(a, b, before)) + (net ? `  ${net > 0 ? '+' : '−'}${money(Math.abs(net))}` : ''), 2400);
     await sleep(900);
     busy = false; draw();
@@ -241,6 +297,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
 
   function leave() {
     for (const [, amt] of pending) rail += amt; pending.clear();
+    for (const sp of spoken.splice(0)) rail += sp.amount;
     // 컴아웃 상태에서만 일어선다. 남은 프로포지션·플레이스는 돌려받는다 (라인 베팅은 포인트가 없을 때만 남아 있다)
     for (const b of table.bets) rail += b.amount + (b.odds ?? 0);
     table.bets = [];
@@ -267,8 +324,8 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
  * 결정까지 걸리는 평균 굴림 수로 나눈다 (패스 라인 결정까지 평균 3.376번).
  */
 function perRollEdge(kind: BetKind, e: Record<string, number>): number {
-  const ROLLS_PER_DECISION: Record<string, number> = { pass: 3.376, dontPass: 3.376, come: 3.376, dontCome: 3.376, place4: 4, place10: 4, place5: 3.6, place9: 3.6, place6: 3.273, place8: 3.273, big6: 3.273, big8: 3.273, hard4: 4, hard10: 4, hard6: 3.273, hard8: 3.273 };
-  const SAME: Record<string, string> = { come: 'pass', dontCome: 'dontPass', place8: 'place6', place9: 'place5', place10: 'place4', big8: 'big6', hard8: 'hard6', hard10: 'hard4', field: 'field3x' };
+  const ROLLS_PER_DECISION: Record<string, number> = { buy4: 4, buy10: 4, lay4: 4, lay10: 4, lay5: 3.6, lay9: 3.6, lay6: 3.273, lay8: 3.273, pass: 3.376, dontPass: 3.376, come: 3.376, dontCome: 3.376, place4: 4, place10: 4, place5: 3.6, place9: 3.6, place6: 3.273, place8: 3.273, big6: 3.273, big8: 3.273, hard4: 4, hard10: 4, hard6: 3.273, hard8: 3.273 };
+  const SAME: Record<string, string> = { buy10: 'buy4', lay10: 'lay4', lay9: 'lay5', lay8: 'lay6', hop: 'hopEasy', come: 'pass', dontCome: 'dontPass', place8: 'place6', place9: 'place5', place10: 'place4', big8: 'big6', hard8: 'hard6', hard10: 'hard4', field: 'field3x' };
   // 엔진 표에 없는 한 번 굴림 베팅: 요·에이스듀스 15:1 → 11.11%, 에이시스·박스카 30:1 → 13.89%
   const EXTRA: Record<string, number> = { yo: 2 / 18, aceDeuce: 2 / 18, aces: 5 / 36, boxcars: 5 / 36 };
   const edge = e[SAME[kind] ?? kind] ?? EXTRA[kind] ?? 0;
