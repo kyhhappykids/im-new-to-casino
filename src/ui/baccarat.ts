@@ -6,7 +6,7 @@ import { BacHand, BacResult, dealBaccarat, exactEdges } from '../games/baccarat'
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr, liveRail } from './tablekit';
 import { payoff } from './juice';
 
 const MIN = 25, MAX = 10000, TIE_MIN = 5;
@@ -136,6 +136,7 @@ export async function baccaratScreen(stage: HTMLElement, wallet: { cash: number 
   draw();
   say(tr(S.placeBets), 0);
   rail += await buyin(ui, MIN, wallet, [500, 1000], say);
+  liveRail.get = () => rail;
   say(tr(S.placeBets), 3000);
   draw();
 }

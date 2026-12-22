@@ -13,7 +13,7 @@ import { cryptoSeed } from '../core/rng';
 import { el, fast, sleep } from './dom';
 import { lang, money } from './i18n';
 import { sfx } from './sound';
-import { button, L, receipt, tr } from './tablekit';
+import { button, L, liveRail, receipt, tr } from './tablekit';
 import { burst } from './juice';
 
 const SB = 1, BB = 2, BUYIN_MIN = 100; // 바이인 $100~$300
@@ -77,6 +77,7 @@ export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, 
     p.append(row); m.append(p); root.append(m);
   });
   const table = new Table([...Array(9)].map((_, i) => ({ seat: i + 1, id: i + 1 === HERO ? 'hero' : `bot${i + 1}`, stack: i + 1 === HERO ? buy : BUYIN_MIN + rng.nextInt(5) * 50 })), [{ smallBlind: SB, bigBlind: BB, hands: 1e9 }], rng);
+  liveRail.get = () => table.seats.find(x => x.seat === HERO)?.stack ?? 0;
   let vol = 0, potsWon = 0; // 미션: 자발적으로 참여한 판, 이긴 팟
   const stats = { rounds: 0, handle: 0, result: 0, rakePaid: 0 };
   let tipOn = true; let tipped = 0;

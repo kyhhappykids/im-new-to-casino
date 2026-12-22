@@ -5,7 +5,7 @@ import { allowed, coverage, houseEdge, Pocket, RED, RouletteBet, spin, WheelType
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr, liveRail } from './tablekit';
 import { payoff } from './juice';
 
 const SPINS_PER_HOUR = 40;
@@ -227,6 +227,7 @@ export async function rouletteScreen(stage: HTMLElement, wallet: { cash: number 
   draw();
   say(tr(S.placeBets), 0);
   rail += await buyin(ui, MIN, wallet, V.buyins, say);
+  liveRail.get = () => rail;
   say(tr(S.placeBets), 3000);
   draw();
 }

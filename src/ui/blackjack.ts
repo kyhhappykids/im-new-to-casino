@@ -9,7 +9,7 @@ import { basicStrategyDecider } from '../games/blackjackDecider';
 import { el, sleep } from './dom';
 import { lang, money, t, Key } from './i18n';
 import { sfx } from './sound';
-import { coachMode, cutin, logSession, railCounts } from './tablekit';
+import { coachMode, cutin, liveRail, logSession, railCounts } from './tablekit';
 import { payoff } from './juice';
 
 export interface BjVenue {
@@ -44,6 +44,8 @@ export interface BjHooks {
   coachOff?: boolean;
   /** 앞면으로 보인 카드마다 (카운팅 미션) */
   onCard?(c: Card): void;
+  /** 훈련 슈: 이번 판의 카드 [내 첫 장, 딜러 업카드, 내 둘째 장, 딜러 홀] (없으면 보통 슈) */
+  rig?(hand: number): Card[] | null;
 }
 /** 실버 랜턴: 6덱 S17 DAS 3:2, 엣지 0.43% (4천만 판 시뮬레이션, VERIFY_REPORT.md) */
 export const SILVER_LANTERN_BJ: BjVenue = {
@@ -86,7 +88,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
 
   let rail = 0;          // 레일 위 칩 총액
   let bet = 0, lastBet = 0;
-  let round: BlackjackRound | null = null;
+  let round: BlackjackRound | null = null; let lastRound: BlackjackRound | null = null;
   let busy = false;
   let coachOn = !H.coachOff;
   let coachNote = '';
@@ -224,9 +226,9 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
 
   function drawTotals() {
     cardLayer.querySelectorAll('.total').forEach(e => e.remove());
-    if (!round) return;
-    const n = round.hands.length;
-    round.hands.forEach((h, hi) => {
+    const rr = round ?? lastRound; if (!rr) return;
+    const n = rr.hands.length;
+    rr.hands.forEach((h, hi) => {
       const shownCards = h.cards.filter((_, i) => shown.has(`p${hi}-${i}`));
       if (shownCards.length < 2 && !h.fromSplit) return;
       const { total, soft } = handTotal(shownCards);
@@ -234,16 +236,16 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       let cls = 'total';
       if (isBlackjack(h.cards) && !h.fromSplit && n === 1) { s = t('bj'); cls += ' good'; }
       else if (total > 21) { s = t('bust'); cls += ' bad'; }
-      if (round!.phase === 'player' && hi === round!.active) cls += ' active';
+      if (rr!.phase === 'player' && hi === rr!.active) cls += ' active';
       const tag = el('div', cls, s);
       const [x, y] = playerPos(hi, 0, n);
       tag.style.left = `${x}px`; tag.style.top = `${y + 62}px`;
       cardLayer.append(tag);
     });
-    const dShown = round.dealer.filter((_, i) => shown.has(`d-${i}`) && (i !== 1 || round!.holeRevealed));
+    const dShown = rr.dealer.filter((_, i) => shown.has(`d-${i}`) && (i !== 1 || rr!.holeRevealed));
     if (dShown.length) {
       const { total, soft } = handTotal(dShown);
-      const tag = el('div', 'total' + (total > 21 ? ' bad' : ''), total > 21 ? t('bust') : soft && total < 21 && round.holeRevealed ? t('soft', { n: total }) : String(total));
+      const tag = el('div', 'total' + (total > 21 ? ' bad' : ''), total > 21 ? t('bust') : soft && total < 21 && rr.holeRevealed ? t('soft', { n: total }) : String(total));
       tag.style.left = `${zones.dealerCards[0]}px`; tag.style.top = `${zones.dealerCards[1] + 60}px`;
       cardLayer.append(tag);
     }
@@ -325,11 +327,15 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   }
 
   // ---------------------------------------------------------------- round flow
+  let keepCards = false;
   async function startRound() {
+    lastRound = null;
+    if (keepCards) { keepCards = false; for (const d of shown.values()) { d.style.transition = 'opacity .2s'; d.style.opacity = '0'; } await sleep(200); cardLayer.innerHTML = ''; shown.clear(); }
     busy = true; coachNote = '';
     lastBet = bet;
     if (RULES.csm) shoe.reshuffle();
     else if (shoe.needsShuffle) { say(t('shuffle'), 1600); sfx('card_shuffle'); await sleep(1700); shoe.reshuffle(); }
+    { const rc = H.rig?.(stats.rounds + 1); if (rc) shoe.preset(rc); }
     round = new BlackjackRound(shoe, RULES, bet);
     bet = 0;
     stats.rounds++;
@@ -445,11 +451,9 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     say(lines.join('  ·  '), 2600);
     payoff(root, round.net, { bet: round.hands.reduce((s, h) => s + h.bet, 0) || undefined });
     rail += back;
-    await sleep(1500);
-    // 카드를 치운다
-    for (const d of shown.values()) { d.style.transition = 'opacity .25s'; d.style.opacity = '0'; }
-    await sleep(260);
-    cardLayer.innerHTML = ''; shown.clear();
+    await sleep(500);
+    // 카드는 다음 딜까지 그대로 둔다: 무엇에 졌는지 볼 수 있게. 치우는 건 startRound
+    keepCards = true; lastRound = round;
     round = null;
     // 다음 베팅은 손님이 직접: 칩을 누르거나 “같은 베팅” (자동으로 올려 두면 칩을 누를 때 모르게 늘어난다)
     busy = false; draw();
@@ -505,7 +509,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
           wallet.cash -= amt; m.remove(); sfx('bill_count');
           say(t('dealerChange', { amt: money(amt) }), 1200); await sleep(1100);
           say(t('pitOk'), 900); await sleep(800);
-          rail += amt; startBank = amt; sfx('chip_riffle'); draw(); resolve(); // 칩은 총액으로 들고, 보일 때만 나눈다
+          rail += amt; startBank = amt; liveRail.get = () => rail; sfx('chip_riffle'); draw(); resolve(); // 칩은 총액으로 들고, 보일 때만 나눈다
         }, undefined, wallet.cash >= amt));
       }
       p.append(row); m.append(p); ui.append(m);
@@ -543,7 +547,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   }
 
   draw();
-  if (H.autoBuyin && wallet.cash >= H.autoBuyin) { wallet.cash -= H.autoBuyin; rail = startBank = H.autoBuyin; sfx('chip_riffle'); draw(); } else await buyin();
+  if (H.autoBuyin && wallet.cash >= H.autoBuyin) { wallet.cash -= H.autoBuyin; rail = startBank = H.autoBuyin; liveRail.get = () => rail; sfx('chip_riffle'); draw(); } else await buyin();
 }
 
 function round2(n: number) { return Math.round(n * 100) / 100; }

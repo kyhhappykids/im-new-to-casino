@@ -4,7 +4,7 @@ import { BetKind, CrapsBet, CrapsRules, CrapsTable, exactEdges, rollDice, RULES_
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { buyin, button, chipPile, cutin, L, makeSay, railSelector, receipt, tr, liveRail } from './tablekit';
 import { payoff } from './juice';
 
 const ROLLS_PER_HOUR = 100;
@@ -257,6 +257,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   draw();
   say(tr(S.placeBets), 0);
   rail += await buyin(ui, MIN, wallet, V.buyins, say);
+  liveRail.get = () => rail;
   say(tr(S.placeBets), 3500);
   draw();
 }

@@ -7,7 +7,7 @@ import { LUCKY_LANTERN, spinVideo } from '../games/slots';
 import { el, fast, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { button, buyin, chipPile, cutin, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { button, buyin, chipPile, cutin, L, makeSay, railSelector, receipt, tr, liveRail } from './tablekit';
 import { payoff } from './juice';
 
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
@@ -226,6 +226,7 @@ export async function bigSixScreen(stage: HTMLElement, wallet: { cash: number },
   const say = makeSay(msg);
   const rng = new Xoshiro128(cryptoSeed());
   let rail = await buyin(root, 1, wallet, [40, 100, 200], say);
+  liveRail.get = () => rail;
   const sel = { value: 1 }; let busy = false; let last = 0;
   const bets: Partial<Record<SixSpot, number>> = {};
   const stats = { rounds: 0, handle: 0, result: 0, expected: 0 };

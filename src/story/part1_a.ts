@@ -124,6 +124,17 @@ export const P1C1: Chapter = {
     { who: 'marisol', face: 'smile', bg: 'lantern_vpbar',
       en: 'You’re the birthday girl. Nina told me. Marisol. I run drinks on the floor. Coffee?',
       ko: '네가 그 생일 아가씨구나. 니나한테 들었어. 마리솔이야. 플로어에서 음료 나르지. 커피?' },
+    { who: 'lottie',
+      en: 'Coffee. Right. How do I take my coffee in Las Vegas?',
+      ko: '커피. 그래. 라스베이거스에서는 커피를 어떻게 마시지?',
+      choice: [
+        { text: { en: '“Black, like a dealer.”', ko: '“블랙으로요, 딜러처럼.”' }, then: [
+          { who: 'marisol', face: 'smile', en: 'Look at you. Three days and you’ll be complaining about the carpet like the rest of us.', ko: '어머. 사흘이면 우리처럼 카펫 불평을 하고 있겠네.' },
+        ] },
+        { text: { en: '“Whatever has the most sugar.”', ko: '“설탕 제일 많이 들어간 걸로요.”' }, then: [
+          { who: 'marisol', face: 'laughing', en: 'A woman after my own heart. I’ll bring the hazelnut nobody else orders.', ko: '나랑 통하네. 아무도 안 시키는 헤이즐넛으로 갖다줄게.' },
+        ] },
+      ] },
     { who: 'lottie', face: 'troubled',
       en: 'Does everyone know?',
       ko: '다들 알아요?' },
@@ -281,6 +292,17 @@ export const P1C3: Chapter = {
     { who: 'lottie', face: 'troubled',
       en: 'I would never buy a bag without looking at the price.',
       ko: '나는 가방은 가격 안 보고 절대 안 사.' },
+    { who: 'nina',
+      en: 'Then tell me what the price of the Aurelian’s party pit was.',
+      ko: '그럼 아우렐리안 파티 피트의 가격이 얼마였는지 말해 봐.',
+      choice: [
+        { text: { en: '“Six to five. I never looked.”', ko: '“6 대 5. 한 번도 안 봤어요.”' }, then: [
+          { who: 'nina', en: 'Good. Saying it out loud is the first lesson nobody pays for.', ko: '좋아. 그걸 소리 내어 말하는 게 아무도 돈 안 내고 배우는 첫 수업이야.' },
+        ] },
+        { text: { en: '“Seventy-five thousand dollars.”', ko: '“7만 5천 달러.”' }, then: [
+          { who: 'nina', face: 'smirk', en: 'That was the bill, not the price. The price was on the sign. Six to five.', ko: '그건 청구서지, 가격이 아니야. 가격은 표지판에 있었어. 6 대 5.' },
+        ] },
+      ] },
     { who: 'nina', face: 'smile',
       en: 'Then you’re halfway there. Sit. Two hundred dollars, five-dollar table. Let’s see if you remember anything.',
       ko: '그럼 반은 왔네. 앉아. 200달러, 5달러 테이블. 기억나는 게 있는지 보자.' },

@@ -8,7 +8,7 @@ import ART from '../story/art_manifest.json';
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { button, coachMode, cutin, L, receipt, tr } from './tablekit';
+import { button, coachMode, cutin, L, receipt, tr, liveRail } from './tablekit';
 import { burst, payoff, reelStops } from './juice';
 
 const MANIFEST = ART as Record<string, string>;
@@ -136,6 +136,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
   const cardsRow = el('div', 'vpcards'); ui.screen.append(cardsRow);
   const rng = new Xoshiro128(cryptoSeed());
   let credits = Math.round((await insertBill(ui.root, wallet)) / DENOM);
+  liveRail.get = () => credits * DENOM;
   let coins = 5, win = 0, phase: 'bet' | 'held' = 'bet';
   let hand: Card[] = []; const held = [false, false, false, false, false];
   let shoe = new Shoe(1, 1, rng);
@@ -236,6 +237,7 @@ export async function classicSlotScreen(stage: HTMLElement, wallet: { cash: numb
   const reels = el('div', 'reels classic3'); ui.screen.append(reels);
   const rng = new Xoshiro128(cryptoSeed());
   let credits = await insertBill(ui.root, wallet); let coins = 1, win = 0; let busy = false;
+  liveRail.get = () => credits;
   const stats = { rounds: 0, handle: 0, result: 0 };
   let last: ClassicSym[] = ['BLANK', 'BLANK', 'BLANK'];
   const show = (s: ClassicSym[]) => { reels.innerHTML = ''; for (const x of s) { const r = el('div', 'reel'); r.append(classicSymbol(x)); reels.append(r); } reels.append(el('div', 'payline')); };
@@ -302,6 +304,7 @@ export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: numb
   const lines = el('div', 'lineinfo'); ui.screen.append(lines);
   const rng = new Xoshiro128(cryptoSeed());
   let cents = (await insertBill(ui.root, wallet)) * 100; let perLine = 1, win = 0; let busy = false;
+  liveRail.get = () => cents / 100;
   const stats = { rounds: 0, handle: 0, result: 0, hits: 0, ldw: 0 };
   const total = () => perLine * 20;
   function show(w: LanternSym[][], hitCells: Set<string> = new Set()) {

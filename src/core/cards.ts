@@ -37,6 +37,8 @@ export class Shoe {
   }
   get needsShuffle() { return this.pos >= this.cutAt; }
   get remaining() { return this.cards.length - this.pos; }
+  /** 다음에 나올 카드를 정해 둔다 (연습용 훈련 슈). 기존 순서는 그 뒤로 밀린다 */
+  preset(cards: Card[]) { this.cards.splice(this.pos, 0, ...cards); }
   draw(): Card {
     if (this.pos >= this.cards.length) this.reshuffle(); // 비상: 슈를 다 쓴 경우
     return this.cards[this.pos++];

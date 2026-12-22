@@ -28,6 +28,7 @@ import { GAMBLERS_RUIN, GAME_COST, NV_LICENSING, RG_PROGRAMS, SESSION_LIMITS } f
 import { LESSONS } from '../lessons';
 import type { BacVenue } from './part5games';
 import { lang, money } from './i18n';
+import { makeCard } from '../core/cards';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
 import { coachMode, L, tr } from './tablekit';
@@ -115,21 +116,27 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p1c4: (stage, back) => bjMission(stage, back, 'p1c4', finish => {
     let clean = 0, mistakeThisRound = false;
     return {
-      status: () => f(T('Mission: 20 hands in a row, no mistakes on hard totals.\nClean hands: {n} / 20', '미션: 하드 핸드 실수 없이 20판 연속.\n깨끗한 판: {n} / 20'), { n: clean }),
+      status: () => f(T('Mission: 20 clean hands on hard totals. A mistake takes 5 clean hands back.\nClean hands: {n} / 20', '미션: 하드 핸드 깨끗한 판 20개. 실수 하나면 깨끗한 판 5개가 줄어든다.\n깨끗한 판: {n} / 20'), { n: clean }),
       onDecision: d => { if (!d.soft && !d.pair && d.chosen !== d.best) mistakeThisRound = true; },
-      onRound: () => { clean = mistakeThisRound ? 0 : clean + 1; mistakeThisRound = false; if (clean >= 20) finish(true, T('Twenty clean hands. Nina taps the felt twice: that means “good.”', '깨끗한 스무 판. 니나가 펠트를 두 번 두드린다: “잘했어”라는 뜻.')); },
+      onRound: () => { clean = mistakeThisRound ? Math.max(0, clean - 5) : clean + 1; mistakeThisRound = false; if (clean >= 20) finish(true, T('Twenty clean hands. Nina taps the felt twice: that means “good.”', '깨끗한 스무 판. 니나가 펠트를 두 번 두드린다: “잘했어”라는 뜻.')); },
     };
   }),
-  // 5장: 더블·스플릿 자리에서 10번 연속 맞게
+  // 5장: 훈련 슈. 두 판에 한 번은 오티스가 더블·스플릿 자리를 깔아 준다. 그런 자리 12번 중 10번 맞히면 통과
   p1c5: (stage, back) => bjMission(stage, back, 'p1c5', finish => {
-    let streak = 0;
+    let right = 0, wrong = 0;
+    // [내 첫 장, 딜러 업, 내 둘째 장, 딜러 홀] (랭크: 2~14, 14는 에이스). 홀은 딜러 블랙잭이 안 되게
+    const SPOTS: [number, number, number, number][] = [[6, 6, 5, 9], [5, 9, 5, 8], [5, 4, 4, 10], [14, 5, 6, 9], [8, 10, 8, 7], [14, 7, 14, 9], [9, 6, 9, 10], [2, 5, 2, 8], [6, 3, 6, 9], [7, 10, 4, 8], [6, 5, 4, 10], [14, 6, 2, 9], [3, 4, 3, 10], [7, 2, 7, 9], [8, 5, 3, 10]];
+    const order = SPOTS.map((_, k) => k).sort(() => Math.random() - 0.5);
+    let used = 0;
     return {
-      status: () => f(T('Mission: 10 correct doubles or splits in a row.\nStreak: {n} / 10', '미션: 더블·스플릿 10번 연속 맞게.\n연속: {n} / 10'), { n: streak }),
+      status: () => f(T('Mission: Otis deals a training shoe. Every other hand is a double or split spot. Get 10 right before you miss 3.\nRight {r} / 10 · missed {w} / 2', '미션: 오티스의 훈련 슈. 두 판에 한 번은 더블·스플릿 자리. 3번 틀리기 전에 10번 맞히기.\n맞힘 {r} / 10 · 틀림 {w} / 2'), { r: right, w: wrong }),
+      rig: hand => { if (hand % 2) return null; const sp = SPOTS[order[used++ % order.length]]; return [makeCard(sp[0], used % 4), makeCard(sp[1], (used + 1) % 4), makeCard(sp[2], (used + 2) % 4), makeCard(sp[3], (used + 3) % 4)]; },
       onDecision: d => {
         const moment = d.best === 'double' || d.best === 'split' || d.chosen === 'double' || d.chosen === 'split';
         if (!moment) return;
-        streak = d.chosen === d.best ? streak + 1 : 0;
-        if (streak >= 10) finish(true, T('Ten in a row. Otis nods without looking up.', '열 번 연속. 오티스가 고개도 안 들고 끄덕인다.'));
+        if (d.chosen === d.best) right++; else wrong++;
+        if (wrong > 2) finish(false, T('Three missed spots. Double 10 and 11 against a weaker card, split aces and eights always, never split tens or fives. The coach names the book play after each one.', '세 번 놓쳤다. 10·11은 약한 카드 상대로 더블, 에이스와 8은 항상 스플릿, 10과 5는 절대 스플릿하지 않는다. 코치가 매번 정석을 알려 준다.'));
+        else if (right >= 10) finish(true, f(T('Ten right, {w} missed. Otis nods without looking up.', '열 번 맞힘, {w}번 놓침. 오티스가 고개도 안 들고 끄덕인다.'), { w: wrong }));
       },
     };
   }),
@@ -709,10 +716,10 @@ function cageGame(stage: HTMLElement, back: () => void) {
   const cases: (() => Case)[] = [
     () => { const t = (Math.floor(r() * 30000) + 500) / 100; return { q: f(T('A slot ticket for {t}. Pay out:', '슬롯 티켓 {t}. 지급액은?'), { t: money(t) }), opts: [T(money(t), money(t)), T(money(Math.floor(t)), money(Math.floor(t))), T(money(Math.round(t * 0.9 * 100) / 100), money(Math.round(t * 0.9 * 100) / 100))], a: 0, why: T('Tickets are paid to the cent.', '티켓은 센트까지 그대로 지급한다.') }; },
     () => { const b = 1 + Math.floor(r() * 4), g = Math.floor(r() * 5), rd = Math.floor(r() * 8); const v = b * 100 + g * 25 + rd * 5; const sw = b * 100 + g * 5 + rd * 25 === v ? v - 20 : b * 100 + g * 5 + rd * 25; return { q: f(T('{b} black, {g} green, {r} red chips. Pay out:', '검정 {b}, 초록 {g}, 빨강 {r}. 지급액은?'), { b, g, r: rd }), opts: [T(money(v), money(v)), T(money(v + 20), money(v + 20)), T(money(sw), money(sw))], a: 0, why: T('Black $100, green $25, red $5.', '검정 $100, 초록 $25, 빨강 $5.') }; },
-    () => ({ q: T('A man pushes six Aurelian chips across the counter.', '한 남자가 아우렐리안 칩 여섯 개를 내민다.'), opts: [T('Politely refuse: cash them at the Aurelian', '정중히 거절: 아우렐리안에서 바꾸세요'), T('Cash them at face value', '액면대로 바꿔 준다'), T('Cash them at half value', '반값에 바꿔 준다')], a: 0, why: T('A casino cashes only its own chips.', '카지노는 자기 칩만 바꿔 준다.') }),
-    () => ({ q: T('Customer wants $9,500 now and $9,500 later “so nobody reports it.”', '손님이 “보고 안 되게” 지금 $9,500, 나중에 $9,500을 바꿔 달라고 한다.'), opts: [T('Explain you can’t help split cash to avoid reporting; call the supervisor', '보고를 피하려는 쪼개기는 도울 수 없다고 말하고 감독을 부른다'), T('Do it, it is legal', '해 준다. 합법이다'), T('Do it at two windows', '창구 두 곳에서 나눠 해 준다')], a: 0, why: T('Structuring cash to dodge a report is a crime itself.', '보고를 피하려는 현금 쪼개기는 그 자체로 범죄다.') }),
-    () => { const amt = [200, 300, 500][Math.floor(r() * 3)]; return { q: f(T('A customer wants {a} in chips for the $5 tables. Best mix:', '손님이 $5 테이블용으로 {a}어치 칩을 원한다. 좋은 조합은?'), { a: money(amt) }), opts: [T('Mostly red, some green', '빨강 위주에 초록 약간'), T('All purple', '전부 보라'), T('All white', '전부 흰색')], a: 0, why: T('Give chips that match the bets they will make.', '손님이 걸 금액에 맞는 칩을 준다.') }; },
-    () => ({ q: T('How do you count a customer’s cash?', '손님 현금은 어떻게 세나?'), opts: [T('Face up, out loud, in front of them and the camera', '앞면으로, 소리 내어, 손님과 카메라 앞에서'), T('In the back, then tell them', '뒤에서 센 다음 알려 준다'), T('Weigh the stack', '뭉치 무게를 잰다')], a: 0, why: T('Counting in view protects both sides.', '보이게 세는 것이 양쪽을 다 지킨다.') }),
+    () => ({ q: T('A man pushes six Aurelian chips across the counter.', '한 남자가 아우렐리안 칩 여섯 개를 내민다.'), opts: [T('Refuse: the Aurelian cashes its own', '거절: 아우렐리안 칩은 아우렐리안에서'), T('Cash them: chips are chips downtown', '바꿔 준다: 다운타운에선 칩은 칩이다'), T('Cash them if he shows ID', '신분증을 보여 주면 바꿔 준다')], a: 0, why: T('A casino cashes only its own chips.', '카지노는 자기 칩만 바꿔 준다.') }),
+    () => ({ q: T('Customer wants $9,500 now and $9,500 later “so nobody reports it.”', '손님이 “보고 안 되게” 지금 $9,500, 나중에 $9,500을 바꿔 달라고 한다.'), opts: [T('Refuse to split it; call the supervisor', '쪼개기는 거절하고 감독을 부른다'), T('Fine: each one is under $10,000', '된다: 하나하나는 $10,000 미만이다'), T('Fine, if he waits until tomorrow', '내일까지 기다리면 된다')], a: 0, why: T('Structuring cash to dodge a report is a crime itself.', '보고를 피하려는 현금 쪼개기는 그 자체로 범죄다.') }),
+    () => { const amt = [200, 300, 500][Math.floor(r() * 3)]; return { q: f(T('A customer wants {a} in chips for the $5 tables. Best mix:', '손님이 $5 테이블용으로 {a}어치 칩을 원한다. 좋은 조합은?'), { a: money(amt) }), opts: [T('Mostly red, some green', '빨강 위주에 초록 약간'), T('Mostly green, some black', '초록 위주에 검정 약간'), T('Mostly white $1s', '흰색 $1 위주')], a: 0, why: T('Give chips that match the bets they will make.', '손님이 걸 금액에 맞는 칩을 준다.') }; },
+    () => ({ q: T('How do you count a customer’s cash?', '손님 현금은 어떻게 세나?'), opts: [T('Spread on the counter, out loud', '카운터에 펼쳐 소리 내어'), T('Quickly, under the counter', '카운터 아래에서 빨리'), T('Let the customer count it to you', '손님이 세어 주게 한다')], a: 0, why: T('Spread it face up where the customer and the camera can both see. Counting in view protects both sides.', '손님과 카메라가 다 보이게 앞면으로 펼친다. 보이게 세는 것이 양쪽을 다 지킨다.') }),
   ];
   let k = 0, streak = 0;
   const order = cases.map((_, i) => i).sort(() => r() - 0.5);
@@ -790,7 +797,7 @@ function signsGame(stage: HTMLElement, back: () => void) {
   let round = 0, good = 0;
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson signs'); stage.append(s); dress(s);
     // 세 번 다 다른 질문: 가장 좋은 규칙 / 가장 나쁜 표지판 / 내 $5 예산으로 앉을 수 있는 가장 좋은 곳
     const QS = [T('Which table gives you the best blackjack rules?', '블랙잭 규칙이 가장 좋은 테이블은?'), T('Which table is the worst deal on the street?', '이 거리에서 가장 나쁜 테이블은?'), T('You bet $5 a hand. Best table you can actually sit at?', '나는 한 판 $5. 실제로 앉을 수 있는 가장 좋은 테이블은?')];
     s.append(el('div', 'proto', f(T('Fremont Street · sign {n} of 3', '프리몬트 거리 · 표지판 {n} / 3'), { n: round + 1 })), el('h3', 'question', tr(QS[round])));
@@ -814,7 +821,7 @@ function signsGame(stage: HTMLElement, back: () => void) {
       d.onclick = () => markPick(s, row, d, els[0], i === 0, [T('Look for two things: 3 to 2, and stands on all 17s.', '두 가지를 찾자: 3 대 2, 그리고 모든 17 스탠드.'), T('6 to 5 plus hitting soft 17 is the worst pair of rules on any sign.', '6 대 5에 소프트 17 히트까지: 어떤 표지판에서든 가장 나쁜 조합이다.'), T('A great sign you cannot afford is not your table. At $5, 3 to 2 matters more than the soft-17 rule.', '못 앉는 좋은 표지판은 내 테이블이 아니다. $5에서는 소프트 17 규칙보다 3 대 2가 훨씬 중요하다.')][round], () => {
         if (i === 0) good++;
         round++;
-        if (round >= 3) { const ok = good === 3; if (ok) complete('p1c3'); result(stage, ok, ok ? T('Three for three. You read the price before you bought.', '셋 다 맞혔다. 사기 전에 가격을 읽었다.') : T('Look for two things: 3 to 2, and stands on all 17s.', '두 가지를 찾자: 3 대 2, 그리고 모든 17 스탠드.'), back, () => signsGame(stage, back)); }
+        if (round >= 3) { const ok = good === 3; if (ok) complete('p1c3'); result(stage, ok, ok ? T('Three for three. You read the price before you bought.', '셋 다 맞혔다. 사기 전에 가격을 읽었다.') : T('Read three things on every sign: the blackjack payout (3 to 2 or 6 to 5), the soft-17 rule, and whether you can afford the minimum.', '표지판마다 세 가지를 읽자: 블랙잭 배당(3 대 2인가 6 대 5인가), 소프트 17 규칙, 그리고 최소 베팅을 감당할 수 있는가.'), back, () => signsGame(stage, back)); }
         else show();
       });
       row.append(d);
@@ -1051,7 +1058,7 @@ function wheelSigns(stage: HTMLElement, back: () => void) {
   let round = 0, good = 0;
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson signs'); stage.append(s); dress(s);
     s.append(el('div', 'proto', f(T('{c} · casino {n} of 3', '{c} · 카지노 {n} / 3'), { c: tr(NAMES[round]), n: round + 1 })),
       el('h3', 'question', tr(T('You will bet $25 a spin either way. Which wheel?', '어차피 한 번에 $25를 건다. 어느 휠?'))));
     // 싱글 제로 휠 하나는 항상 $25 최소 이하로 들어갈 수 있게. 나머지는 더 싼 최소의 더블·트리플
@@ -1092,7 +1099,7 @@ function pastPost(stage: HTMLElement, back: () => void) {
   const ROUNDS = 6; let round = 0, good = 0;
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson signs'); stage.append(s); dress(s);
     const win = Math.floor(r() * 36) + 1;
     const cheat = r() < 0.6 ? Math.floor(r() * 4) : -1;
     s.append(el('div', 'proto', f(T('Roulette shift · spin {n} of {t}', '룰렛 근무 · 스핀 {n} / {t}'), { n: round + 1, t: ROUNDS })));
@@ -1133,7 +1140,7 @@ function pickSigns(stage: HTMLElement, back: () => void, id: string, rounds: num
   let round = 0, good = 0;
   function show() {
     stage.innerHTML = '';
-    const s = el('div', 'screen menuscreen'); stage.append(s);
+    const s = el('div', 'screen menuscreen lesson signs'); stage.append(s); dress(s);
     s.append(el('div', 'proto', f(head, { n: round + 1 })), el('h3', 'question', tr(ask)));
     const row = el('div', 'signrow'); s.append(row);
     const all = make(r).sort(() => r() - 0.5); let bestEl: HTMLElement | null = null;

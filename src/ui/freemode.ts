@@ -17,7 +17,7 @@ import { PARADISE_FREEBET, PARADISE_POOL_BJ, PARADISE_S21, paiGowScreen, threeCa
 import { dragonTigerScreen, LUMEN_EZ, LUMEN_MINI, LUMEN_SALON, lumenBaccaratScreen, paiGowTilesScreen, sicBoScreen } from './part5games';
 import { BIG_TOP_STADIUM, rouletteScreen, RouletteVenue, SILVER_LANTERN_ROULETTE } from './roulette';
 import { sfx } from './sound';
-import { L, sessionSink, tr } from './tablekit';
+import { L, liveRail, sessionSink, tr } from './tablekit';
 import { loadProgress } from './progress';
 import { CHAPTERS } from '../story';
 
@@ -202,7 +202,8 @@ export const TIERS = [
   { theo: 150, min: 240, comp: 1.2, name: T('Gold', '골드'), perk: T('high-limit rooms, comps +20%', '하이리밋 방, 콤프 +20%') },
   { theo: 600, min: 720, comp: 1.3, name: T('Platinum', '플래티넘'), perk: T('comps +30%, a host who knows your name', '콤프 +30%, 이름을 아는 호스트') },
 ];
-export function tierOf(c: { qTheo: number; qMin: number }) { let t = 0; TIERS.forEach((x, i) => { if (c.qTheo >= x.theo && c.qMin >= x.min) t = i; }); return t; }
+/** 스토리 7장(콤프)을 마치면 니나가 보증해 실버부터 시작한다 */
+export function tierOf(c: { qTheo: number; qMin: number }) { let t = 0; TIERS.forEach((x, i) => { if (c.qTheo >= x.theo && c.qMin >= x.min) t = i; }); if (t < 1 && (loadProgress().missions ?? []).includes('p1c7')) t = 1; return t; }
 /** 콤프로 살 수 있는 것: 진짜 카지노처럼 현금이 아니라 식사·공연·방 */
 const SHOP: { id: string; cost: number; name: L; line: L }[] = [
   { id: 'buffet', cost: 15, name: T('Buffet', '뷔페'), line: T('Lottie eats crab legs and does the math: that plate cost about fifty dollars of theo.', '로티는 크랩 다리를 먹으며 계산한다: 이 접시는 띠오 약 50달러짜리다.') },
@@ -240,6 +241,8 @@ function lanternRooms(base: Room[]): Room[] {
     return plate(r);
   });
 }
+let atTable: (() => void) | null = null;
+if (typeof window !== 'undefined') { const flush = () => atTable?.(); window.addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); }); }
 export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: string) {
   const st = load();
   if (!st.started) { startScreen(stage, st, onBack); return; }
@@ -301,10 +304,12 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
       b.onclick = () => {
         sfx('ui_click');
         const wallet = { cash: st.cash };
+        // 테이블에서 앱을 닫으면: 지갑 + 레일의 칩을 저장한다 (판에 걸려 있던 칩은 잃은 것으로). 닫았다 열어서 손실을 지울 수 없다
+        liveRail.get = null; atTable = () => { st.cash = Math.round((wallet.cash + (liveRail.get?.() ?? 0)) * 100) / 100; save(st); };
         sessionSink.fn = log => { const c = st.card!;
           const v = ((c.visits ??= {})[openCasino.id] ??= { s: 0, m: 0, up: 0 }); v.s++; v.m += log.minutes; if (log.result > 0) v.up++;
           if (!v.prize && postcards(v) === 3) { v.prize = true; prizeMsg = f(UI.prize, { c: tr(openCasino.name), m: money(POSTCARD_PRIZE) }); } const th = Math.max(0, log.theo); c.theo += th; c.qTheo += th; c.comps += Math.max(0, log.comp) * TIERS[tierOf(c)].comp; c.minutes += log.minutes; c.qMin += log.minutes; c.sessions++; c.net += log.result; c.best = Math.max(c.best, log.result); };
-        r.launch(stage, wallet, () => { sessionSink.fn = null; st.cash = Math.round((wallet.cash + (prizeMsg ? POSTCARD_PRIZE : 0)) * 100) / 100; save(st); const pm = prizeMsg; prizeMsg = ''; freeMode(stage, onBack, openCasino.id); if (pm) { const n = el('div', 'reward prize', pm); stage.querySelector('.screen')?.prepend(n); sfx('mission_pass'); } });
+        r.launch(stage, wallet, () => { sessionSink.fn = null; atTable = null; liveRail.get = null; st.cash = Math.round((wallet.cash + (prizeMsg ? POSTCARD_PRIZE : 0)) * 100) / 100; save(st); const pm = prizeMsg; prizeMsg = ''; freeMode(stage, onBack, openCasino.id); if (pm) { const n = el('div', 'reward prize', pm); stage.querySelector('.screen')?.prepend(n); sfx('mission_pass'); } });
       };
       rooms.append(b);
     }

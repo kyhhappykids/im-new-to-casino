@@ -34,7 +34,7 @@ const UI = {
   read: { en: 'Read', ko: '읽기' }, mission: { en: 'Mission', ko: '미션' }, lessons: { en: 'Lessons', ko: '레슨' },
   passed: { en: 'passed', ko: '통과' }, chapterDone: { en: 'Chapter complete', ko: '장 완료' }, next: { en: 'Next chapter', ko: '다음 장' },
   back: { en: 'Back', ko: '뒤로' }, prologue: { en: 'Prologue', ko: '프롤로그' }, chapter: { en: 'Chapter', ko: '장' },
-  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' }, record: { en: 'Your own record', ko: '나의 기록' }, gap: { en: 'The true ending needs every part’s final mission and at least 54 missions ({n} so far). Missing finales:', ko: '트루 엔딩에는 각 부의 마지막 미션 전부와 미션 54개 이상이 필요하다 (지금 {n}개). 남은 마지막 미션:' }, recMissions: { en: 'Missions cleared: {m} of {t}', ko: '통과한 미션: {t}개 중 {m}개' }, recLessons: { en: 'Academy lessons passed: {p} of {t}', ko: '통과한 아카데미 레슨: {t}개 중 {p}개' }, recCard: { en: 'Your Vegas Players Card: {tier} · {h} hours at the tables · overall {net}', ko: '나의 베이거스 플레이어스 카드: {tier} · 테이블 {h}시간 · 전체 결과 {net}' }, auto: { en: 'Auto', ko: '자동' }, log: { en: 'Log', ko: '지난 대사' }, menu: { en: 'Chapters', ko: '장 목록' }, skip: { en: 'Skip the mission for now', ko: '미션은 나중에' }, reward: { en: 'First clear: +$200 trip money for Vegas free mode', ko: '첫 통과: 베이거스 자유 모드 여행 자금 +$200' },
+  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' }, record: { en: 'Your own record', ko: '나의 기록' }, marker: { en: 'Marker · $25,000', ko: '마커 · $25,000' }, due: { en: 'due in {n} days', ko: '{n}일 남음' }, paid: { en: 'PAID, early', ko: '상환 완료, 기한 전' }, gap: { en: 'The true ending needs every part’s final mission and at least 54 missions ({n} so far). Missing finales:', ko: '트루 엔딩에는 각 부의 마지막 미션 전부와 미션 54개 이상이 필요하다 (지금 {n}개). 남은 마지막 미션:' }, recMissions: { en: 'Missions cleared: {m} of {t}', ko: '통과한 미션: {t}개 중 {m}개' }, recLessons: { en: 'Academy lessons passed: {p} of {t}', ko: '통과한 아카데미 레슨: {t}개 중 {p}개' }, recCard: { en: 'Your Vegas Players Card: {tier} · {h} hours at the tables · overall {net}', ko: '나의 베이거스 플레이어스 카드: {tier} · 테이블 {h}시간 · 전체 결과 {net}' }, auto: { en: 'Auto', ko: '자동' }, log: { en: 'Log', ko: '지난 대사' }, menu: { en: 'Chapters', ko: '장 목록' }, skip: { en: 'Skip the mission for now', ko: '미션은 나중에' }, reward: { en: 'First clear: +$200 trip money for Vegas free mode', ko: '첫 통과: 베이거스 자유 모드 여행 자금 +$200' },
 };
 
 /** 장 번호는 전체 통틀어 센다: 1부 1~9장, 2부 10~18장 … (기획서 표) */
@@ -105,6 +105,9 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
   const box = el('div', 'textbox'); const lesson = el('div', 'lessonbox'); const choices = el('div', 'choices');
   s.append(bgImg, cgImg, ghost, sprite, bgName, count, sign, lesson, box, choices);
   if (!location.search.includes('debug')) bgName.style.display = 'none'; // 배경·CG 번호는 개발용
+  // 1부 내내 보이는 마커 시계: 이야기의 판돈을 화면에 (8장에서 빅터가 “11일”이라고 한다, 9장에서 갚는다)
+  const MARKER_DAYS: Record<string, number> = { p1c1: 29, p1c2: 27, p1c3: 25, p1c4: 22, p1c5: 19, p1c6: 16, p1c7: 13, p1c8: 11, p1c9: 0 };
+  if (ch.id in MARKER_DAYS) { const mk = el('div', 'markerclock'); mk.append(el('b', '', tx(UI.marker)), el('span', '', MARKER_DAYS[ch.id] ? tx(UI.due).replace('{n}', String(MARKER_DAYS[ch.id])) : tx(UI.paid))); if (!MARKER_DAYS[ch.id]) mk.classList.add('paid'); s.append(mk); }
   // 자동 넘김과 지난 대사
   const tools = el('div', 'rtools');
   const autoB = el('button', 'btn small', tx(UI.auto)); const logB = el('button', 'btn small', tx(UI.log)); const menuB = el('button', 'btn small', tx(UI.menu));
@@ -194,7 +197,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
     if (l.note && !showingNote) { showingNote = true; show(); return; }
     showingNote = false;
     if (l.play && PLAYS[l.play] && !played.has(i)) {
-      played.add(i); window.removeEventListener('keydown', key);
+      played.add(i); window.removeEventListener('keydown', key); savePlace(ch.id, i + 1); // 판을 치는 중이나 영수증에서 앱을 닫아도 다시 치지 않는다
       PLAYS[l.play](stage, () => { stage.innerHTML = ''; stage.append(s); window.addEventListener('keydown', key); next(); });
       return;
     }

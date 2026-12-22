@@ -6,7 +6,7 @@ export const P1C4: Chapter = {
   id: 'p1c4', part: 1, no: 4,
   title: { en: 'Basic Strategy', ko: '기본 전략' },
   lessons: ['bj_rules', 'bj_hard'],
-  mission: { en: 'Play 20 hands at the Silver Lantern with no basic-strategy mistakes on hard totals.', ko: '실버 랜턴에서 20판 동안 하드 핸드 기본 전략 실수 없이 치기.' },
+  mission: { en: 'Reach 20 clean hands of basic strategy on hard totals at the Silver Lantern. Each mistake takes five clean hands back.', ko: '실버 랜턴에서 하드 핸드 기본 전략 깨끗한 판 20개 모으기. 실수 하나마다 깨끗한 판 5개가 줄어든다.' },
   lines: [
     { who: 'narr', bg: 'lantern_pit',
       en: 'Week one. 7:00 a.m., the quietest hour in a casino. One blackjack table is open, for nobody. Nina is behind it in a dealer’s apron.',
@@ -83,7 +83,7 @@ export const P1C5: Chapter = {
   id: 'p1c5', part: 1, no: 5,
   title: { en: 'Splits and Doubles', ko: '스플릿과 더블' },
   lessons: ['bj_soft', 'bj_split_double'],
-  mission: { en: 'Make 10 correct doubles or splits in a row.', ko: '더블이나 스플릿을 10번 연속 맞게 하기.' },
+  mission: { en: 'Otis deals a training shoe full of double and split spots. Get 10 right before you miss 3.', ko: '오티스가 더블·스플릿 자리가 많은 훈련 슈를 돌린다. 3번 틀리기 전에 10번 맞히기.' },
   lines: [
     { who: 'narr', bg: 'lantern_pit', cg: 'CG-009',
       en: 'Her first blackjack at a 3-to-2 table: a ten-dollar bet, and the dealer pays fifteen. Lottie takes a photo of the chips. Nina makes her delete it.',

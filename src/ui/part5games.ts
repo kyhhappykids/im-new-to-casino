@@ -10,7 +10,7 @@ import { el, fast, sleep } from './dom';
 import { lang, money } from './i18n';
 import { cardImg, circle, hudLine, shell, Shell, W } from './part4games';
 import { sfx } from './sound';
-import { button, buyin, chipPile, L, railSelector, receipt, tr } from './tablekit';
+import { button, buyin, chipPile, L, railSelector, receipt, tr, liveRail } from './tablekit';
 import { payoff } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
@@ -85,6 +85,7 @@ export async function lumenBaccaratScreen(stage: HTMLElement, wallet: { cash: nu
   const E = exactEdges(8);
   let shoe = new Shoe(8, 0.86, rng);
   let rail = await buyin(S.root, V.min, wallet, V.buyins, S.say);
+  liveRail.get = () => rail;
   const sel = { value: V.min >= 100 ? 100 : 25 };
   const empty = (): Record<BacBet, number> => ({ player: 0, banker: 0, tie: 0, dragon7: 0, panda8: 0 });
   let bets = empty(), last = empty(); let busy = false; let hand: BacHand | null = null; let hidden = new Set<number>(); let waiting = new Set<number>();
@@ -211,6 +212,7 @@ export async function dragonTigerScreen(stage: HTMLElement, wallet: { cash: numb
   const rng = new Xoshiro128(cryptoSeed()); let shoe = new Shoe(8, 0.9, rng);
   const E = dtExact(8);
   let rail = await buyin(S.root, V.min, wallet, V.buyins, S.say);
+  liveRail.get = () => rail;
   const sel = { value: 10 }; const empty = (): Record<DtBet, number> => ({ dragon: 0, tiger: 0, tie: 0, suitedTie: 0 });
   let bets = empty(), last = empty(); let busy = false; let round: DtRound | null = null;
   const road: BacResult[] = []; const stats = { rounds: 0, handle: 0, result: 0, expected: 0 };
@@ -280,6 +282,7 @@ export async function sicBoScreen(stage: HTMLElement, wallet: { cash: number }, 
   const S = shell(stage, 'sicbo', 'SIC BO', V.sign);
   const rng = new Xoshiro128(cryptoSeed());
   let rail = await buyin(S.root, V.min, wallet, V.buyins, S.say);
+  liveRail.get = () => rail;
   const sel = { value: 10 }; let busy = false; let dice: Dice | null = null; const hist: Dice[] = [];
   const bets = new Map<string, { bet: SbBet; amount: number }>(); let last: { bet: SbBet; amount: number }[] = [];
   const stats = { rounds: 0, handle: 0, result: 0, expected: 0 };
@@ -380,6 +383,7 @@ export async function paiGowTilesScreen(stage: HTMLElement, wallet: { cash: numb
   const S = shell(stage, 'tiles', 'PAI GOW TILES', V.sign);
   const rng = new Xoshiro128(cryptoSeed());
   let rail = await buyin(S.root, V.min, wallet, V.buyins, S.say);
+  liveRail.get = () => rail;
   const sel = { value: 25 }; let bet = 0, lastBet = 0; let phase: 'bet' | 'set' | 'done' = 'bet'; let busy = false; let note = '';
   let mine: Tile[] = [], house: Tile[] = []; let pickHigh = new Set<number>(); let mySet: TileSetting | null = null, houseSet: TileSetting | null = null;
   let fouls = 0, handNo = 0; let bankNext = false;

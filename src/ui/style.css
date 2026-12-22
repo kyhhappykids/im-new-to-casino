@@ -595,3 +595,7 @@ img.chip, .coin { will-change: transform; }
 .histstrip { display: flex; gap: 4px; flex-wrap: wrap; max-width: 420px; margin-top: 6px; }
 .histstrip span { font-size: 12px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,.1); color: #f3e9d2; }
 .histstrip .small { background: #24406b; } .histstrip .big { background: #6b2430; } .histstrip .trip { background: #8a6d1a; color: #fff6d0; }
+.reader .markerclock { position: absolute; top: 14px; left: 18px; z-index: 6; display: flex; gap: 10px; align-items: baseline; background: rgba(60,12,16,.85); border: 1px solid #c25a5a; border-radius: 10px; padding: 5px 12px; color: #ffd7d0; font-size: 13px; }
+.reader .markerclock b { color: #ffb0a8; letter-spacing: 1px; }
+.reader .markerclock.paid { background: rgba(16,60,30,.85); border-color: #7fe0a0; color: #c8ffd9; } .reader .markerclock.paid b { color: #9ff0b8; text-decoration: line-through; }
+.screen.lesson.dressed.signs .signrow { flex-wrap: wrap; justify-content: center; max-width: 860px; gap: 12px; } .screen.lesson.dressed.signs .tablesign.pick { font-size: 16px; padding: 10px 16px; }

@@ -9,7 +9,7 @@ import type { BjVenue } from './blackjack';
 import { el, fast, sleep } from './dom';
 import { lang, money } from './i18n';
 import { sfx } from './sound';
-import { button, buyin, chipPile, coachMode, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { button, buyin, chipPile, coachMode, L, makeSay, railSelector, receipt, tr, liveRail } from './tablekit';
 import { payoff } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
@@ -104,6 +104,7 @@ export async function threeCardScreen(stage: HTMLElement, wallet: { cash: number
   const S = shell(stage, 'tcp', V.title, V.sign);
   const rng = new Xoshiro128(cryptoSeed());
   let rail = await buyin(S.root, V.min, wallet, V.buyins, S.say);
+  liveRail.get = () => rail;
   const sel = { value: 5 }; let ante = 0, pp = 0, last = { ante: 0, pp: 0 };
   let phase: 'bet' | 'decide' | 'done' = 'bet'; let busy = false;
   let player: Card[] = [], dealer: Card[] = []; let played = false; let note = '';
@@ -198,6 +199,7 @@ export async function uthScreen(stage: HTMLElement, wallet: { cash: number }, on
   const S = shell(stage, 'uth', 'ULTIMATE TEXAS HOLD’EM', V.sign);
   const rng = new Xoshiro128(cryptoSeed());
   let rail = await buyin(S.root, V.min, wallet, V.buyins, S.say);
+  liveRail.get = () => rail;
   const sel = { value: 5 }; let ante = 0, play = 0, lastAnte = 0; let raise: 0 | 1 | 2 | 3 | 4 = 0;
   let phase: 'bet' | 'pre' | 'flop' | 'river' | 'done' = 'bet'; let busy = false; let note = '';
   let deck: Card[] = []; let shownBoard = 0;
@@ -309,6 +311,7 @@ export async function paiGowScreen(stage: HTMLElement, wallet: { cash: number },
   const S = shell(stage, 'paigow', 'PAI GOW POKER', V.sign);
   const rng = new Xoshiro128(cryptoSeed());
   let rail = await buyin(S.root, V.min, wallet, V.buyins, S.say);
+  liveRail.get = () => rail;
   const sel = { value: 25 }; let bet = 0, lastBet = 0; let phase: 'bet' | 'set' | 'done' = 'bet'; let busy = false; let note = '';
   let mine: Card[] = [], banker: Card[] = []; let front = new Set<number>(); let mySet: Setting | null = null, bankSet: Setting | null = null; let fouls = 0;
   const stats = { rounds: 0, handle: 0, result: 0, pushes: 0 };

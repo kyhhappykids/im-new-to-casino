@@ -11,6 +11,8 @@ export const coachMode = { after: false };
 /** 테이블에서 일어설 때 세션 기록을 받는 곳 (자유 모드의 플레이어스 카드) */
 export interface SessionLog { theo: number; comp: number; minutes: number; result: number; handle: number; }
 export const sessionSink: { fn: ((s: SessionLog) => void) | null } = { fn: null };
+/** 지금 테이블 레일의 칩 (앱을 닫을 때 자유 모드가 지갑에 저장한다). 화면이 바이인 뒤에 등록한다 */
+export const liveRail: { get: (() => number) | null } = { get: null };
 export function logSession(s: SessionLog) { try { sessionSink.fn?.(s); } catch { /* ignore */ } }
 export const tr = (x: L) => (lang === 'ko' ? x.ko : x.en);
 
