@@ -290,7 +290,11 @@ function endingScreen(stage: HTMLElement, id: string, ch: Chapter, retry: (() =>
   // 엔딩은 장면 위에: 트루 엔딩은 마지막 CG, 나머지는 그 장의 마지막 배경. 본 엔딩은 기록한다
   let bgName = ''; for (const l of ch.lines) if (l.bg) bgName = l.bg;
   const bgSrc = id === ch.finalEnding ? MANIFEST['CG-064'] : MANIFEST['BG-' + bgName];
-  if (bgSrc) { s.style.backgroundImage = `linear-gradient(rgba(10,6,12,.72), rgba(10,6,12,.9)), url(${bgSrc})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; }
+  // 엔딩 CG가 있으면 그것을 깐다. 파일이 아직 없으면 그 장의 마지막 배경
+  const paint = (u: string, light: boolean) => { s.style.backgroundImage = `linear-gradient(${light ? 'rgba(10,6,12,.3) 0%, rgba(10,6,12,.8) 55%, rgba(10,6,12,.94) 100%' : 'rgba(10,6,12,.72), rgba(10,6,12,.9)'}), url(${u})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; };
+  if (bgSrc) paint(bgSrc, false);
+  const endSrc = MANIFEST['EN-' + id];
+  if (endSrc) { const im = new Image(); im.onload = () => paint(endSrc, true); im.src = endSrc; }
   const seen = seenEndings(); if (!seen.includes(id)) { seen.push(id); try { storage.setItem('endings', JSON.stringify(seen)); } catch { /* */ } }
   const all = Object.keys(ENDINGS);
   s.append(el('div', 'endstamp', tx(UI.endingN).replace('{n}', String(all.indexOf(id) + 1)).replace('{t}', String(all.length)).replace('{s}', String(seen.length))));
