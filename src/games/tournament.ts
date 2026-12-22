@@ -5,6 +5,7 @@
 // 손님이 아니라 같은 테이블의 다른 선수와 겨루므로, 결과는 같은 딜러 패를 상대해 서로 같이 움직인다(상관).
 import { Card, bjValue, Shoe } from '../core/cards';
 import type { Rng } from '../core/rng';
+import OUTCOMES from './tourney_outcomes.json';
 import { Action, BjRules, bestAction, buildStrategy, handTotal, HandResult, isBlackjack, LANTERN_RULES, StrategyTables } from './blackjack';
 
 export interface TourneyRules {
@@ -247,12 +248,14 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
 /**
  * 마지막 판 조언 (코치와 채점이 같은 함수를 쓴다): 테이블 전체를 놓고 몇백 번 끝을 그려 본다.
  * - 이미 건 사람의 베팅은 그대로, 내 뒤에 걸 사람은 이 게임의 AI가 실제로 하는 대로(aiBet) 건다
- * - 결과는 딜러를 함께 맞는 상관 모형: 반은 손님에게 좋은 딜러(각자 88.7% 승), 반은 나쁜 딜러(11.3%). 둘이 같이 이길 확률 0.4 (CORR와 같다)
+ * - 결과는 실제 엔진으로 미리 뽑은 표(tools/gen_tourney_table.ts)에서 한 줄씩: 여섯 자리가 같은 딜러를 상대한 결과, 푸시·블랙잭 3:2·더블·스플릿 포함.
+ *   올인한 사람은 더블·스플릿할 칩이 없으니 ±2배 이상은 ±1배로
  * - 후보 베팅마다 같은 난수를 써서 비교한다. 가장 좋은 베팅에서 3%p 안이면 정답
  */
 export interface LastAdvice { kind: 'none' | 'min' | 'max' | 'bet'; bet: number; p: number; pMin: number; best: number }
-const P_HI = (1 + Math.sqrt(0.6)) / 2, P_LO = 1 - P_HI;
-function lastHandOdds(t: TourneyTable, i: number, bets: number[], trials = 600): number[] {
+const ROWS: string = (OUTCOMES as { rows: string }).rows; const NROWS = Math.floor(ROWS.length / 6);
+const mult = (row: number, seat: number) => (ROWS.charCodeAt(row * 6 + (seat % 6)) - 97 - 8) / 2;
+export function lastHandOdds(t: TourneyTable, i: number, bets: number[], trials = 2000): number[] {
   const R = t.R; const order = t.order(); const after = order.slice(t.betTurn + 1).filter(k => k !== i);
   const saved = [...t.bets];
   const res = bets.map(() => 0);
@@ -264,10 +267,11 @@ function lastHandOdds(t: TourneyTable, i: number, bets: number[], trials = 600):
     // 뒤에 걸 사람들의 베팅 (내 베팅을 보지 않는다: 이 게임의 AI처럼)
     const theirs: Record<number, number> = {};
     for (const k of after) { t.bets[k] = 0; theirs[k] = aiBet(t, k, rng); t.bets[k] = theirs[k]; }
-    const good = rnd() < 0.5; const win = t.players.map(() => rnd() < (good ? P_HI : P_LO));
+    const row = Math.floor(rnd() * NROWS);
     bets.forEach((b, bi) => {
-      const fin = t.players.map((p, k) => { if (p.out) return -1; const bet = k === i ? b : after.includes(k) ? theirs[k] : saved[k]; return p.chips + (win[k] ? bet : -bet); });
-      const above = fin.filter((c, k) => k !== i && c > fin[i]).length;
+      const fin = t.players.map((p, k) => { if (p.out) return -1; const bet = k === i ? b : after.includes(k) ? theirs[k] : saved[k]; let m = mult(row, k); if (bet * 2 > p.chips && Math.abs(m) >= 2) m = Math.sign(m); return p.chips + bet * m; });
+      // 같으면 자리 번호가 작은 쪽이 위 (standings와 같은 규칙)
+      const above = fin.filter((c, k) => k !== i && (c > fin[i] + 1e-9 || (Math.abs(c - fin[i]) < 1e-9 && k < i))).length;
       if (above < R.advance) res[bi]++;
     });
     for (const k of after) t.bets[k] = saved[k];

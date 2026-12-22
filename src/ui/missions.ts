@@ -1205,24 +1205,27 @@ function tourneyMission(stage: HTMLElement, back: () => void, id: string, final:
     rivals, humanSeat: final ? 2 : 4,
     goal: circuit ? T('Mission: finish in the top three after 15 hands.', '미션: 15판 뒤 3등 안에 들기.') : T('Mission: finish in the top two after 15 hands.', '미션: 15판 뒤 2등 안에 들기.'),
     onLeave: () => result(stage, false, T('You left the table before the last hand.', '마지막 판 전에 일어섰다.'), back, retry),
-    onEnd: (rank, t, good) => {
+    onEnd: (rank, t, good, rv) => {
       const me = t.players.find(p => p.human)!;
+      // 마지막 판 복기: 코치라면 얼마를 걸었고, 그 확률은 얼마였나 (미션 중엔 코치가 판 뒤에만 말한다)
+      const rvText = rv ? ' ' + f(T('Last hand review: you bet {b} (about {pm}% to finish top {k}); the coach would have bet {c} (about {pc}%).', '마지막 판 복기: 내 베팅 {b} ({k}등 안 약 {pm}%), 코치라면 {c} (약 {pc}%).'), { b: Math.round(rv.bet).toLocaleString('en-US'), c: Math.round(rv.coach).toLocaleString('en-US'), pm: Math.round(rv.pMine * 100), pc: Math.round(rv.pCoach * 100), k: rv.k }) : '';
+      const resultR = (st2: HTMLElement, ok2: boolean, text: Txt, bk: () => void, rt: () => void) => result(st2, ok2, (typeof text === 'string' ? text : tr(text)) + rvText, bk, rt);
       // 순위만으로는 안 된다: 마지막 판 베팅이 7부 숙제의 기준에 맞아야 (최소 베팅만 누르고 남이 무너지기를 기다리는 건 통과가 아니다)
       if (rank <= need && good === false) {
-        result(stage, false, f(T('#{r} with {c} chips, but the last bet was wrong: the others fell, you didn’t play your way in. On the last hand, bet enough to pass the cutoff if you win, or enough to stay ahead of the player below if you both win.', '{r}위, 칩 {c}. 하지만 마지막 판 베팅이 틀렸다: 남이 무너졌을 뿐, 내가 들어간 게 아니다. 마지막 판에는 이기면 컷 라인을 넘을 만큼, 또는 둘 다 이겨도 아래 사람보다 위에 남을 만큼 건다.'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);
+        resultR(stage, false, f(T('#{r} with {c} chips, but the last bet was wrong: the others fell, you didn’t play your way in. On the last hand, bet enough to pass the cutoff if you win, or enough to stay ahead of the player below if you both win.', '{r}위, 칩 {c}. 하지만 마지막 판 베팅이 틀렸다: 남이 무너졌을 뿐, 내가 들어간 게 아니다. 마지막 판에는 이기면 컷 라인을 넘을 만큼, 또는 둘 다 이겨도 아래 사람보다 위에 남을 만큼 건다.'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);
         return;
       }
       // 맞는 마지막 베팅을 하고도 딜러 때문에 떨어지면: 두 번째부터는 통과 (배울 것은 베팅이지 카드가 아니다)
       if (rank > need && good === true) {
         let near: Record<string, number> = {}; try { near = JSON.parse(localStorage.getItem('tourney_near') ?? '{}'); } catch { /* */ }
         near[id] = (near[id] ?? 0) + 1; try { localStorage.setItem('tourney_near', JSON.stringify(near)); } catch { /* */ }
-        if (near[id] >= 2) { complete(id); result(stage, true, f(T('#{r}, but the last bet was right again. Amara: “That’s the bet I’d make. The dealer doesn’t get a vote on whether you learned it.” Mission complete.', '{r}위. 하지만 마지막 베팅은 또 맞았다. 아마라: “내가 해도 그렇게 걸어. 배웠는지는 딜러가 정하는 게 아니야.” 미션 완료.'), { r: rank }), back, retry); return; }
-        result(stage, false, f(T('#{r}: the right last bet, and the dealer said no. Amara: “That’s the bet I’d make. Again.” (One more correct last bet clears this mission, whatever the cards do.)', '{r}위: 마지막 베팅은 맞았는데 딜러가 거절했다. 아마라: “내가 해도 그렇게 걸어. 다시.” (한 번 더 마지막 베팅을 맞히면 카드와 상관없이 통과.)'), { r: rank }), back, retry);
+        if (near[id] >= 2) { complete(id); resultR(stage, true, f(T('#{r}, but the last bet was right again. Amara: “That’s the bet I’d make. The dealer doesn’t get a vote on whether you learned it.” Mission complete.', '{r}위. 하지만 마지막 베팅은 또 맞았다. 아마라: “내가 해도 그렇게 걸어. 배웠는지는 딜러가 정하는 게 아니야.” 미션 완료.'), { r: rank }), back, retry); return; }
+        resultR(stage, false, f(T('#{r}: the right last bet, and the dealer said no. Amara: “That’s the bet I’d make. Again.” (One more correct last bet clears this mission, whatever the cards do.)', '{r}위: 마지막 베팅은 맞았는데 딜러가 거절했다. 아마라: “내가 해도 그렇게 걸어. 다시.” (한 번 더 마지막 베팅을 맞히면 카드와 상관없이 통과.)'), { r: rank }), back, retry);
         return;
       }
       const ok = rank <= need;
       if (ok) complete(id);
-      result(stage, ok, ok
+      resultR(stage, ok, ok
         ? f(T('#{r} with {c} chips. {x}', '{r}위, 칩 {c}. {x}'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US'), x: tr(circuit ? T('The Circuit Final. Whatever the dealer did, you bet the way you meant to.', '서킷 파이널. 딜러가 뭘 하든, 당신은 마음먹은 대로 걸었다.') : final ? (rank === 1 ? T('First. In the story Amara wins by three hundred; at this table, you did.', '1위. 이야기에서는 아마라가 300 차이로 이기지만, 이 테이블에서는 내가 이겼다.') : T('Second at a final table is fifty thousand dollars. First is Amara’s habit.', '결승 2등은 5만 달러. 1등은 아마라의 습관이다.')) : T('A seat in the draw, and you didn’t sign anything.', '추첨 자리. 그리고 아무것에도 서명하지 않았다.')) })
         : f(T('#{r} with {c} chips. Watch the board in the last three hands: who do you have to pass, and who bets after you?', '{r}위, 칩 {c}. 마지막 세 판에 순위판을 보자: 누구를 넘어야 하고, 누가 내 뒤에 거는가?'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);
     },
