@@ -27,7 +27,7 @@
 | `docs/art/step5` | 5차 그림 키트 34장(들어옴): 4부 스탠딩 11(브리짓·그레이스·웨이 린), 배경 8, CG 6, 챕터 카드 9 (`python3 tools/art_kit_phase4.py`) |
 | `docs/art/step6` | 6차 그림 키트 34장(들어옴, CG-037·038은 `step6_redraw` 대기): 5부 라우 시트 1, 스탠딩 11(다니엘·메이·라우), 배경 7, CG 6, 챕터 카드 9 (`python3 tools/art_kit_phase5.py`) |
 | `docs/art/step7` | 7차 그림 키트 33장(들어옴): 6부 로티 D 시트 1·스탠딩 6, 헬렌 4, 리처드 4, 배경 3, CG 6, 챕터 카드 9 (`python3 tools/art_kit_phase6.py`) |
-| `docs/art/step9` | 9차 그림 키트 29장(그리는 중): 8부 알렉스 스탠딩 5, 배경 5, CG 10, 챕터 카드 9 (`python3 tools/art_kit_phase8.py`) |
+| `docs/art/step9` | 9차 그림 키트 29장(들어옴): 8부 알렉스 스탠딩 5, 배경 5, CG 10, 챕터 카드 9 (`python3 tools/art_kit_phase8.py`) |
 | `docs/art/step8` | 8차 그림 키트 41장(들어옴): 7부 로티 E 시트 1·스탠딩 6, 아마라 4, 엘리엇 4, 시드니 2, 아버지 2, 배경 5, CG 8, 챕터 카드 9 (`python3 tools/art_kit_phase7.py`) |
 | 시뮬레이션 | `npx tsx tools/bj_sim.ts 20000000` (블랙잭 규칙별 엣지), `npx tsx tools/sim_part4.ts 200000` (얼티밋 홀덤·파이고우), `npx tsx tools/sim_part5.ts 2000000` (바카라·드래곤 타이거·시크보 정확 계산, 파이고우 타일) |
 | `docs/art/step4` | 4차 그림 키트 49장: 3부 스탠딩 20(데이브·테디·루시아·버니·산티아고·하산), 배경 14, CG 6, 챕터 카드 9 (`python3 tools/art_kit_phase3.py`) |
