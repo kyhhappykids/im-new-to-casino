@@ -8,7 +8,7 @@ import { loadProgress } from './progress';
 import { preloadSfx, sfx } from './sound';
 import * as juice from './juice';
 import { TARGET } from '../platform/target';
-import { storyMenu } from './story';
+import { continueStory, savedPlace, storyMenu } from './story';
 
 const stage = document.getElementById('stage')!;
 fitStage(stage);
@@ -24,14 +24,17 @@ function title() {
   const langBtn = el('button', 'btn small lang', t('lang'));
   langBtn.onclick = () => { setLang(lang === 'ko' ? 'en' : 'ko'); title(); };
   const go = (fn: () => void) => () => { sfx('ui_click'); fn(); };
+  const row0 = el('div', 'row');
+  const started = loadProgress().done.length > 0 || !!savedPlace();
+  if (started) { const c = el('button', 'btn gold big', L('Continue', '이어 하기')); c.onclick = go(() => continueStory(stage, title)); row0.append(c); }
   const row1 = el('div', 'row');
-  const story = el('button', 'btn gold', L('Story', '스토리')); story.onclick = go(() => storyMenu(stage, title));
+  const story = el('button', started ? 'btn' : 'btn gold big', started ? L('Chapters', '장 목록') : L('Start the story', '이야기 시작')); story.onclick = go(() => (started ? storyMenu(stage, title) : continueStory(stage, title)));
   const academy = el('button', 'btn', L('Academy', '아카데미')); academy.onclick = go(academyMenu);
   row1.append(story, academy);
   const row2 = el('div', 'row');
   const fm = el('button', 'btn gold', L('Vegas free mode', '베이거스 자유 모드')); fm.onclick = go(() => freeMode(stage, title));
   row2.append(fm);
-  s.append(langBtn, el('div', 'proto', L('Prototype · Silver Lantern', '시제품 · 실버 랜턴')), el('h1', '', t('title')), el('h2', '', t('subtitle')), row1, row2, el('div', 'foot', t('noMoney')));
+  s.append(langBtn, el('h1', '', t('title')), el('h2', '', t('subtitle')), row0, row1, row2, el('div', 'foot', t('noMoney')));
   stage.append(s);
 }
 
@@ -39,12 +42,22 @@ function academyMenu() {
   stage.innerHTML = '';
   const prog = loadProgress();
   const s = el('div', 'screen menuscreen'); stage.append(s);
-  s.append(el('h2', '', L('Academy', '아카데미')), el('div', 'proto', L('Part 1 lessons: 10 questions each, 8 to pass', '1부 레슨: 각 10문제, 8개 맞히면 통과')));
-  const grid = el('div', 'lessongrid'); s.append(grid);
-  for (const l of LESSONS) {
-    const b = el('button', 'btn' + (prog.passed.includes(l.id) ? ' passed' : ''), (lang === 'ko' ? l.title.ko : l.title.en) + (prog.passed.includes(l.id) ? ' ✓' : ''));
-    b.onclick = () => lessonScreen(stage, l, academyMenu);
-    grid.append(b);
+  s.append(el('h2', '', L('Academy', '아카데미')), el('div', 'proto', L(`10 questions per lesson, 8 to pass · passed ${prog.passed.length} / ${LESSONS.length}`, `레슨마다 10문제, 8개 맞히면 통과 · 통과 ${prog.passed.length} / ${LESSONS.length}`)));
+  const wrap = el('div', 'acadwrap'); s.append(wrap);
+  // 주제별로 묶는다: 75개 한 벽 대신
+  const GROUPS: [string, string, string][] = [['intro', 'Casino basics', '카지노 기초'], ['blackjack', 'Blackjack', '블랙잭'], ['craps', 'Craps', '크랩스'], ['roulette', 'Roulette', '룰렛'], ['machines', 'Machines', '기계'], ['keno', 'Keno', '키노'], ['bingo', 'Bingo', '빙고'], ['strip', 'Reading the Strip', '스트립 읽기'], ['cards', 'Card tables', '카드 테이블'], ['asian', 'Baccarat and Asian games', '바카라와 아시안 게임'], ['house', 'The house side', '하우스 쪽'], ['vip', 'High limit and VIP', '하이리밋과 VIP']];
+  const known = new Set(GROUPS.map(g => g[0]));
+  for (const [mod, en, ko] of [...GROUPS, ['', 'More', '기타'] as [string, string, string]]) {
+    const ls = LESSONS.filter(l => (mod ? l.module === mod : !known.has(l.module)));
+    if (!ls.length) continue;
+    const pass = ls.filter(l => prog.passed.includes(l.id)).length;
+    wrap.append(el('h4', 'acadhead', `${L(en, ko)} · ${pass}/${ls.length}`));
+    const grid = el('div', 'lessongrid'); wrap.append(grid);
+    for (const l of ls) {
+      const b = el('button', 'btn' + (prog.passed.includes(l.id) ? ' passed' : ''), (lang === 'ko' ? l.title.ko : l.title.en) + (prog.passed.includes(l.id) ? ' ✓' : ''));
+      b.onclick = () => lessonScreen(stage, l, academyMenu);
+      grid.append(b);
+    }
   }
   const back = el('button', 'btn', L('Back', '뒤로')); back.onclick = title; s.append(back);
 }

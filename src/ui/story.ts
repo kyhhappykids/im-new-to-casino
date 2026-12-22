@@ -4,6 +4,7 @@ import { CHAPTERS, ENDINGS, outfit, NAMES, spriteId } from '../story';
 import type { Chapter, Line, Text } from '../story';
 import { LESSON_BY_ID } from '../lessons';
 import { loadProgress, saveProgress } from './progress';
+import { storage } from '../platform/storage';
 import { el } from './dom';
 import { lang, t } from './i18n';
 import { sfx } from './sound';
@@ -31,7 +32,7 @@ const UI = {
   read: { en: 'Read', ko: '읽기' }, mission: { en: 'Mission', ko: '미션' }, lessons: { en: 'Lessons', ko: '레슨' },
   passed: { en: 'passed', ko: '통과' }, chapterDone: { en: 'Chapter complete', ko: '장 완료' }, next: { en: 'Next chapter', ko: '다음 장' },
   back: { en: 'Back', ko: '뒤로' }, prologue: { en: 'Prologue', ko: '프롤로그' }, chapter: { en: 'Chapter', ko: '장' },
-  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' }, skip: { en: 'Skip the mission for now', ko: '미션은 나중에' }, reward: { en: 'First clear: +$200 trip money for Vegas free mode', ko: '첫 통과: 베이거스 자유 모드 여행 자금 +$200' },
+  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' }, auto: { en: 'Auto', ko: '자동' }, log: { en: 'Log', ko: '지난 대사' }, menu: { en: 'Chapters', ko: '장 목록' }, skip: { en: 'Skip the mission for now', ko: '미션은 나중에' }, reward: { en: 'First clear: +$200 trip money for Vegas free mode', ko: '첫 통과: 베이거스 자유 모드 여행 자금 +$200' },
 };
 
 /** 장 번호는 전체 통틀어 센다: 1부 1~9장, 2부 10~18장 … (기획서 표) */
@@ -44,6 +45,7 @@ export function storyMenu(stage: HTMLElement, onBack: () => void) {
   const s = el('div', 'screen menuscreen'); stage.append(s);
   s.append(el('h2', '', tx(UI.story)));
   const list = el('div', 'chlist'); s.append(list);
+  let lastOpen: HTMLElement | null = null;
   CHAPTERS.forEach((ch, i) => {
     const open = i === 0 || prog.done.includes(CHAPTERS[i - 1].id);
     const row = el('div', 'chrow' + (open ? '' : ' locked'));
@@ -73,12 +75,23 @@ export function storyMenu(stage: HTMLElement, onBack: () => void) {
       btns.append(lb);
     }
     row.append(btns); list.append(row);
+    if (open) lastOpen = row;
   });
+  requestAnimationFrame(() => lastOpen?.scrollIntoView({ block: 'center' })); // 지금 할 장으로
   const back = el('button', 'btn', tx(UI.back)); back.onclick = onBack; s.append(back);
 }
 
 /** 대본 읽기 */
-export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
+/** 읽던 자리: 장 id와 줄 번호. 타이틀의 “이어 하기”가 쓴다 */
+export function savedPlace(): { id: string; i: number } | null { try { const p = JSON.parse(storage.getItem('reading') ?? 'null'); return p && typeof p.id === 'string' ? p : null; } catch { return null; } }
+function savePlace(id: string, i: number) { try { storage.setItem('reading', JSON.stringify({ id, i })); } catch { /* ignore */ } }
+/** 이어 하기: 읽던 자리, 없으면 아직 안 끝낸 첫 장 */
+export function continueStory(stage: HTMLElement, onBack: () => void) {
+  const p = savedPlace(); const done = loadProgress().done;
+  const ch = (p && CHAPTERS.find(c => c.id === p.id)) || CHAPTERS.find(c => !done.includes(c.id)) || CHAPTERS[CHAPTERS.length - 1];
+  reader(stage, ch, () => storyMenu(stage, onBack), p && p.id === ch.id ? p.i : 0);
+}
+export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, startAt = 0) {
   stage.innerHTML = '';
   const s = el('div', 'screen reader'); stage.append(s);
   const bgImg = el('img', 'bg') as HTMLImageElement; const cgImg = el('img', 'cg') as HTMLImageElement;
@@ -86,6 +99,24 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   const bgName = el('div', 'bgname'); const count = el('div', 'count'); const sign = el('div', 'tablesign');
   const box = el('div', 'textbox'); const lesson = el('div', 'lessonbox'); const choices = el('div', 'choices');
   s.append(bgImg, cgImg, ghost, sprite, bgName, count, sign, lesson, box, choices);
+  if (!location.search.includes('debug')) bgName.style.display = 'none'; // 배경·CG 번호는 개발용
+  // 자동 넘김과 지난 대사
+  const tools = el('div', 'rtools');
+  const autoB = el('button', 'btn small', tx(UI.auto)); const logB = el('button', 'btn small', tx(UI.log)); const menuB = el('button', 'btn small', tx(UI.menu));
+  tools.append(autoB, logB, menuB); s.append(tools);
+  let auto = false, autoT = 0;
+  const armAuto = () => { clearTimeout(autoT); if (!auto) return; const l = lines[i]; if (!l || l.choice || l.play) return; const len = (lang === 'ko' ? l.ko : l.en)?.length ?? 40; autoT = window.setTimeout(() => { if (stage.contains(s) && auto) next(); }, 1400 + len * 45); };
+  autoB.onclick = e => { e.stopPropagation(); auto = !auto; autoB.classList.toggle('gold', auto); sfx('ui_click'); armAuto(); };
+  logB.onclick = e => {
+    e.stopPropagation(); auto = false; autoB.classList.remove('gold');
+    const m = el('div', 'modal'); const p = el('div', 'panel backlog');
+    p.append(el('h3', '', tx(UI.log)));
+    const list = el('div', 'loglist');
+    for (let k = Math.max(0, i - 40); k <= i && k < lines.length; k++) { const l = lines[k]; const row = el('p', l.who === 'narr' ? 'narr' : ''); if (l.who !== 'narr') row.append(el('b', '', tx(NAMES[l.who]) + '  ')); row.append(document.createTextNode((lang === 'ko' ? l.ko : l.en) ?? '')); list.append(row); }
+    const c = el('button', 'btn gold', tx(UI.back)); c.onclick = ev => { ev.stopPropagation(); m.remove(); };
+    p.append(list, c); m.append(p); m.onclick = ev => ev.stopPropagation(); s.append(m); list.scrollTop = list.scrollHeight;
+  };
+  menuB.onclick = e => { e.stopPropagation(); window.removeEventListener('keydown', key); clearTimeout(autoT); onDone(); };
   for (const img of [bgImg, cgImg, sprite]) { img.onerror = () => { img.style.visibility = 'hidden'; }; img.onload = () => { img.style.visibility = 'visible'; }; }
 
   // 장 카드
@@ -97,7 +128,8 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
 
   // 갈래를 펼친 줄 목록: 선택하면 그 갈래의 줄을 끼워 넣는다
   let lines: Line[] = [...ch.lines];
-  let i = -1; let showingNote = false; let bg = ''; let cg = ''; let pendingEnding: string | null = null;
+  let i = -1;
+  if (startAt > 0) { i = Math.min(startAt, lines.length - 1); } let showingNote = false; let bg = ''; let cg = ''; let pendingEnding: string | null = null;
   let cardUp = true;
 
   function setSprite(l: Line) {
@@ -124,6 +156,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
     sprite.style.display = cg ? 'none' : ''; // CG 위에 스탠딩을 겹치지 않는다
     bgName.textContent = [bg.replace(/_/g, ' '), cg].filter(Boolean).join(' · ');
     count.textContent = `${i + 1} / ${lines.length}`;
+    savePlace(ch.id, i); armAuto();
     if (l.who !== 'narr' && l.who !== 'alex') setSprite(l); else sprite.classList.add('dim');
     sign.style.display = l.sign ? '' : 'none';
     if (l.sign) { sign.innerHTML = ''; for (const s2 of l.sign) sign.append(el('div', '', s2)); }
@@ -150,7 +183,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
 
   const played = new Set<number>();
   function next(force = false) {
-    if (cardUp) { cardUp = false; card.classList.add('gone'); setTimeout(() => card.remove(), 400); i = 0; show(); return; }
+    if (cardUp) { cardUp = false; card.classList.add('gone'); setTimeout(() => card.remove(), 400); if (i < 0) i = 0; show(); return; }
     const l = lines[i];
     if (l.choice && !force) return; // 선택해야 넘어간다
     if (l.note && !showingNote) { showingNote = true; show(); return; }
@@ -165,7 +198,8 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   }
 
   function finish() {
-    window.removeEventListener('keydown', key);
+    window.removeEventListener('keydown', key); clearTimeout(autoT);
+    const nextCh = CHAPTERS[CHAPTERS.indexOf(ch) + 1]; if (nextCh) savePlace(nextCh.id, 0);
     if (pendingEnding) { endingScreen(stage, pendingEnding, ch, () => reader(stage, ch, onDone)); return; }
     const prog = loadProgress();
     if (!prog.done.includes(ch.id)) { prog.done.push(ch.id); saveProgress(prog); }
@@ -177,7 +211,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   const key = (e: KeyboardEvent) => {
     if (!stage.contains(s)) { window.removeEventListener('keydown', key); return; }
     if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') next();
-    if (e.key === 'Escape') { window.removeEventListener('keydown', key); onDone(); }
+    if (e.key === 'Escape') { window.removeEventListener('keydown', key); clearTimeout(autoT); onDone(); } // 자리는 저장돼 있다: 타이틀의 “이어 하기”
   };
   window.addEventListener('keydown', key);
 }

@@ -63,7 +63,7 @@ const EN = {
   coachEv: 'Expected result per $1 bet',
   coachInsurance: 'Never take insurance. A ten turns up 4 times in 13, so the bet loses about 7.7% of what you put on it.',
   coachBet: 'Bet the same every hand while you learn. Changing bets does not change the house edge.',
-  mistake: 'That cost you about {amt} on average.',
+  mistake: 'Book play: {best}, not {you}, on {hand} against a {up}. Your choice costs about {amt} on average.',
   good: 'That’s the right play.',
   // receipt
   receipt: 'Reality receipt',
@@ -145,7 +145,7 @@ const KO: Record<Key, string> = {
   coachEv: '$1 베팅당 기대 결과',
   coachInsurance: '인슈어런스는 걸지 않는다. 10은 13번에 4번 나오므로, 건 돈의 약 7.7%를 잃는 베팅이다.',
   coachBet: '배우는 동안은 매번 같은 금액을 건다. 베팅 크기를 바꿔도 하우스 엣지는 그대로다.',
-  mistake: '평균적으로 {amt} 손해 보는 선택이었다.',
+  mistake: '정석: 딜러 {up} 상대 {hand}에서는 {you}가 아니라 {best}. 평균 {amt} 손해 보는 선택이었다.',
   good: '맞는 선택이다.',
   receipt: '현실 영수증',
   rounds: '친 판 수',

@@ -317,7 +317,7 @@ export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: numb
   }
   async function spin() {
     if (cents < total()) { say(tr(S.notEnough)); return; }
-    busy = true; cents -= total(); win = 0; stats.rounds++; stats.handle += total() / 100; draw();
+    busy = true; cents -= total(); win = 0; stats.rounds++; stats.handle += total() / 100; ui.msg.classList.remove('show'); draw();
     const res = spinVideo(LUCKY_LANTERN, rng, perLine);
     sfx('slot_spin', 0.45);
     for (let k = 0; k < 6; k++) { const rnd = res.window.map(col => col.map(() => (Object.keys(LANTERN_ART) as LanternSym[])[rng.int(12)])); show(rnd); await sleep(70); }

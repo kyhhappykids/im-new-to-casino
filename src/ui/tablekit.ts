@@ -25,8 +25,17 @@ export function breakdown(amount: number): number[] {
 export function railCounts(rail: number, min = 5): Map<number, number> {
   const counts = new Map<number, number>();
   const cap = [500, 100, 25, 5, 1].find(d => d <= Math.max(min * 5, rail / 10)) ?? 1;
-  let left = rail;
-  for (const d of [500, 100, 25, 5, 1, 0.5]) { if (d > cap) continue; const n = Math.floor(left / d + 1e-9); if (n) { counts.set(d, n); left = Math.round((left - n * d) * 100) / 100; } }
+  // 섞어서: 큰 칩으로 절반쯤, 나머지는 아래 칩으로 (딜러가 “색을 섞어” 바꿔 주듯) — 작은 칩도 늘 몇 개 보인다
+  const floorD = [500, 100, 25, 5, 1].find(d => d <= Math.max(1, min)) ?? 1;
+  const ds = [500, 100, 25, 5, 1].filter(d => d <= cap && d >= Math.min(cap, floorD)).slice(0, 3);
+  let left = Math.round(rail * 100) / 100;
+  ds.forEach((d, k) => {
+    const last = k === ds.length - 1;
+    let n = last ? Math.floor(left / d + 1e-9) : Math.floor((left * (k === 0 ? 0.55 : 0.6)) / d + 1e-9);
+    if (!last && n === 0 && left >= d * 2) n = 1;
+    if (n) { counts.set(d, n); left = Math.round((left - n * d) * 100) / 100; }
+  });
+  for (const d of [1, 0.5]) { const n = Math.floor(left / d + 1e-9); if (n) { counts.set(d, (counts.get(d) ?? 0) + n); left = Math.round((left - n * d) * 100) / 100; } }
   return counts;
 }
 /** (x, y)에 칩 더미를 그리고 금액 라벨을 단다 */

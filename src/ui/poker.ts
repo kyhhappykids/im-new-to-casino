@@ -3,7 +3,7 @@
 // 근거: PokerNews 라스베이거스 포커룸 레이크 비교, 캐시 게임 $1/$2 바이인 $100~$300.
 import { CharacterBot, viewFor } from '../poker/ai/bot.ts';
 import { equity } from '../poker/ai/equity.ts';
-import { GENERIC } from '../poker/ai/profile.ts';
+import { ROOM, ROOM_MIX } from '../poker/ai/profile.ts';
 import { cardToString, type Card } from '../poker/cards.ts';
 import { describeScore, evaluate } from '../poker/evaluator.ts';
 import type { Action, Hand } from '../poker/hand.ts';
@@ -21,7 +21,8 @@ const RAKE_PCT = 0.1, RAKE_CAP = 5, JACKPOT_DROP = 1, JACKPOT_AT = 20;
 const HANDS_PER_HOUR = 30, COMP_PER_HOUR = 2;
 const HERO = 5;
 const NAMES = ['Gary', 'Linh', 'Big Mike', 'Rosa', 'Teddy K.', 'Priyanka', 'Earl', 'Junho', 'Doc', 'Marcy', 'Sven', 'Tasha'];
-const STYLES = ['reg_rock', 'reg_loose', 'reg_maniac', 'reg_tag', 'reg_pro'];
+// 카지노 1/2 단골 (tools/poker_sim.ts: 단순 타이트·공격 전략이 약 +18bb/100, 콜만 하면 크게 진다)
+const STYLES = ROOM_MIX;
 
 const S = {
   title: { en: 'The Aurelian poker room · $1/$2 No-Limit Hold’em', ko: '아우렐리안 포커룸 · $1/$2 노리밋 홀덤' },
@@ -65,7 +66,7 @@ export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, 
   const seed = cryptoSeed(); const rng = new Rng(seed);
   const bots = new Map<number, { name: string; bot: CharacterBot }>();
   const pick = <T,>(a: T[]) => a[rng.nextInt(a.length)]!;
-  for (let s = 1; s <= 9; s++) if (s !== HERO) bots.set(s, { name: NAMES[(s * 7 + seed) % NAMES.length]!, bot: new CharacterBot(GENERIC[pick(STYLES)]!) });
+  for (let s = 1; s <= 9; s++) if (s !== HERO) bots.set(s, { name: NAMES[(s * 7 + seed) % NAMES.length]!, bot: new CharacterBot(ROOM[pick(STYLES)]!) });
 
   // 바이인
   const buy = await new Promise<number>(res => {
@@ -166,7 +167,7 @@ export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, 
   async function playHand() {
     between = false; reveal = false;
     // 칩이 떨어진 손님은 일어나고 새 손님이 앉는다
-    for (const s of table.seats) if (s.seat !== HERO && s.stack < BB) { s.stack = BUYIN_MIN + rng.nextInt(5) * 50; bots.set(s.seat, { name: pick(NAMES), bot: new CharacterBot(GENERIC[pick(STYLES)]!) }); }
+    for (const s of table.seats) if (s.seat !== HERO && s.stack < BB) { s.stack = BUYIN_MIN + rng.nextInt(5) * 50; bots.set(s.seat, { name: pick(NAMES), bot: new CharacterBot(ROOM[pick(STYLES)]!) }); }
     const heroSeat = table.seats.find(x => x.seat === HERO)!;
     if (heroSeat.stack < BB) { say(lang === 'ko' ? '칩이 떨어졌다.' : 'You are out of chips.', 2000); between = true; draw(); return; }
     hand = table.startHand();

@@ -380,7 +380,10 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
       const evs = actionEvs(S, ctx);
       const loss = Math.max(0, (evs[best] ?? 0) - (evs[a] ?? 0)) * round.current.bet;
       stats.mistakes++; stats.missCost += loss;
-      coachNote = t('mistake', { amt: money(round2(loss)) });
+      const ht = handTotal(ctx.cards); const uv = handTotal([round.dealer[0]]).total; const ko = lang === 'ko';
+      const pv = ctx.canSplit && ctx.cards.length === 2 ? handTotal([ctx.cards[0]]).total : 0;
+      const hand = pv ? (ko ? `페어 ${pv === 11 ? 'A' : pv}` : `a pair of ${pv === 11 ? 'aces' : pv + 's'}`) : (ko ? `${ht.soft ? '소프트' : '하드'} ${ht.total}` : `${ht.soft ? 'soft' : 'hard'} ${ht.total}`);
+      coachNote = t('mistake', { amt: money(round2(loss)), best: t(best as Key).toUpperCase(), you: t(a as Key).toLowerCase(), hand, up: uv === 11 ? (ko ? 'A' : 'ace') : String(uv) });
     } else coachNote = t('good');
     if ((a === 'double' || a === 'split') && !round.isFree(a)) { rail -= round.current.unit; sfx('chip_bet'); }
     else if (a === 'double' || a === 'split') { sfx('chip_bet'); coachNote += (lang === 'ko' ? ' 하우스가 공짜 래머를 놓았다.' : ' The house puts down a free lammer.'); }
@@ -448,7 +451,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     await sleep(260);
     cardLayer.innerHTML = ''; shown.clear();
     round = null;
-    if (lastBet <= rail) { bet = lastBet; rail -= lastBet; } // 같은 금액을 다시 올려 둔다 (지우기로 뺄 수 있다)
+    // 다음 베팅은 손님이 직접: 칩을 누르거나 “같은 베팅” (자동으로 올려 두면 칩을 누를 때 모르게 늘어난다)
     busy = false; draw();
     H.onRound?.({ net: round2(stats.result), rounds: stats.rounds, handle: stats.handle, result: stats.result });
     if (H.tips && stats.rounds % 10 === 0) await cocktail();

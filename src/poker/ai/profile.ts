@@ -89,6 +89,21 @@ export const GENERIC: Record<string, Profile> = {
   reg_pro: make('reg_pro', 3, { vpip: 0.26, pfr: 0.19, aggression: 0.6, bluff: 0.12, stickiness: 0.05, surprise: 0.03, signature: 'adapt', tilt: 0.05 }),
 };
 
+/**
+ * 「카지노 처음인데요」 포커룸의 1/2 단골들. GENERIC보다 단단하다: 단순한 타이트·공격적 플레이가
+ * 100판에 수백 달러씩 이기지 않게 (tools/poker_sim.ts로 맞춤: ABC 전략이 대략 +5~15bb/100).
+ */
+export const ROOM: Record<string, Profile> = {
+  room_rock: make('room_rock', 3, { vpip: 0.16, pfr: 0.1, aggression: 0.45, bluff: 0.04, stickiness: 0.1, surprise: 0.01, signature: 'none', tilt: 0.05 }),
+  room_loose: make('room_loose', 3, { vpip: 0.32, pfr: 0.1, aggression: 0.35, bluff: 0.06, stickiness: 0.3, surprise: 0.03, signature: 'lucky-call', tilt: 0.2 }),
+  room_lag: make('room_lag', 4, { vpip: 0.3, pfr: 0.22, aggression: 0.7, bluff: 0.18, stickiness: 0.05, surprise: 0.03, signature: 'big-bluff', tilt: 0.15 }),
+  room_tag: make('room_tag', 4, { vpip: 0.22, pfr: 0.17, aggression: 0.65, bluff: 0.1, stickiness: 0.05, surprise: 0.02, signature: 'none', tilt: 0.05 }),
+  room_pro: make('room_pro', 5, { vpip: 0.26, pfr: 0.2, aggression: 0.65, bluff: 0.13, stickiness: 0.0, surprise: 0.02, signature: 'adapt', tilt: 0.0 }),
+  room_fish: make('room_fish', 2, { vpip: 0.5, pfr: 0.08, aggression: 0.25, bluff: 0.05, stickiness: 0.6, surprise: 0.04, signature: 'lucky-call', tilt: 0.3 }),
+};
+/** 실제 1/2 테이블처럼: 느슨한 손님이 많고, 단골 몇, 프로 하나 */
+export const ROOM_MIX = ['room_rock', 'room_loose', 'room_loose', 'room_lag', 'room_lag', 'room_tag', 'room_tag', 'room_pro', 'room_pro'];
+
 /** A character's or a nameless regular's profile. */
 export function profileOf(id: string): Profile {
   const p = PROFILES[id] ?? GENERIC[id];

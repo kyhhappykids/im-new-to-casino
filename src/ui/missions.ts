@@ -31,7 +31,8 @@ import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
 import { coachMode, L, tr } from './tablekit';
-import { addFreeCash } from './freemode';
+import { addFreeCash, freeSavings } from './freemode';
+import ART from '../story/art_manifest.json';
 import { answerFx, missionFx } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
@@ -53,14 +54,17 @@ function complete(chapterId: string) {
 /** 미션 결과 화면 */
 function result(stage: HTMLElement, ok: boolean, text: Txt, back: () => void, retry: () => void) {
   stage.innerHTML = '';
-  const s = el('div', 'screen menuscreen'); stage.append(s);
-  s.append(el('h2', '', ok ? tr(T('Mission complete', '미션 완료')) : tr(T('Mission not complete', '미션 실패'))), el('p', 'freenote', tt(text)));
-  if (ok && justEarned) s.append(el('div', 'reward', f(T('+{m} to your Vegas trip money (free mode)', '+{m} 베이거스 여행 자금 (자유 모드)'), { m: money(justEarned) })));
+  const s = el('div', 'screen menuscreen mresult' + (ok ? ' ok' : ' fail')); stage.append(s);
+  // 니나가 결과를 말해 준다: 빈 화면의 한 줄 대신 사람의 얼굴
+  const nina = el('img', 'mentor') as HTMLImageElement; nina.src = (ART as Record<string, string>)[ok ? '02_nina-A-smile' : '02_nina-A-serious'] ?? ''; nina.onerror = () => nina.remove();
+  const box = el('div', 'textbox mtext'); box.append(el('div', 'name', tr(T('Nina', '니나'))), document.createTextNode(tt(text)));
+  s.append(nina, el('h2', '', ok ? tr(T('Mission complete', '미션 완료')) : tr(T('Mission not complete', '미션 실패'))), box);
+  if (ok && justEarned) s.append(el('div', 'reward', f(T('+{m} trip money for Vegas free mode (now {t})', '+{m} 베이거스 자유 모드 여행 자금 (지금 {t})'), { m: money(justEarned), t: money(freeSavings()) })));
   justEarned = 0;
   const row = el('div', 'row');
-  const r = el('button', 'btn', tr(T('Try again', '다시 하기'))); r.onclick = retry;
-  const b = el('button', 'btn gold', tr(T('Back', '돌아가기'))); b.onclick = back;
-  row.append(r, b); s.append(row);
+  if (!ok) { const r = el('button', 'btn gold', tr(T('Try again', '다시 하기'))); r.onclick = retry; row.append(r); }
+  const b = el('button', ok ? 'btn gold big' : 'btn', ok ? tr(T('Continue', '계속')) : tr(T('Back', '돌아가기'))); b.onclick = back;
+  row.append(b); s.append(row);
   missionFx(s, ok);
 }
 
@@ -645,7 +649,7 @@ function cageGame(stage: HTMLElement, back: () => void) {
   type Case = { q: Txt; opts: L[]; a: number; why: L };
   const cases: (() => Case)[] = [
     () => { const t = (Math.floor(r() * 30000) + 500) / 100; return { q: f(T('A slot ticket for {t}. Pay out:', '슬롯 티켓 {t}. 지급액은?'), { t: money(t) }), opts: [T(money(t), money(t)), T(money(Math.floor(t)), money(Math.floor(t))), T(money(Math.round(t * 0.9 * 100) / 100), money(Math.round(t * 0.9 * 100) / 100))], a: 0, why: T('Tickets are paid to the cent.', '티켓은 센트까지 그대로 지급한다.') }; },
-    () => { const b = 1 + Math.floor(r() * 4), g = Math.floor(r() * 5), rd = Math.floor(r() * 8); const v = b * 100 + g * 25 + rd * 5; return { q: f(T('{b} black, {g} green, {r} red chips. Pay out:', '검정 {b}, 초록 {g}, 빨강 {r}. 지급액은?'), { b, g, r: rd }), opts: [T(money(v), money(v)), T(money(v + 20), money(v + 20)), T(money(b * 100 + g * 5 + rd * 25), money(b * 100 + g * 5 + rd * 25))], a: 0, why: T('Black $100, green $25, red $5.', '검정 $100, 초록 $25, 빨강 $5.') }; },
+    () => { const b = 1 + Math.floor(r() * 4), g = Math.floor(r() * 5), rd = Math.floor(r() * 8); const v = b * 100 + g * 25 + rd * 5; const sw = b * 100 + g * 5 + rd * 25 === v ? v - 20 : b * 100 + g * 5 + rd * 25; return { q: f(T('{b} black, {g} green, {r} red chips. Pay out:', '검정 {b}, 초록 {g}, 빨강 {r}. 지급액은?'), { b, g, r: rd }), opts: [T(money(v), money(v)), T(money(v + 20), money(v + 20)), T(money(sw), money(sw))], a: 0, why: T('Black $100, green $25, red $5.', '검정 $100, 초록 $25, 빨강 $5.') }; },
     () => ({ q: T('A man pushes six Aurelian chips across the counter.', '한 남자가 아우렐리안 칩 여섯 개를 내민다.'), opts: [T('Politely refuse: cash them at the Aurelian', '정중히 거절: 아우렐리안에서 바꾸세요'), T('Cash them at face value', '액면대로 바꿔 준다'), T('Cash them at half value', '반값에 바꿔 준다')], a: 0, why: T('A casino cashes only its own chips.', '카지노는 자기 칩만 바꿔 준다.') }),
     () => ({ q: T('Customer wants $9,500 now and $9,500 later “so nobody reports it.”', '손님이 “보고 안 되게” 지금 $9,500, 나중에 $9,500을 바꿔 달라고 한다.'), opts: [T('Explain you can’t help split cash to avoid reporting; call the supervisor', '보고를 피하려는 쪼개기는 도울 수 없다고 말하고 감독을 부른다'), T('Do it, it is legal', '해 준다. 합법이다'), T('Do it at two windows', '창구 두 곳에서 나눠 해 준다')], a: 0, why: T('Structuring cash to dodge a report is a crime itself.', '보고를 피하려는 현금 쪼개기는 그 자체로 범죄다.') }),
     () => { const amt = [200, 300, 500][Math.floor(r() * 3)]; return { q: f(T('A customer wants {a} in chips for the $5 tables. Best mix:', '손님이 $5 테이블용으로 {a}어치 칩을 원한다. 좋은 조합은?'), { a: money(amt) }), opts: [T('Mostly red, some green', '빨강 위주에 초록 약간'), T('All purple', '전부 보라'), T('All white', '전부 흰색')], a: 0, why: T('Give chips that match the bets they will make.', '손님이 걸 금액에 맞는 칩을 준다.') }; },
@@ -657,15 +661,18 @@ function cageGame(stage: HTMLElement, back: () => void) {
     stage.innerHTML = '';
     const s = el('div', 'screen menuscreen lesson'); stage.append(s);
     const c = cases[order[k % order.length]]();
-    s.append(el('div', 'proto', f(T('Cage · customer {n} · streak {s}/5', '케이지 · 손님 {n} · 연속 {s}/5'), { n: k + 1, s: streak })), el('h3', 'question', tt(c.q)));
+    const head = el('div', 'proto', f(T('Cage · customer {n} · streak {s}/5', '케이지 · 손님 {n} · 연속 {s}/5'), { n: k + 1, s: streak }));
+    s.append(head, el('h3', 'question', tt(c.q)));
     const opts = el('div', 'options'); s.append(opts);
     const idx = c.opts.map((_, i) => i).sort(() => r() - 0.5);
+    const btns: HTMLElement[] = [];
     for (const i of idx) {
-      const b = el('button', 'btn option', tr(c.opts[i])) as HTMLButtonElement;
+      const b = el('button', 'btn option', tr(c.opts[i])) as HTMLButtonElement; btns[i] = b;
       b.onclick = () => {
         const ok = i === c.a; streak = ok ? streak + 1 : 0; k++;
         opts.querySelectorAll('button').forEach(x => ((x as HTMLButtonElement).disabled = true));
-        b.classList.add(ok ? 'right' : 'wrongpick');
+        b.classList.add(ok ? 'right' : 'wrongpick'); btns[c.a]?.classList.add('right'); answerFx(b, ok);
+        head.textContent = f(T('Cage · customer {n} · streak {s}/5', '케이지 · 손님 {n} · 연속 {s}/5'), { n: k, s: streak });
         const why = el('div', 'panel wide why'); why.append(el('h4', '', ok ? (lang === 'ko' ? '정답' : 'Right') : (lang === 'ko' ? '카르멘: “다시.”' : 'Carmen: “Again.”')), el('p', '', tr(c.why)));
         const nb = el('button', 'btn gold', lang === 'ko' ? '다음 손님' : 'Next customer');
         nb.onclick = () => { if (streak >= 5) { complete('p1c2'); result(stage, true, T('Five customers in a row, no mistakes. Carmen almost smiles.', '실수 없이 다섯 명 연속. 카르멘이 거의 웃는다.'), back, () => cageGame(stage, back)); } else show(); };
@@ -1050,7 +1057,7 @@ function askOne(stage: HTMLElement, back: () => void, id: string, q: L | string,
 }
 function slotCountMission(stage: HTMLElement, back: () => void) {
   // 기계는 진짜 기계처럼 “손실 위장 당첨”도 축하한다. 다음 스핀 전에 직접 잡아내야 한다
-  const N = 40; let spins = 0, fakes = 0, caught = 0, missed = 0, wrongCalls = 0, lastFake = false, called = false, ended = false;
+  const N = 40; let spins = 0, fakes = 0, caught = 0, missed = 0, wrongCalls = 0, lastFake = false, lastWin = 0, lastBet = 0, called = false, ended = false;
   const settlePrev = () => { if (lastFake && !called) missed++; };
   const finish = () => {
     if (ended) return; ended = true;
@@ -1061,13 +1068,17 @@ function slotCountMission(stage: HTMLElement, back: () => void) {
   };
   void lanternSlotScreen(stage, { cash: 50 }, () => { if (!ended) { if (spins < N) { ended = true; result(stage, false, f(T('{n} spins. The mission needs {t}.', '{n}스핀. 미션은 {t}스핀.'), { n: spins, t: N }), back, () => slotCountMission(stage, back)); } else { settlePrev(); finish(); } } }, {
     honestOff: true,
-    onSpin: i => { settlePrev(); spins++; lastFake = i.win > 0 && i.win < i.bet; called = false; if (lastFake) fakes++; },
-    extra: { label: T('That was a loss!', '그거 손실이야!'), on: () => {
-      if (called) return; called = true;
-      if (lastFake) { caught++; sfx('chip_bet'); return tr(T('Caught: it paid less than the bet.', '잡았다: 베팅보다 적게 줬다.')); }
-      wrongCalls++; return tr(T('No: that one was a real loss or a real win. Check the meters.', '아니다: 그건 진짜 패배거나 진짜 당첨이다. 미터를 보자.'));
+    onSpin: i => { settlePrev(); spins++; lastWin = i.win; lastBet = i.bet; lastFake = i.win > 0 && i.win < i.bet; called = false; if (lastFake) fakes++; },
+    extra: { label: T('That “win” was a loss!', '그 “당첨”은 손실이야!'), on: () => {
+      if (called) return; 
+      if (lastWin === 0) return tr(T('Nothing paid on that spin: no bells to call out.', '이번 스핀은 아무것도 안 줬다. 잡아낼 종소리가 없다.'));
+      called = true;
+      if (lastFake) { caught++; sfx('chip_bet'); return f(T('Caught: it paid {w} on a {b} bet.', '잡았다: {b} 걸고 {w} 받았다.'), { w: money(lastWin / 100), b: money(lastBet / 100) }); }
+      wrongCalls++;
+      if (wrongCalls > 2) setTimeout(finish, 900);
+      return f(T('No: {w} on a {b} bet is a real win. False alarms {n} / 2.', '아니다: {b} 걸고 {w}면 진짜 당첨이다. 헛짚음 {n} / 2.'), { w: money(lastWin / 100), b: money(lastBet / 100), n: wrongCalls });
     } },
-    status: () => f(T('Mission: {t} spins. When a “win” pays less than the bet, press “That was a loss!” before the next spin.\n{n} / {t} · caught {c} · missed {m}', '미션: {t}스핀. “당첨”이 베팅보다 적으면 다음 스핀 전에 “그거 손실이야!”를 누른다.\n{n} / {t} · 잡음 {c} · 놓침 {m}'), { n: spins, t: N, c: caught, m: missed }) + (spins >= N ? '\n' + tr(T('Done. Make your last call, then cash out.', '끝. 마지막 판단을 하고 캐시 아웃.')) : ''),
+    status: () => f(T('Mission: {t} spins. When a “win” pays less than the bet, press the “win was a loss” button before the next spin.\n{n} / {t} · caught {c} · missed {m} · false alarms {x} / 2', '미션: {t}스핀. “당첨”이 베팅보다 적으면 다음 스핀 전에 “그 당첨은 손실이야!”를 누른다.\n{n} / {t} · 잡음 {c} · 놓침 {m} · 헛짚음 {x} / 2'), { n: spins, t: N, c: caught, m: missed, x: wrongCalls }) + (spins >= N ? '\n' + tr(T('Done. Make your last call, then cash out.', '끝. 마지막 판단을 하고 캐시 아웃.')) : ''),
   });
 }
 function kenoMission(stage: HTMLElement, back: () => void) {
