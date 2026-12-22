@@ -17,8 +17,11 @@ import { PARADISE_FREEBET, PARADISE_POOL_BJ, PARADISE_S21, paiGowScreen, threeCa
 import { dragonTigerScreen, LUMEN_EZ, LUMEN_MINI, LUMEN_SALON, lumenBaccaratScreen, paiGowTilesScreen, sicBoScreen } from './part5games';
 import { BIG_TOP_STADIUM, rouletteScreen, RouletteVenue, SILVER_LANTERN_ROULETTE } from './roulette';
 import { sfx } from './sound';
-import { L, liveRail, sessionSink, tr } from './tablekit';
+import { button, L, liveRail, sessionSink, tr } from './tablekit';
 import { loadProgress } from './progress';
+import type { BacVenue } from './part5games';
+import { mgmtScreen, MgmtState } from './mgmt';
+import { LOTTIE_PLAN } from '../mgmt/sim';
 import { CHAPTERS } from '../story';
 
 type Launch = (stage: HTMLElement, wallet: { cash: number }, back: () => void) => void;
@@ -85,6 +88,8 @@ export const CASINOS: Casino[] = [
       { name: T('Video poker', '비디오 포커'), min: 5, unit: 5, ruleUnit: 5, edge: 0.027, rules: T('Jacks or Better 8/5 · $1', '잭스 오어 베터 8/5 · $1'), launch: (s, w, b) => void videoPokerScreen(s, w, b, AURELIAN_VP) },
       { name: T('Poker room: $1/$2 No-Limit', '포커룸: $1/$2 노리밋'), min: 100, unit: 100, ruleUnit: 2.5, edge: 0, rake: true, rules: T('Rake 10% up to $5 · buy-in $100–$300', '레이크 10% 최대 $5 · 바이인 $100~$300'), launch: (s, w, b) => void pokerScreen(s, w, b) },
       { name: T('Saturday Open: blackjack tournament', '토요일 오픈: 블랙잭 토너먼트'), min: 50, unit: 50, ruleUnit: 1.25, edge: 0, rake: true, part: 7, rules: T('$50 entry · 6 seats · 15 hands · 1st $160, 2nd $80 ($10 a seat is the house fee)', '참가비 $50 · 6석 · 15판 · 1등 $160, 2등 $80 (좌석당 $10은 하우스 수수료)'), launch: (s, w, b) => saturdayOpen(s, w, b) },
+      { name: T('Gilded Room: blackjack', '길디드 룸: 블랙잭'), min: 100, unit: 100, ruleUnit: 100, edge: 0.0062, part: 7, tier: 2, rules: T('$100–$10,000 · 3:2 · H17 · 6 decks · a host walks by', '$100~$10,000 · 3:2 · H17 · 6덱 · 호스트가 지나간다'), launch: (s, w, b) => void blackjackScreen(s, w, b, { ...AUR_BJ, header: 'THE AURELIAN · GILDED ROOM · BLACKJACK $100–$10,000 · 6D H17 DAS 3:2', min: 100, max: 10000, buyins: [4000, 6000, 10000] }) },
+      { name: T('Jade Pavilion: baccarat', '제이드 파빌리온: 바카라'), min: 100, unit: 100, ruleUnit: 100, edge: 0.0106, part: 8, tier: 2, rules: T('$100–$25,000 · Banker 5% · the chair where it began', '$100~$25,000 · 뱅커 5% · 모든 게 시작된 의자'), launch: (s, w, b) => void lumenBaccaratScreen(s, w, b, JADE_FREE) },
       { name: T('Gilded Room: roulette', '길디드 룸: 룰렛'), min: 100, unit: 100, ruleUnit: 100, edge: 0.027, rules: T('Single zero · high limit', '싱글 제로 · 하이리밋'), tier: 2, launch: (s, w, b) => void rouletteScreen(s, w, b, GILDED_ROULETTE) },
     ] },
   { id: 'big_top', part: 3, name: T('The Big Top', '빅 톱'), area: T('North Strip', '스트립 북쪽'),
@@ -147,6 +152,11 @@ export const CASINOS: Casino[] = [
       { name: T('Lumen Salon: baccarat', '루멘 살롱: 바카라'), min: 100, unit: 100, ruleUnit: 100, edge: 0.0106, rules: T('High limit · squeeze', '하이리밋 · 스퀴즈'), tier: 2, launch: (s, w, b) => void lumenBaccaratScreen(s, w, b, LUMEN_SALON) },
     ] },
 ];
+const JADE_FREE: BacVenue = {
+  header: 'THE AURELIAN · JADE PAVILION · BACCARAT $100–$25,000 · 8 DECKS · 5% COMMISSION', title: 'JADE PAVILION', cls: 'bac salon',
+  sign: ['JADE PAVILION BACCARAT', '$100 – $25,000', 'BANKER PAYS 1 TO 1 LESS 5% COMMISSION', 'PLAYER PAYS 1 TO 1', 'TIE PAYS 8 TO 1'],
+  min: 100, max: 25000, tieMin: 25, buyins: [4000, 6000, 10000], ez: false, squeeze: false, perHour: 60, ratedEdge: 0.012,
+};
 const BR_BJ: BjVenue = { ...SILVER_LANTERN_BJ, header: 'BELLE RIVIERA · BLACKJACK $15–$2,000 · 6D S17 DAS 3:2', min: 15, max: 2000, buyins: [600, 800, 1000], house: { en: 'Belle Riviera', ko: '벨 리비에라' } };
 
 const UI = {
@@ -180,6 +190,8 @@ interface FreeSave {
   /** 자유 모드를 시작하기 전에 미션으로 모은 돈 */
   pending?: number;
   card?: Card;
+  /** 여행 리허설: 시작 때 지갑, 쌓인 시간·건 돈·기대 손실·결과·들른 카지노 */
+  rehearsal?: { cash0: number; minutes: number; handle: number; expected: number; result: number; casinos: string[] };
 }
 /** theo·minutes: 평생 기록. qTheo·qMin: 등급 자격 (새 여행을 시작하면 한 등급 아래로 내려간다). stamps: 콤프로 산 것 */
 interface Card { theo: number; comps: number; minutes: number; sessions: number; net: number; best: number; qTheo: number; qMin: number; stamps: string[]; visits?: Record<string, { s: number; m: number; up: number; prize?: boolean }>; }
@@ -234,11 +246,72 @@ function lanternRooms(base: Room[]): Room[] {
   let plan: { crapsOdds?: string; vp?: string; priceTags?: boolean } | null = null;
   try { plan = JSON.parse(storage.getItem('lantern_plan') ?? 'null'); } catch { plan = null; }
   if (!plan) return base;
+  base = [...base, { name: T('Manager’s office: run another quarter', '사무실: 한 분기 더 운영'), min: 0, unit: 0, ruleUnit: 0, edge: 0, variable: true, rules: T('Your plan, thirteen new weeks, new offers', '내 계획, 새 13주, 새 제안'), launch: (s2, _w, b) => lanternQuarter(s2, b) }];
   const plate = (r: Room): Room => (plan!.priceTags ? { ...r, rules: { en: `${r.rules.en} · price plate: ${(r.edge * 100).toFixed(2)}%`, ko: `${r.rules.ko} · 가격 명판: ${(r.edge * 100).toFixed(2)}%` } } : r);
   return base.map(r => {
     if (r.name.en === 'Craps' && plan!.crapsOdds === '10x') return plate({ ...r, edge: 0.0141, rules: T('10x odds · your plan', '10배 오즈 · 내 계획'), launch: (s2, w, b) => void crapsScreen(s2, w, b, { ...GOLDEN_SPUR_CRAPS, svg: SILVER_LANTERN_CRAPS.svg, header: 'SILVER LANTERN · CRAPS $5 · 10x ODDS (LOTTIE’S PLAN)', min: 5 }) });
     if (r.name.en === 'Bar video poker' && plan!.vp === '8/5') return plate({ ...r, edge: 0.027, rules: T('Jacks or Better 8/5 · 25¢ · your plan', '잭스 오어 베터 8/5 · 25센트 · 내 계획'), launch: (s2, w, b) => void videoPokerScreen(s2, w, b, { ...SILVER_LANTERN_VP, paytable: AURELIAN_VP.paytable, edge: 0.027, header: 'SILVER LANTERN BAR · JACKS OR BETTER 8/5 · 25¢' }) });
     return plate(r);
+  });
+}
+/** 여행 리허설: 실제 베이거스 여행처럼 목표를 정하고 다녀온 뒤 영수증. 목표: 카지노 세 곳, 네 시간, 평균 가격 1.5% 미만, 시작한 돈의 절반 이상 들고 끝내기 */
+const REH = { casinos: 3, hours: 4, price: 0.015 };
+function rehearsalPanel(stage: HTMLElement, st: FreeSave, redraw: () => void): HTMLElement {
+  const box = el('div', 'rehearsal');
+  const R = st.rehearsal;
+  if (!R) {
+    box.append(el('b', '', tr(T('Trip rehearsal', '여행 리허설'))), el('span', '', f(T('Practice the real trip: visit {c} casinos, play {h} hours, keep the average price under {p}%, and finish with at least half of what you start with. A receipt at the end.', '실제 여행 연습: 카지노 {c}곳, {h}시간, 평균 가격 {p}% 미만, 시작한 돈의 절반 이상 들고 끝내기. 끝나면 영수증.'), { c: REH.casinos, h: REH.hours, p: (REH.price * 100).toFixed(1) })));
+    const b = el('button', 'btn small gold', tr(T('Start a rehearsal', '리허설 시작'))); b.onclick = () => { st.rehearsal = { cash0: st.cash, minutes: 0, handle: 0, expected: 0, result: 0, casinos: [] }; save(st); redraw(); }; box.append(b);
+    return box;
+  }
+  const price = R.handle ? R.expected / R.handle : 0;
+  const ok = { c: R.casinos.length >= REH.casinos, h: R.minutes / 60 >= REH.hours, p: R.handle > 0 && price < REH.price, m: st.cash >= R.cash0 / 2 };
+  const mark = (x: boolean) => (x ? '✓' : '·');
+  box.append(el('b', '', tr(T('Trip rehearsal in progress', '여행 리허설 진행 중'))),
+    el('span', '', f(T('{a} casinos {c}/{C} · {b} hours {h}/{H} · {d} average price {p}% · {e} wallet {w} of {w0}', '{a} 카지노 {c}/{C} · {b} 시간 {h}/{H} · {d} 평균 가격 {p}% · {e} 지갑 {w} / {w0}'), { a: mark(ok.c), c: R.casinos.length, C: REH.casinos, b: mark(ok.h), h: (R.minutes / 60).toFixed(1), H: REH.hours, d: mark(ok.p), p: (price * 100).toFixed(2), e: mark(ok.m), w: money(r2(st.cash)), w0: money(r2(R.cash0)) })));
+  const end = el('button', 'btn small gold', tr(T('End the trip', '여행 끝내기')));
+  end.onclick = () => {
+    const pass = ok.c && ok.h && ok.p && ok.m;
+    const m = el('div', 'modal'); const p = el('div', 'panel receipt');
+    const L2 = (a: L, v: string) => { const d = el('div', 'rline'); d.append(el('span', '', tr(a)), el('b', '', v)); p.append(d); };
+    p.append(el('h3', '', tr(T('Trip receipt', '여행 영수증'))));
+    L2(T('Casinos', '카지노'), String(R.casinos.length)); L2(T('Hours played', '플레이 시간'), (R.minutes / 60).toFixed(1));
+    L2(T('Money bet', '건 돈'), money(r2(R.handle))); L2(T('Expected loss (the price)', '기대 손실 (가격)'), '−' + money(r2(R.expected)));
+    L2(T('Average price', '평균 가격'), (price * 100).toFixed(2) + '%'); L2(T('What actually happened', '실제 결과'), (R.result >= 0 ? '+' : '−') + money(r2(Math.abs(R.result))));
+    L2(T('Luck', '운'), (R.result + R.expected >= 0 ? '+' : '−') + money(r2(Math.abs(R.result + R.expected))));
+    p.append(el('p', pass ? 'reward' : 'freenote', tr(pass ? T('Rehearsal passed. You know what this trip costs before you take it. That is the whole skill.', '리허설 통과. 떠나기 전에 이 여행의 가격을 안다. 그게 기술의 전부다.') : T('Not quite the trip you planned. The receipt shows where the money went; plan the real one around it.', '계획한 여행은 아니었다. 영수증이 돈이 어디로 갔는지 보여 준다. 진짜 여행은 그걸 보고 짜자.'))));
+    if (pass && !st.card!.stamps.includes('rehearsal')) { st.card!.stamps.push('rehearsal'); }
+    st.rehearsal = undefined; save(st);
+    p.append(button(tr(T('Close', '닫기')), 'gold', () => { m.remove(); redraw(); })); m.append(p); stage.querySelector('.screen')?.append(m);
+  };
+  box.append(end);
+  return box;
+}
+/** 실버 랜턴 한 분기 더: 내 계획에서 출발, 새 제안 두 개(무작위), 결과는 카드에 최고 비율로 남는다 */
+function lanternQuarter(stage: HTMLElement, back: () => void) {
+  let plan: Partial<MgmtState> | null = null;
+  try { plan = JSON.parse(storage.getItem('lantern_plan') ?? 'null'); } catch { plan = null; }
+  const start: MgmtState = { ...LOTTIE_PLAN, oneOff: 0, renovation: false, ...(plan ?? {}) } as MgmtState;
+  const OFFERS = [
+    { title: T('A slot vendor', '슬롯 업체'), text: T('“Twenty new penny machines on lease, ten percent hold. The players love the lights.”', '“새 페니 기계 스무 대 리스, 보유율 10퍼센트. 손님들이 불빛을 좋아해요.”'), options: [{ label: T('No thanks', '사양'), change: {} }, { label: T('Take them, and post the hold', '받고 보유율을 붙인다'), change: { slotHold: 0.1 as MgmtState['slotHold'] } }] },
+    { title: T('Mrs. Albright’s bridge club', '앨브라이트 부인의 브리지 클럽'), text: T('“Forty of us, Tuesday mornings. Could the lesson be about video poker this time?”', '“우리 마흔 명, 화요일 아침. 이번 레슨은 비디오 포커로 해 줄래요?”'), options: [{ label: T('Yes: keep the free lessons', '좋아요: 무료 레슨 유지'), change: { promo: 'lessons' as MgmtState['promo'] } }, { label: T('Sell them free play instead', '대신 프리 플레이를 판다'), change: { promo: 'freeplay' as MgmtState['promo'] } }] },
+    { title: T('A billboard on I-15', 'I-15 고속도로 광고판'), text: T('“Fifteen thousand a month. Ten thousand cars a day see it.”', '“월 1만 5천. 하루 차 1만 대가 봐요.”'), options: [{ label: T('Keep the budget', '예산 유지'), change: {} }, { label: T('Buy it', '산다'), change: { marketing: (start.marketing ?? 20000) + 15000 } }] },
+    { title: T('The night supervisor', '야간 감독자'), text: T('“Nights are quiet now. You could cut my shift and save six and a half a month.”', '“요즘 밤은 조용해요. 제 근무를 줄이면 한 달에 6,500 아껴요.”'), options: [{ label: T('Keep the shift', '근무 유지'), change: {} }, { label: T('Cut it', '줄인다'), change: { nightSupervisor: false } }] },
+  ];
+  const pick = OFFERS.sort(() => Math.random() - 0.5).slice(0, 2);
+  mgmtScreen(stage, {
+    title: T('One More Quarter', '한 분기 더'), brief: T('The Silver Lantern on your own plan, thirteen new weeks. Two offers will come in. No mission, no story: just the ledger.', '내 계획으로 실버 랜턴 새 13주. 제안 두 개가 들어온다. 미션도 이야기도 없이, 장부만.'),
+    weeks: 13, start, withFine: false, paidUp: true, locked: ['priceTags'], target: 1.25, hideExpected: true,
+    events: pick.map((e, k) => ({ week: 4 + k * 5, ...e })),
+    status: () => tr(T('Sandbox: aim for 1.25 or better with no compliance findings.', '연습: 비율 1.25 이상, 준법 지적 없음.')),
+    onRun: q => {
+      const st = load(); const c = st.card!; const best = Number((c as unknown as { bestRatio?: number }).bestRatio ?? 0);
+      if (q.dscr > best) { (c as unknown as { bestRatio?: number }).bestRatio = Math.round(q.dscr * 100) / 100; save(st); }
+      const m = el('div', 'modal'); const p = el('div', 'panel');
+      p.append(el('h3', '', f(T('Ratio {d}', '비율 {d}'), { d: q.dscr.toFixed(2) })), el('p', '', tr(q.findings.length ? T('A compliance finding. Nina would like a word.', '준법 지적. 니나가 할 말이 있다.') : q.dscr >= 1.25 ? T('Green ledger. Your best quarter is on your Players Card.', '초록 장부. 최고 분기는 플레이어스 카드에 남는다.') : T('Under the covenant. Try a different plan.', '약정 아래. 다른 계획을 해 보자.'))));
+      p.append(button(tr(T('Back to the floor', '플로어로')), 'gold', () => { m.remove(); back(); })); m.append(p); stage.querySelector('.screen')?.append(m);
+    },
+    onExit: back,
   });
 }
 let atTable: (() => void) | null = null;
@@ -259,8 +332,12 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
     el('span', '', f(UI.cardLine, { theo: money(r2(card.theo)), c: money(r2(card.comps)), h: (card.minutes / 60).toFixed(1), n: card.sessions, net: (card.net >= 0 ? '+' : '−') + money(r2(Math.abs(card.net))) })),
     el('span', 'next', nextT ? f(UI.nextTier, { t: tr(nextT.name), m: money(r2(Math.max(0, nextT.theo - card.qTheo))), h: Math.max(0, (nextT.min - card.qMin) / 60).toFixed(1), p: tr(nextT.perk) }) : tr(UI.topTier)));
   const club = el('button', 'btn small gold', tr(UI.club)); club.onclick = () => clubDesk(stage, st, () => freeMode(stage, onBack, casinoId)); pc.append(club);
-  if (card.stamps.length) pc.append(el('span', 'stamps', card.stamps.map(id => tr(SHOP.find(x => x.id === id)?.name ?? T(id, id))).join(' · ')));
+  { const br = (card as unknown as { bestRatio?: number }).bestRatio;
+    const names = card.stamps.map(id => id === 'rehearsal' ? tr(T('Trip rehearsal passed', '여행 리허설 통과')) : tr(SHOP.find(x => x.id === id)?.name ?? T(id, id)));
+    if (br) names.push(f(T('Best Lantern quarter {d}', '실버 랜턴 최고 분기 {d}'), { d: br.toFixed(2) }));
+    if (names.length) pc.append(el('span', 'stamps', names.join(' · '))); }
   s.append(pc);
+  s.append(rehearsalPanel(stage, st, () => freeMode(stage, onBack, casinoId)));
   if (st.cash < 0.2) s.append(el('div', 'freenote broke', tr(card.comps >= REDEEM_MIN ? UI.brokeComps : UI.broke)));
   const grid = el('div', 'casinogrid'); s.append(grid);
   const openCasino = CASINOS.find(c => c.id === casinoId);
@@ -312,7 +389,8 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
           if (sessionSink.fn && Date.now() - t0 > 60000) { sessionSink.fn({ theo: 0, comp: 0, minutes: Math.min(240, (Date.now() - t0) / 60000), result: now - cash0, handle: 0 }); }
           st.cash = now; save(st); atTable = null;
         };
-        sessionSink.fn = log => { const c = st.card!; if (log.minutes < 5) { c.comps += Math.max(0, log.comp); c.net += log.result; return; } // 5분도 안 앉은 건 세션·엽서로 세지 않는다
+        sessionSink.fn = log => { const c = st.card!;
+          if (st.rehearsal) { const R = st.rehearsal; R.minutes += log.minutes; R.handle += log.handle; R.expected += log.expected ?? log.theo; R.result += log.result; if (log.minutes >= 5 && !R.casinos.includes(openCasino.id)) R.casinos.push(openCasino.id); } if (log.minutes < 5) { c.comps += Math.max(0, log.comp); c.net += log.result; return; } // 5분도 안 앉은 건 세션·엽서로 세지 않는다
           const v = ((c.visits ??= {})[openCasino.id] ??= { s: 0, m: 0, up: 0 }); v.s++; v.m += log.minutes; if (log.result > 0) v.up++;
           if (!v.prize && postcards(v) === 3) { v.prize = true; prizeMsg = f(UI.prize, { c: tr(openCasino.name), m: money(POSTCARD_PRIZE) }); } const th = Math.max(0, log.theo); c.theo += th; c.qTheo += log.machine ? th * 0.4 : th; /* 기계 띠오는 등급 자격에 40%만: 빠른 스핀으로 등급을 사지 못하게 */ c.comps += Math.max(0, log.comp) * TIERS[tierOf(c)].comp; c.minutes += log.minutes; c.qMin += log.minutes; c.sessions++; c.net += log.result; c.best = Math.max(c.best, log.result); };
         r.launch(stage, wallet, () => { sessionSink.fn = null; atTable = null; liveRail.get = null; st.cash = Math.round((wallet.cash + (prizeMsg ? POSTCARD_PRIZE : 0)) * 100) / 100; save(st); const pm = prizeMsg; prizeMsg = ''; freeMode(stage, onBack, openCasino.id); if (pm) { const n = el('div', 'reward prize', pm); stage.querySelector('.screen')?.prepend(n); sfx('mission_pass'); } });

@@ -638,3 +638,7 @@ img.chip, .coin { will-change: transform; }
 .scenem .snext { position: absolute; left: 60px; bottom: 40px; }
 .scenem .sstop { position: absolute; right: 24px; bottom: 16px; }
 .scenem .stimer { position: absolute; top: 56px; right: 24px; font-size: 22px; color: #ff9a7a; }
+.free .rehearsal { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; padding: 10px 16px; background: var(--panel); border: 1px dashed var(--panel-line); border-radius: 12px; font-size: 15px; }
+.free .rehearsal b { white-space: nowrap; color: var(--gold, #d4a648); }
+.free .rehearsal span { flex: 1; }
+.receipt .rline { display: flex; justify-content: space-between; gap: 20px; padding: 3px 0; }
