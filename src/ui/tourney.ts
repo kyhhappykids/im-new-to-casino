@@ -105,7 +105,14 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
 
   /** 마지막 판 코치: 신경 쓸 상대 한 명을 두고 최소·덮기·올인 중 가장 많은 경우에 앞서는 베팅 */
   function lastHandTip(): string {
-    if (!t.lastHand) return '';
+    if (!t.lastHand) {
+      // 마지막 판 전: 시뮬레이션으로 가장 많이 올라가는 길은 "작게 버티다 마지막 판에 계산" (잠겨 있지 않다면)
+      const st = t.standings(); const k = t.R.advance; const myRank = st.indexOf(me) + 1;
+      const target = myRank <= k ? undefined : st[k - 1];
+      const gap = target === undefined ? 0 : t.players[target].chips - t.players[me].chips;
+      if (gap <= t.players[me].chips) return tr(T('Stay at the minimum. The last hand, all-in allowed, is where places are decided; chips you keep now are the bet you can make then.', '최소로 버티자. 올인이 되는 마지막 판에 자리가 정해진다. 지금 지킨 칩이 그때 걸 수 있는 베팅이다.'));
+      return f(T('You are locked out of one last-hand double ({g} behind, more than your stack). Start catching up now, spread over the {h} hands left.', '마지막 판 한 번으로는 못 따라잡는다 ({g} 뒤, 내 칩보다 많다). 남은 {h}판에 나눠 지금부터 따라잡자.'), { g: n0(gap), h: t.handsLeft });
+    }
     const st = t.standings(); const k = t.R.advance; const myRank = st.indexOf(me) + 1;
     const rival = myRank <= k ? st[k] : st[k - 1]; if (rival === undefined) return '';
     const mine = t.players[me].chips, theirs = t.players[rival].chips, step = t.R.min;
