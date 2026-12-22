@@ -11,6 +11,8 @@ import { AURELIAN_VP, BIG_TOP_DW, classicSlotScreen, DESERT_STAR_DW, DESERT_STAR
 import { bigSixScreen, bingoScreen, BURRO_LIVE_KENO, BURRO_VIDEO_KENO, kenoScreen, slotTournamentScreen } from './part3games';
 import { RULES_345 } from '../games/craps';
 import { pokerScreen } from './poker';
+import { tourneyScreen } from './tourney';
+import { QUALIFIER } from '../games/tournament';
 import { PARADISE_FREEBET, PARADISE_POOL_BJ, PARADISE_S21, paiGowScreen, threeCardScreen, uthScreen } from './part4games';
 import { dragonTigerScreen, LUMEN_EZ, LUMEN_MINI, LUMEN_SALON, lumenBaccaratScreen, paiGowTilesScreen, sicBoScreen } from './part5games';
 import { BIG_TOP_STADIUM, rouletteScreen, RouletteVenue, SILVER_LANTERN_ROULETTE } from './roulette';
@@ -30,6 +32,8 @@ interface Room {
   variable?: boolean;
   /** 하이리밋 방: 플레이어스 카드 등급이 있어야 들어간다 (0 블루, 1 실버, 2 골드, 3 플래티넘) */
   tier?: number;
+  /** 스토리에서 이 부에 닿아야 열리는 방 */
+  part?: number;
 }
 /** part: 스토리에서 그 부에 닿아야 지도에 열린다 */
 interface Casino { id: string; part: number; name: L; area: L; blurb: L; rooms: Room[]; }
@@ -80,6 +84,7 @@ export const CASINOS: Casino[] = [
       { name: T('Mini baccarat', '미니 바카라'), min: 25, unit: 25, ruleUnit: 25, edge: 0.0106, rules: T('8 decks · 5% commission', '8덱 · 5% 커미션'), launch: (s, w, b) => void baccaratScreen(s, w, b) },
       { name: T('Video poker', '비디오 포커'), min: 5, unit: 5, ruleUnit: 5, edge: 0.027, rules: T('Jacks or Better 8/5 · $1', '잭스 오어 베터 8/5 · $1'), launch: (s, w, b) => void videoPokerScreen(s, w, b, AURELIAN_VP) },
       { name: T('Poker room: $1/$2 No-Limit', '포커룸: $1/$2 노리밋'), min: 100, unit: 100, ruleUnit: 2.5, edge: 0, rake: true, rules: T('Rake 10% up to $5 · buy-in $100–$300', '레이크 10% 최대 $5 · 바이인 $100~$300'), launch: (s, w, b) => void pokerScreen(s, w, b) },
+      { name: T('Saturday Open: blackjack tournament', '토요일 오픈: 블랙잭 토너먼트'), min: 50, unit: 50, ruleUnit: 1.25, edge: 0, rake: true, part: 7, rules: T('$50 entry · 6 seats · 15 hands · 1st $180, 2nd $90', '참가비 $50 · 6석 · 15판 · 1등 $180, 2등 $90'), launch: (s, w, b) => saturdayOpen(s, w, b) },
       { name: T('Gilded Room: roulette', '길디드 룸: 룰렛'), min: 100, unit: 100, ruleUnit: 100, edge: 0.027, rules: T('Single zero · high limit', '싱글 제로 · 하이리밋'), tier: 2, launch: (s, w, b) => void rouletteScreen(s, w, b, GILDED_ROULETTE) },
     ] },
   { id: 'big_top', part: 3, name: T('The Big Top', '빅 톱'), area: T('North Strip', '스트립 북쪽'),
@@ -272,11 +277,12 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
     const rooms = el('div', 'roomgrid'); card.append(rooms);
     for (const r of openCasino.rooms) {
       const need = threshold(r, st.rule40);
-      const tierOk = (r.tier ?? 0) <= tier;
-      const ok = st.cash >= need && tierOk;
+      const tierOk = (r.tier ?? 0) <= tier; const partOk = (r.part ?? 0) <= storyPart();
+      const ok = st.cash >= need && tierOk && partOk;
       const b = el('button', 'room' + (ok ? '' : ' locked')) as HTMLButtonElement;
       b.append(el('span', 'rn', tr(r.name)), el('span', 'rr', r.rake || r.variable ? `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })}` : `${tr(r.rules)} · ${f(UI.min, { m: money(r.min) })} · ${f(UI.edge, { e: (r.edge * 100).toFixed(2) })}`));
-      if (!tierOk) b.append(el('span', 'need', f(UI.needsTier, { t: tr(TIERS[r.tier!].name) })));
+      if (!partOk) b.append(el('span', 'need', f(UI.storyLock, { p: r.part! })));
+      else if (!tierOk) b.append(el('span', 'need', f(UI.needsTier, { t: tr(TIERS[r.tier!].name) })));
       else if (!ok) b.append(el('span', 'need', f(UI.needs, { n: money(need) })));
       b.disabled = !ok;
       b.onclick = () => {
@@ -345,4 +351,21 @@ function clubDesk(stage: HTMLElement, st: FreeSave, back: () => void) {
   list.append(fp);
   const close = el('button', 'btn', tr(UI.back)); close.onclick = () => { m.remove(); back(); };
   p.append(list, say, close); m.append(p); stage.querySelector('.screen')?.append(m);
+}
+
+/** 토요일 오픈: 자유 모드의 블랙잭 토너먼트. 참가비는 지갑에서, 상금은 지갑으로. 레이팅 없음 */
+const RIVAL_NAMES = ['Dr. Haas', 'Kyle', 'Kevin', 'June', 'Tyler', 'Rosa', 'Marty', 'Bea', 'Gus', 'Ines', 'Walt', 'Pearl'];
+function saturdayOpen(stage: HTMLElement, wallet: { cash: number }, back: () => void) {
+  if (wallet.cash < 50) { back(); return; }
+  wallet.cash -= 50;
+  const styles = ['careful', 'steady', 'steady', 'bold', 'bold'] as const;
+  const names = [...RIVAL_NAMES].sort(() => Math.random() - 0.5).slice(0, 5);
+  tourneyScreen(stage, {
+    rules: QUALIFIER, title: tr(T('The Aurelian · Saturday Open', '아우렐리안 · 토요일 오픈')),
+    sign: ['SATURDAY OPEN · $50 ENTRY', 'START 1,000 · BET 25–500 · 15 HANDS', '1ST $180 · 2ND $90', 'ALL-IN ALLOWED ON THE LAST HAND'],
+    rivals: names.map((n, i) => ({ name: n, style: styles[i] })), humanSeat: Math.floor(Math.random() * 6),
+    goal: T('Finish first or second to cash.', '1등이나 2등이면 상금.'),
+    onLeave: back,
+    onEnd: rank => { const prize = rank === 1 ? 180 : rank === 2 ? 90 : 0; wallet.cash += prize; if (prize) sfx('coin_shower'); back(); },
+  });
 }
