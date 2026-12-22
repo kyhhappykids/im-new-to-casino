@@ -245,41 +245,60 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
  * 안이면: 바로 아래 사람이 최대로 걸어 이겨도 내가 이기면 위에 남을 만큼 걸었나 (이미 못 따라오면 크게 걸 필요가 없다).
  */
 /**
- * 마지막 판 조언 (코치와 채점이 같은 함수를 쓴다). 신경 쓸 상대 한 명: 올라가는 자리에 있으면 바로 밖의 사람(st[advance]),
- * 밖에 있으면 컷 라인의 사람(st[advance-1]).
- *  - 상대가 이미 걸었으면: 최소·덮기·올인 중 가장 많은 경우에 앞서는 베팅 (그 확률 이상이면 정답)
- *  - 상대가 뒤에 걸면: 그 사람의 최선(최대로 걸어 이김)보다 내가 이겼을 때 위에 있을 베팅. 이미 잠겨 있으면 최소(잠김을 지키는 만큼),
- *    덮을 수 없으면 올인(상대가 지기를 바라는 수)
+ * 마지막 판 조언 (코치와 채점이 같은 함수를 쓴다): 테이블 전체를 놓고 몇백 번 끝을 그려 본다.
+ * - 이미 건 사람의 베팅은 그대로, 내 뒤에 걸 사람은 이 게임의 AI가 실제로 하는 대로(aiBet) 건다
+ * - 결과는 딜러를 함께 맞는 상관 모형: 반은 손님에게 좋은 딜러(각자 88.7% 승), 반은 나쁜 딜러(11.3%). 둘이 같이 이길 확률 0.4 (CORR와 같다)
+ * - 후보 베팅마다 같은 난수를 써서 비교한다. 가장 좋은 베팅에서 3%p 안이면 정답
  */
-export type LastAdvice = { kind: 'none' } | { kind: 'locked' | 'cover' | 'stack' | 'after'; bet: number; rival: number; theirBest?: number; rb?: number };
-export function lastBetAdvice(t: TourneyTable, i: number): LastAdvice {
-  const R = t.R; const me = t.players[i]; const step = R.min;
-  const st = t.standings(); const myRank = st.indexOf(i) + 1;
-  const rival = myRank <= R.advance ? st[R.advance] : st[R.advance - 1];
-  if (rival === undefined) return { kind: 'none' };
-  const mine = me.chips, theirs = t.players[rival].chips;
-  if (t.order().slice(0, t.betTurn).includes(rival)) {
-    const rb = t.bets[rival];
-    const cover = Math.ceil((theirs + rb - mine + 1) / step) * step;
-    const cands = [...new Set([t.minBet(i), Math.max(t.minBet(i), Math.min(t.maxBet(i), cover)), t.maxBet(i)])];
-    const best = cands.map(b => ({ b, p: finishAbove(mine, b, theirs, rb).p })).sort((x, y) => y.p - x.p)[0];
-    return { kind: 'after', bet: best.b, rival, rb };
+export interface LastAdvice { kind: 'none' | 'min' | 'max' | 'bet'; bet: number; p: number; pMin: number; best: number }
+const P_HI = (1 + Math.sqrt(0.6)) / 2, P_LO = 1 - P_HI;
+function lastHandOdds(t: TourneyTable, i: number, bets: number[], trials = 600): number[] {
+  const R = t.R; const order = t.order(); const after = order.slice(t.betTurn + 1).filter(k => k !== i);
+  const saved = [...t.bets];
+  const res = bets.map(() => 0);
+  // 결정적 난수 (같은 상황이면 코치와 채점이 같은 답)
+  let seed = 0x9e3779b9 ^ Math.round(t.players.reduce((a, p, k) => a + p.chips * (k + 1), 0)) ^ (t.betTurn << 8);
+  const rnd = () => { seed ^= seed << 13; seed >>>= 0; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed / 4294967296; };
+  const rng = { next: rnd, int: (n: number) => Math.floor(rnd() * n) } as unknown as Rng;
+  for (let n = 0; n < trials; n++) {
+    // 뒤에 걸 사람들의 베팅 (내 베팅을 보지 않는다: 이 게임의 AI처럼)
+    const theirs: Record<number, number> = {};
+    for (const k of after) { t.bets[k] = 0; theirs[k] = aiBet(t, k, rng); t.bets[k] = theirs[k]; }
+    const good = rnd() < 0.5; const win = t.players.map(() => rnd() < (good ? P_HI : P_LO));
+    bets.forEach((b, bi) => {
+      const fin = t.players.map((p, k) => { if (p.out) return -1; const bet = k === i ? b : after.includes(k) ? theirs[k] : saved[k]; return p.chips + (win[k] ? bet : -bet); });
+      const above = fin.filter((c, k) => k !== i && c > fin[i]).length;
+      if (above < R.advance) res[bi]++;
+    });
+    for (const k of after) t.bets[k] = saved[k];
   }
-  const theirBest = theirs + Math.min(t.maxBet(rival), theirs);
-  if (myRank <= R.advance && mine - t.minBet(i) > theirBest) return { kind: 'locked', bet: t.minBet(i), rival, theirBest };
-  const need = Math.max(t.minBet(i), Math.ceil((theirBest - mine + 1) / step) * step);
-  if (need <= t.maxBet(i)) return { kind: 'cover', bet: need, rival, theirBest };
-  // 덮을 수 없으면: 상대가 지면 넘을 만큼만 (전부 걸면 다른 사람들에게도 밀린다)
-  return { kind: 'stack', bet: Math.min(t.maxBet(i), Math.max(t.minBet(i), Math.ceil((theirs - mine + 1) / step) * step)), rival, theirBest };
+  return res.map(x => x / trials);
+}
+function candidates(t: TourneyTable, i: number, extra: number[] = []): number[] {
+  const lo = t.minBet(i), hi = t.maxBet(i), step = t.R.min;
+  const c = new Set<number>([lo, hi, ...extra.filter(b => b >= lo && b <= hi)]);
+  for (let k = 1; k < 12; k++) c.add(Math.max(lo, Math.min(hi, Math.round((lo + (hi - lo) * k / 12) / step) * step)));
+  // 상대들을 이겼을 때·졌을 때 넘는 경계 금액
+  const mine = t.players[i].chips;
+  for (const p of t.players) if (p !== t.players[i] && !p.out) for (const d of [p.chips - mine, p.chips - mine + Math.min(p.chips, t.R.lastAllIn ? p.chips : t.R.max), mine - p.chips]) {
+    const b = Math.ceil((Math.abs(d) + 1) / step) * step; if (b >= lo && b <= hi) c.add(b);
+  }
+  return [...c].sort((a, b) => a - b);
+}
+export function lastBetAdvice(t: TourneyTable, i: number): LastAdvice {
+  if (!t.lastHand) return { kind: 'none', bet: t.minBet(i), p: 0, pMin: 0, best: 0 };
+  const cands = candidates(t, i); const ps = lastHandOdds(t, i, cands);
+  let bi = 0; ps.forEach((p, k) => { if (p > ps[bi] + 1e-9) bi = k; });
+  // 거의 같으면 작은 쪽 (칩을 덜 건다)
+  const bet = cands[ps.findIndex(p => p >= ps[bi] - 0.005)];
+  const p = ps[cands.indexOf(bet)];
+  return { kind: bet === t.minBet(i) ? 'min' : bet === t.maxBet(i) ? 'max' : 'bet', bet, p, pMin: ps[0], best: ps[bi] };
 }
 export function lastBetOk(t: TourneyTable, i: number, bet: number): boolean {
+  if (!t.lastHand) return true;
   const a = lastBetAdvice(t, i);
-  if (a.kind === 'none') return true;
-  const me = t.players[i]; const theirs = t.players[a.rival].chips;
-  if (a.kind === 'after') return finishAbove(me.chips, bet, theirs, a.rb!).p >= finishAbove(me.chips, a.bet, theirs, a.rb!).p - 1e-9;
-  if (a.kind === 'locked') return me.chips - bet > a.theirBest!; // 잠김을 지키는 만큼은 걸어도 된다
-  if (a.kind === 'cover') return bet >= a.bet && (me.chips + bet > a.theirBest!);
-  return me.chips + bet > theirs; // 덮을 수 없으면: 적어도 상대가 지면 넘을 만큼
+  const [mine] = lastHandOdds(t, i, [bet]);
+  return mine >= a.best - 0.03;
 }
 
 // ---------------------------------------------------------------- 하이로 카운팅

@@ -114,11 +114,10 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
       return f(T('You are locked out of one last-hand double ({g} behind, more than your stack). Start catching up now, spread over the {h} hands left.', '마지막 판 한 번으로는 못 따라잡는다 ({g} 뒤, 내 칩보다 많다). 남은 {h}판에 나눠 지금부터 따라잡자.'), { g: n0(gap), h: t.handsLeft });
     }
     const a = lastBetAdvice(t, me); if (a.kind === 'none') return '';
-    const n = t.players[a.rival].name;
-    if (a.kind === 'locked') return f(T('{n} bets after you but cannot catch you even with a max bet and a win. Bet the minimum.', '{n}이(가) 뒤에 걸지만 최대로 걸어 이겨도 나를 못 따라온다. 최소로 걸자.'), { n });
-    if (a.kind === 'cover') return f(T('{n} bets after you and can end on {b} at best. Bet {x}: if you win, you finish above anything they can do.', '{n}은(는) 내 뒤에 걸고, 최선이면 {b}. {x}를 걸자: 이기면 그쪽이 뭘 해도 내가 위다.'), { n, b: n0(a.theirBest!), x: n0(a.bet) });
-    if (a.kind === 'stack') return f(T('{n} bets after you and can reach {b}, more than you can cover. Bet {x}: enough to pass them if they lose, the one result they cannot control, without throwing away the rest.', '{n}은(는) 내 뒤에 걸고 {b}까지 갈 수 있다. 덮을 수 없다. {x}를 걸자: 그쪽이 지면 넘을 만큼, 그쪽이 어쩔 수 없는 결과에 맞춰, 나머지는 지키고.'), { n, b: n0(a.theirBest!), x: n0(a.bet) });
-    return f(T('{n} bet {rb}. Betting {b} keeps you above them in the most likely results.', '{n}의 베팅: {rb}. 내가 {b} 걸면 가장 흔한 결과들에서 그보다 위에 남는다.'), { n, rb: n0(a.rb!), b: n0(a.bet) });
+    const pct = (x: number) => Math.round(x * 100);
+    const k = t.R.advance;
+    if (a.kind === 'min') return f(T('Bet the minimum. Played out against this table, it finishes in the top {k} about {p}% of the time; nothing bigger does better.', '최소로 걸자. 이 테이블과 끝까지 그려 보면 약 {p}%로 {k}등 안에 든다. 더 크게 걸어도 나아지지 않는다.'), { k, p: pct(a.p) });
+    return f(T('Bet {x}. Played out against this table, it finishes in the top {k} about {p}% of the time; the minimum would give {m}%.', '{x}를 걸자. 이 테이블과 끝까지 그려 보면 약 {p}%로 {k}등 안에 든다. 최소로 걸면 {m}%.'), { x: n0(a.bet), k, p: pct(a.p), m: pct(a.pMin) });
   }
 
   function renderCtrl() {
