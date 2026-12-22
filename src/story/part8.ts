@@ -16,7 +16,7 @@ export const P8C1: Chapter = {
   id: 'p8c1', part: 8, no: 1,
   title: { en: 'Rooftop', ko: '옥상' },
   lessons: ['rg_programs'],
-  mission: { en: 'Walk the Silver Lantern with Joy: 8 questions on what Nevada requires a casino to do about problem gambling, 7 to pass.', ko: '조이와 실버 랜턴 돌아보기: 네바다가 카지노에 요구하는 문제 도박 대응에 관한 8문제, 7개 이상.' },
+  mission: { en: 'Walk the floor with Joy: the ATM, a regular at the cage, and who gets trained. Make help easy to find without diagnosing anyone.', ko: '조이와 플로어 돌기: 인출기, 케이지의 단골, 교육 대상. 누구도 진단하지 않고 도움을 찾기 쉽게 만든다.' },
   lines: [
     { who: 'narr', bg: 'lantern_rooftop', cg: 'CG-055',
       en: 'The roof of the Silver Lantern, nine at night. Under their feet the big lantern sign turns, all its bulbs working for the first time in years. Lottie has a check for fifty thousand dollars in her jacket and has not taken it out once.',
@@ -70,7 +70,7 @@ export const P8C2: Chapter = {
   id: 'p8c2', part: 8, no: 2,
   title: { en: 'First-Timers’ Night', ko: '처음 온 사람들의 밤' },
   lessons: ['game_cost'],
-  mission: { en: 'Answer the first-timers: what does each game cost an hour? 10 questions, at most one mistake.', ko: '처음 온 손님들에게 답하기: 게임마다 한 시간에 얼마가 드나? 10문제, 실수 1개 이하.' },
+  mission: { en: 'Match four first-timers to a game that fits their money, their time and what they came for, at the lowest price an hour.', ko: '처음 온 손님 넷에게 돈, 시간, 원하는 것에 맞는 게임을 시간당 가장 싼 가격으로 골라 준다.' },
   lines: [
     { who: 'narr', bg: 'lantern_school',
       en: 'The first Tuesday of the month. Forty-two chairs, forty-two name tags, a whiteboard, and a sign at the door that says FIRST TIME? COME IN. NOBODY HERE WILL SELL YOU ANYTHING.',
@@ -255,7 +255,7 @@ export const P8C6: Chapter = {
   id: 'p8c6', part: 8, no: 6,
   title: { en: 'Invitation', ko: '초대장' },
   lessons: ['nv_licensing'],
-  mission: { en: 'From application to license: 8 questions on how Nevada decides who may own a casino, 7 to pass.', ko: '신청에서 라이선스까지: 네바다가 누가 카지노를 소유할지 정하는 방법에 관한 8문제, 7개 이상.' },
+  mission: { en: 'Prepare the license application with Helen and answer the Commission: what to disclose, where the money comes from, and why.', ko: '헬렌과 라이선스 신청서를 준비하고 위원회에 답한다: 무엇을 공개할지, 돈은 어디서 왔는지, 그리고 왜.' },
   lines: [
     { who: 'narr', bg: 'hearing_room',
       en: 'The Nevada Gaming Commission, Las Vegas. Item nine: Charlotte Ashford, application for licensing as a five percent shareholder of Castellano Gaming, doing business as the Silver Lantern.',

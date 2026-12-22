@@ -622,3 +622,19 @@ img.chip, .coin { will-change: transform; }
 .settings .setrow b { min-width: 230px; }
 .calm *, .calm *::before, .calm *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 .lesson .question, .lesson .option, .mresult .mtext { font-size: calc(1em * var(--text-scale, 1)); }
+.scenem { background: linear-gradient(180deg, #1a1420, #0b080d); }
+.scenem .ssprite { position: absolute; right: 40px; bottom: 0; height: 640px; pointer-events: none; opacity: .95; }
+.scenem .smeters { position: absolute; top: 16px; left: 22px; display: flex; gap: 12px; }
+.scenem .smeter { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px; padding: 6px 14px; font-size: 15px; }
+.scenem .smeter b { margin-left: 8px; color: var(--gold, #d4a648); font-size: 18px; }
+.scenem .sprog { position: absolute; top: 20px; right: 24px; }
+.scenem .stext { position: absolute; left: 60px; right: 420px; top: 90px; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; padding: 26px 30px 20px; font-size: calc(21px * var(--text-scale, 1)); line-height: 1.55; }
+.scenem .stext .name { position: absolute; left: 22px; top: -16px; background: linear-gradient(180deg, #e2c06a, #b58f3a); color: #20160a; font-weight: 800; padding: 2px 14px; border-radius: 8px; font-size: 17px; }
+.scenem .stext.narration { font-style: italic; }
+.scenem .spicked { color: var(--ink-dim); font-style: italic; margin-bottom: 10px; }
+.scenem .sfx { margin-top: 12px; font-size: 16px; color: var(--gold, #d4a648); }
+.scenem .sopts { position: absolute; left: 60px; right: 420px; bottom: 40px; display: flex; flex-direction: column; gap: 10px; }
+.scenem .sopts .option { text-align: left; font-size: calc(18px * var(--text-scale, 1)); }
+.scenem .snext { position: absolute; left: 60px; bottom: 40px; }
+.scenem .sstop { position: absolute; right: 24px; bottom: 16px; }
+.scenem .stimer { position: absolute; top: 56px; right: 24px; font-size: 22px; color: #ff9a7a; }

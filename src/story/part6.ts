@@ -12,7 +12,7 @@ export const P6C1: Chapter = {
   id: 'p6c1', part: 6, no: 1,
   title: { en: 'The Ledger', ko: '장부' },
   lessons: ['ledger_basics'],
-  mission: { en: 'Read the Silver Lantern’s books: 10 questions on drop, win, hold and gaming tax, 8 to pass.', ko: '실버 랜턴 장부 읽기: 드롭, 윈, 홀드, 게이밍 세금 10문제, 8개 이상.' },
+  mission: { en: 'The call with Desert Mutual: explain drop, win and cash flow to the loan officer, find the money in the ledger, and keep the note out of Meridian’s hands.', ko: '디저트 뮤추얼과의 통화: 대출 담당에게 드롭, 윈, 현금 흐름을 설명하고, 장부에서 돈을 찾고, 채권이 메리디안에 넘어가지 않게 한다.' },
   lines: [
     { who: 'narr', bg: 'lantern_exterior',
       en: 'Fremont Street, two in the morning. The silver lantern over the door still turns, but three of its bulbs are out, and nobody has had the money to climb up and change them.',
@@ -148,7 +148,7 @@ export const P6C4: Chapter = {
   id: 'p6c4', part: 6, no: 4,
   title: { en: 'The Eye in the Sky', ko: '하늘의 눈' },
   lessons: ['surveillance_rules'],
-  mission: { en: 'A shift in the surveillance room: 10 calls on coverage, malfunctions and what to report, 8 to pass.', ko: '감시실 근무: 감시 범위, 고장, 보고할 것에 관한 판단 10개, 8개 이상.' },
+  mission: { en: 'The night the camera is dark: decide when to report, how to cover table three on a Friday, and what gets paid for first.', ko: '카메라가 꺼진 밤: 언제 신고할지, 금요일 3번 테이블을 어떻게 감시할지, 무엇부터 돈을 쓸지 정한다.' },
   lines: [
     { who: 'narr', bg: 'surveillance_room',
       en: 'Upstairs, behind the door with no sign. Thirty-two screens. Joy Nakamura, three days a week since the cuts, and a coffee that has gone cold twice.',
@@ -265,7 +265,7 @@ export const P6C7: Chapter = {
   id: 'p6c7', part: 6, no: 7,
   title: { en: 'The Hearing', ko: '청문회' },
   lessons: ['regulators'],
-  mission: { en: 'Answer the Commission: 8 questions on what went wrong and how it is fixed, 7 to pass.', ko: '커미션에 답하기: 무엇이 잘못됐고 어떻게 고쳤는지 8문제, 7개 이상.' },
+  mission: { en: 'Face the Commission, then your father on the steps outside. What you say decides how the item ends.', ko: '위원회 앞에 서고, 이어서 밖 계단의 아버지 앞에 선다. 무슨 말을 하느냐가 안건의 끝을 정한다.' },
   lines: [
     { who: 'narr', bg: 'hearing_room', cg: 'CG-044',
       en: 'The Nevada Gaming Commission’s monthly meeting. Five commissioners at a long curved desk. Item fourteen on the agenda: Nevada Gaming Control Board versus Castellano Gaming, doing business as the Silver Lantern.',

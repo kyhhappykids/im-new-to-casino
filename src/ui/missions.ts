@@ -38,6 +38,8 @@ import { CHAPTERS, NAMES } from '../story';
 import { SPEAKER_NUM } from './speakers';
 import { answerFx, missionFx } from './juice';
 import { CODAS } from './codas';
+import { setFlag } from './flags';
+import { SCENES } from './scenedefs';
 
 const T = (en: string, ko: string): L => ({ en, ko });
 const kd = (n: number) => (n < 0 ? '−' : '') + '$' + Math.round(Math.abs(n) / 1000).toLocaleString('en-US') + 'k';
@@ -390,12 +392,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       },
     });
   },
-  p5c7: (stage, back) => quizMission(stage, back, 'p5c7', () => {
-    const r = new Xoshiro128(cryptoSeed()); return makeTest(VIP_HOSTING, () => r.next()).slice(0, 6).concat([
-      { q: T('Mr. Lau arrives. Wei bows slightly. You…', '라우 선생님 도착. 웨이가 살짝 고개를 숙인다. 당신은?'), choices: [T('Bow a little, and let him speak first', '살짝 고개 숙이고 먼저 말씀하시게 한다'), T('Hand him a business card with one hand and start talking', '한 손으로 명함을 건네며 말을 시작한다'), T('Point to the salon with chopsticks', '젓가락으로 살롱을 가리킨다')], answer: 0, why: T('Wei’s rule: the guest speaks first.', '웨이의 규칙: 손님이 먼저 말한다.') },
-      { q: T('Which floor will Mr. Lau’s suite never be on?', '라우 선생님의 스위트가 절대 없을 층은?'), choices: [T('The 44th: the hotel skips it', '44층: 호텔에 없다'), T('The 8th', '8층'), T('The 28th', '28층')], answer: 0, why: T('Four sounds like death.', '4는 죽음과 소리가 같다.') },
-    ]);
-  }, { pass: 7, title: T('New Year prep · {n} / {t}', '설맞이 준비 · {n} / {t}') }),
+  p5c7: (stage, back) => sceneMission(stage, back, 'p5c7', SCENES.p5c7),
   p5c8: (stage, back) => drillMission(stage, back, 'p5c8', [SALON_PAY], { count: 12, mistakes: 1, seconds: 12, title: T('Squeeze salon · {n} / {t}', '스퀴즈 살롱 · {n} / {t}') }),
   // 45장: $200, 판당 $25 뱅커, 20판
   p5c9: (stage, back) => {
@@ -416,7 +413,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     });
   },
   // ---- 6부
-  p6c1: (stage, back) => quizMission(stage, back, 'p6c1', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(LEDGER, () => r.next()).slice(0, 6); }, { pass: 5, title: T('The ledger · {n} / {t}', '장부 · {n} / {t}') }),
+  p6c1: (stage, back) => sceneMission(stage, back, 'p6c1', SCENES.p6c1),
   p6c2: (stage, back) => drillMission(stage, back, 'p6c2', [HOLD_EDGE], { count: 12, mistakes: 1, seconds: 25, title: T('Edge or hold · {n} / {t}', '엣지인가 홀드인가 · {n} / {t}'),
     win: T('{t} answers, {w} mistake(s). Edge is the price; hold is what this month happened to keep.', '답 {t}개, 실수 {w}개. 엣지는 가격, 홀드는 이번 달에 우연히 남은 몫이다.'), lose: T('{w} mistake(s). Allowed: {m}. Edge is on the bet; hold is win ÷ drop.', '실수 {w}개. 허용: {m}개. 엣지는 베팅에 붙고, 홀드는 윈 ÷ 드롭이다.') }),
   // 48장: 프리야의 모델로 3:2와 6:5를 1년씩 돌려 비교
@@ -440,12 +437,12 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       onExit: back,
     });
   },
-  p6c4: (stage, back) => quizMission(stage, back, 'p6c4', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SURVEILLANCE, () => r.next()).slice(0, 6); }, { pass: 5, title: T('Surveillance shift · {n} / {t}', '감시실 근무 · {n} / {t}') }),
+  p6c4: (stage, back) => sceneMission(stage, back, 'p6c4', SCENES.p6c4),
   p6c5: (stage, back) => drillMission(stage, back, 'p6c5', [PAST_POST], { count: 12, mistakes: 1, seconds: 20, title: T('Review the clips · {n} / {t}', '영상 검토 · {n} / {t}'),
     win: T('{t} clips, {w} mistake(s). Joy wants you on Thursdays.', '영상 {t}개, 실수 {w}개. 조이가 목요일마다 와 달란다.'), lose: T('{w} mistake(s). Allowed: {m}. Watch the dolly: anything placed after it goes down is a past post.', '실수 {w}개. 허용: {m}개. 돌리를 보자. 그게 내려간 뒤에 놓인 것은 패스트 포스트다.') }),
   p6c6: (stage, back) => drillMission(stage, back, 'p6c6', [CASH_REPORTING], { count: 12, mistakes: 1, seconds: 25, title: T('Audit with Helen · {n} / {t}', '헬렌과 감사 · {n} / {t}'),
     win: T('{t} entries, {w} mistake(s). Helen closes the folder.', '항목 {t}개, 실수 {w}개. 헬렌이 서류철을 덮는다.'), lose: T('{w} mistake(s). Allowed: {m}. Cash in and cash out add up separately, per gaming day, over $10,000.', '실수 {w}개. 허용: {m}개. 들어온 현금과 나간 현금은 게이밍 데이마다 따로 합산, $10,000 초과.') }),
-  p6c7: (stage, back) => quizMission(stage, back, 'p6c7', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(REGULATORS, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Before the Commission · {n} / {t}', '커미션 앞에서 · {n} / {t}') }),
+  p6c7: (stage, back) => sceneMission(stage, back, 'p6c7', SCENES.p6c7),
   // 53장: 예산 안에서 재개장 계획. 청문회 약속(케이지 감독관, 외부 감사, 감시 상근)과 명판 약속(3:2, 가격 표시)을 지키고, 예상 비율 1.25 이상
   p6c8: (stage, back) => {
     const budget = 90000; let ended = false;
@@ -476,8 +473,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     });
   },
   // 54장: 13주 운영. 비율 1.25 이상, 준법 지적 없음, 명판 약속 유지
-  p7c1: (stage, back) => drillMission(stage, back, 'p7c1', [COMPS_THEO], { count: 10, mistakes: 1, seconds: 40, title: T('What is a player worth · {n} / {t}', '손님의 값 · {n} / {t}'),
-    win: T('{t} calculations, {w} mistake(s). You can read a comp the way the house does.', '계산 {t}개, 실수 {w}개. 이제 콤프를 하우스처럼 읽을 수 있다.'), lose: T('{w} mistake(s). Allowed: {m}. Bet × hands an hour × hours × edge, in that order.', '실수 {w}개. 허용: {m}개. 베팅 × 시간당 판 수 × 시간 × 엣지, 이 순서로.') }),
+  p7c1: (stage, back) => sceneMission(stage, back, 'p7c1', SCENES.p7c1),
   p7c2: (stage, back) => tableQuiz(stage, back, 'p7c2', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(HOST_PAY, () => r.next()).slice(0, 6); }, { every: 2, miss: 1,
     brief: T('Mission: Victor walks you to a $25 game at the Aurelian and talks hosting between hands. Answer like the host you would want.', '미션: 빅터가 $25 테이블로 데려가 판 사이마다 호스트 일을 말한다. 내가 원할 호스트처럼 답한다.'),
     win: T('{t} questions, {x} wrong, and you never lost track of your own hand. Victor, almost impressed: “You would make a dangerous host.”', '질문 {t}개, 틀림 {x}개, 그리고 내 패도 놓치지 않았다. 빅터가 조금 감탄한다: “위험한 호스트가 되겠군요.”') , venue: AUR_BJ, cash: 1000 }),
@@ -530,14 +526,13 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     win: T('{t} last hands, {w} mistake(s). Bet for the seat, not the hand.', '마지막 판 {t}개, 실수 {w}개. 판이 아니라 자리를 위해 걸었다.'), lose: T('{w} mistake(s). Allowed: {m}. Check both-win and both-lose first; they happen most.', '실수 {w}개. 허용: {m}개. 둘 다 이김, 둘 다 짐부터 본다. 그게 가장 자주 일어난다.') }),
   p7c9: (stage, back) => tourneyMission(stage, back, 'p7c9', true),
   // ---- 8부
-  p8c1: (stage, back) => quizMission(stage, back, 'p8c1', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(RG_PROGRAMS, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Walking the floor with Joy · {n} / {t}', '조이와 플로어 돌기 · {n} / {t}') }),
-  p8c2: (stage, back) => drillMission(stage, back, 'p8c2', [GAME_COST], { count: 10, mistakes: 1, seconds: 40, title: T('What does it cost? · {n} / {t}', '얼마예요? · {n} / {t}'),
-    win: T('{t} prices, {w} mistake(s). The man in the fishing hat would be proud.', '가격 {t}개, 실수 {w}개. 낚시 모자 아저씨가 뿌듯해할 것이다.'), lose: T('{w} mistake(s). Allowed: {m}. Bet × decisions an hour × edge.', '실수 {w}개. 허용: {m}개. 베팅 × 시간당 횟수 × 엣지.') }),
+  p8c1: (stage, back) => sceneMission(stage, back, 'p8c1', SCENES.p8c1),
+  p8c2: (stage, back) => sceneMission(stage, back, 'p8c2', SCENES.p8c2),
   p8c3: (stage, back) => quizMission(stage, back, 'p8c3', () => finalExam(), { pass: 16, title: T('Final exam · {n} / {t}', '기말시험 · {n} / {t}') }),
   p8c4: (stage, back) => drillMission(stage, back, 'p8c4', [GAMBLERS_RUIN], { count: 10, mistakes: 2, seconds: 45, title: T('Before Alex plays · {n} / {t}', '알렉스가 치기 전에 · {n} / {t}'),
     win: T('{t} answers, {w} mistake(s). Alex picks three hours with you.', '답 {t}개, 실수 {w}개. 알렉스는 너와의 세 시간을 고른다.'), lose: T('{w} mistake(s). Allowed: {m}. More bets give the edge more chances.', '실수 {w}개. 허용: {m}개. 베팅이 많을수록 엣지의 기회가 많다.') }),
   p8c5: (stage, back) => tourneyMission(stage, back, 'p8c5', true, true),
-  p8c6: (stage, back) => quizMission(stage, back, 'p8c6', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(NV_LICENSING, () => r.next()).slice(0, 8); }, { pass: 7, title: T('From application to license · {n} / {t}', '신청에서 라이선스까지 · {n} / {t}') }),
+  p8c6: (stage, back) => sceneMission(stage, back, 'p8c6', SCENES.p8c6),
   p8c7: (stage, back) => {
     // 냅킨은 내가 쓴다: 손실 한도와 이익 한도. 한도에 닿으면 일어선다. 한도를 넘어 한 판이라도 더 치면 실패
     const napkin = (go: (loss: number, win: number) => void) => {
@@ -1035,6 +1030,62 @@ function tableQuiz(stage: HTMLElement, back: () => void, id: string, make: () =>
 function shuffleChoices(q: Question, r: () => number): Question {
   const idx = q.choices.map((_, i) => i).sort(() => r() - 0.5);
   return { ...q, choices: idx.map(i => q.choices[i]), answer: idx.indexOf(q.answer) };
+}
+
+// ---------------------------------------------------------------- 장면 미션: 압박 속 선택, 결과가 계기판에 쌓인다 (퀴즈 대신)
+export interface SceneOpt { label: L; fx: Record<string, number>; reply: L; who?: string; flag?: [string, string | number]; foul?: L }
+export interface SceneBeat { who: string; text: L; seconds?: number; options: SceneOpt[] }
+export interface SceneDef { meters: { key: string; label: L; start: number }[]; beats: SceneBeat[]; judge(m: Record<string, number>): { ok: boolean; text: L } }
+function sceneMission(stage: HTMLElement, back: () => void, id: string, def: SceneDef) {
+  const A = ART as Record<string, string>;
+  const m: Record<string, number> = Object.fromEntries(def.meters.map(x => [x.key, x.start]));
+  let k = 0, timer = 0;
+  const retry = () => sceneMission(stage, back, id, def);
+  const nameOf = (who: string) => who === 'narr' ? '' : tr((NAMES as Record<string, L>)[who] ?? { en: who, ko: who });
+  function frame(who: string, face = 'neutral') {
+    stage.innerHTML = '';
+    const s = el('div', 'screen scenem'); stage.append(s);
+    const bg = scene?.bg ? A['BG-' + scene.bg] : '';
+    if (bg) { s.style.backgroundImage = `linear-gradient(rgba(16,8,16,.45), rgba(16,8,16,.8)), url(${bg})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; }
+    const num = SPEAKER_NUM[who];
+    if (num) { const src = A[`${num}-A-${face}`] ?? A[`${num}-A-neutral`]; if (src) { const img = el('img', 'ssprite') as HTMLImageElement; img.src = src; img.onerror = () => img.remove(); s.append(img); } }
+    const bar = el('div', 'smeters');
+    for (const x of def.meters) { const v = m[x.key]; const c = el('div', 'smeter'); c.append(el('span', '', tr(x.label)), el('b', '', String(Math.round(v)))); bar.append(c); }
+    s.append(bar, el('div', 'proto sprog', f(T('Scene {n} / {t}', '장면 {n} / {t}'), { n: Math.min(k + 1, def.beats.length), t: def.beats.length })));
+    return s;
+  }
+  function show() {
+    clearInterval(timer);
+    if (k >= def.beats.length) { const j = def.judge(m); if (j.ok) complete(id); result(stage, j.ok, j.text, back, retry); return; }
+    const b = def.beats[k]; const s = frame(b.who);
+    const box = el('div', 'textbox stext' + (b.who === 'narr' ? ' narration' : ''));
+    if (b.who !== 'narr') box.append(el('div', 'name', nameOf(b.who)));
+    box.append(document.createTextNode(tr(b.text))); s.append(box);
+    const opts = el('div', 'options sopts'); s.append(opts);
+    const rng = new Xoshiro128(cryptoSeed());
+    const order = b.options.map((_, i) => i).sort(() => rng.next() - 0.5);
+    let left = b.seconds ?? 0; const clock = el('div', 'stimer');
+    if (left) { clock.textContent = f(T('{s}s', '{s}초'), { s: left }); s.append(clock); timer = window.setInterval(() => { left--; clock.textContent = f(T('{s}s', '{s}초'), { s: left }); if (left <= 0) pick(b.options.length - 1); }, 1000); }
+    const pick = (i: number) => {
+      clearInterval(timer);
+      const o = b.options[i];
+      for (const [key, d] of Object.entries(o.fx)) m[key] = (m[key] ?? 0) + d;
+      if (o.flag) setFlag(o.flag[0], o.flag[1]);
+      const fx = Object.entries(o.fx).filter(([, d]) => d).map(([key, d]) => `${tr(def.meters.find(x => x.key === key)?.label ?? { en: key, ko: key })} ${d > 0 ? '+' : ''}${d}`).join(' · ');
+      sfx(Object.values(o.fx).reduce((a, d) => a + d, 0) >= 0 ? 'chip_bet' : 'lose_soft', 0.5);
+      if (o.foul) { result(stage, false, o.foul, back, retry); return; }
+      const s2 = frame(o.who ?? b.who, Object.values(o.fx).reduce((a, d) => a + d, 0) >= 0 ? 'smile' : 'serious');
+      const rb = el('div', 'textbox stext'); const w = o.who ?? b.who;
+      if (w !== 'narr') rb.append(el('div', 'name', nameOf(w)));
+      rb.append(el('div', 'spicked', '“' + tr(o.label).replace(/^“|”$/g, '') + '”'), document.createTextNode(tr(o.reply)));
+      if (fx) rb.append(el('div', 'sfx', fx));
+      s2.append(rb);
+      const nb = el('button', 'btn gold snext', tr(k + 1 < def.beats.length ? T('Next', '다음') : T('See how it went', '결과 보기'))); nb.onclick = () => { k++; show(); }; s2.append(nb);
+    };
+    for (const i of order) { const bt = el('button', 'btn option', tr(b.options[i].label)); bt.onclick = () => pick(i); opts.append(bt); }
+    const stop = el('button', 'btn small sstop', tr(T('Stop', '그만하기'))); stop.onclick = () => { clearInterval(timer); back(); }; s.append(stop);
+  }
+  show();
 }
 
 // ---------------------------------------------------------------- 지급 연습: 레슨 생성기 문제를 시간 제한 안에

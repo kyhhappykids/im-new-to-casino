@@ -244,7 +244,7 @@ export const P5C7: Chapter = {
   id: 'p5c7', part: 5, no: 7,
   title: { en: 'Red Lanterns', ko: '붉은 등' },
   lessons: ['vip_hosting'],
-  mission: { en: 'Prepare the salon for New Year: 8 hospitality and rebate questions, 7 to pass.', ko: '설맞이 살롱 준비: 환대와 손실 할인 문제 8개, 7개 이상.' },
+  mission: { en: 'Host Mr. Lau’s New Year evening with Wei: the greeting, the rival offer, the squeeze and the red envelope. Keep his trust without giving the salon away.', ko: '웨이와 함께 라우 선생님의 설날 밤을 맞는다: 인사, 경쟁사의 제안, 스퀴즈, 붉은 봉투. 살롱을 내주지 않고 그의 신뢰를 지킨다.' },
   lines: [
     { who: 'narr', bg: 'palazzo_lobby', cg: 'CG-038', sfx: 'crowd_cheer',
       en: 'Lunar New Year. Two thousand red lanterns over the lobby, a lion dance at the door, oranges in silver bowls, and not a single room on the forty-fourth floor, because there is no forty-fourth floor.',

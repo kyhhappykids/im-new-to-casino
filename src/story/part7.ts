@@ -16,7 +16,7 @@ export const P7C1: Chapter = {
   id: 'p7c1', part: 7, no: 1,
   title: { en: 'Comped', ko: '콤프' },
   lessons: ['comps_theo'],
-  mission: { en: 'Work out what the house thinks a player is worth: 10 theoretical-loss and comp calculations, at most one mistake.', ko: '하우스가 손님을 얼마로 보는지 계산하기: 이론 손실과 콤프 계산 10개, 실수 1개 이하.' },
+  mission: { en: 'Dinner in the Gilded Room: price Richard’s and Victor’s offers in theo before you answer, and leave without a line or money on deposit.', ko: '길디드 룸의 저녁: 대답하기 전에 리처드와 빅터의 제안을 띠오로 값매기고, 라인도 예치금도 없이 나온다.' },
   lines: [
     { who: 'narr', bg: 'aurelian_entrance',
       en: 'The Aurelian, eight o’clock on a Tuesday. The orchids are the same. The river through the lobby is the same. Lottie has not walked through these doors since the night she turned twenty-one.',
