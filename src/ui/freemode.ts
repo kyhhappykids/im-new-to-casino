@@ -227,6 +227,19 @@ const TRIP_MONEY = 300;
 /** 입장 문턱: 40배 규칙이 켜져 있으면 ruleUnit × 40, 꺼져 있으면 한 판 */
 export function threshold(r: { unit: number; ruleUnit: number }, rule40: boolean) { return rule40 ? r.ruleUnit * 40 : r.unit; }
 
+/** 6부 운영을 끝냈으면, 자유 모드의 실버 랜턴은 플레이어가 세운 계획대로: 오즈 한도, 비디오 포커 배당표, 모든 방의 가격 명판 */
+function lanternRooms(base: Room[]): Room[] {
+  if (!(loadProgress().missions ?? []).includes('p6c9')) return base;
+  let plan: { crapsOdds?: string; vp?: string; priceTags?: boolean } | null = null;
+  try { plan = JSON.parse(storage.getItem('lantern_plan') ?? 'null'); } catch { plan = null; }
+  if (!plan) return base;
+  const plate = (r: Room): Room => (plan!.priceTags ? { ...r, rules: { en: `${r.rules.en} · price plate: ${(r.edge * 100).toFixed(2)}%`, ko: `${r.rules.ko} · 가격 명판: ${(r.edge * 100).toFixed(2)}%` } } : r);
+  return base.map(r => {
+    if (r.name.en === 'Craps' && plan!.crapsOdds === '10x') return plate({ ...r, edge: 0.0141, rules: T('10x odds · your plan', '10배 오즈 · 내 계획'), launch: (s2, w, b) => void crapsScreen(s2, w, b, { ...GOLDEN_SPUR_CRAPS, svg: SILVER_LANTERN_CRAPS.svg, header: 'SILVER LANTERN · CRAPS $5 · 10x ODDS (LOTTIE’S PLAN)', min: 5 }) });
+    if (r.name.en === 'Bar video poker' && plan!.vp === '8/5') return plate({ ...r, edge: 0.027, rules: T('Jacks or Better 8/5 · 25¢ · your plan', '잭스 오어 베터 8/5 · 25센트 · 내 계획'), launch: (s2, w, b) => void videoPokerScreen(s2, w, b, { ...SILVER_LANTERN_VP, paytable: AURELIAN_VP.paytable, edge: 0.027, header: 'SILVER LANTERN BAR · JACKS OR BETTER 8/5 · 25¢' }) });
+    return plate(r);
+  });
+}
 export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: string) {
   const st = load();
   if (!st.started) { startScreen(stage, st, onBack); return; }
@@ -275,7 +288,7 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
     card.append(el('div', 'area', tr(openCasino.area)), el('h3', '', tr(openCasino.name)), el('div', 'blurb', tr(openCasino.blurb)),
       el('div', 'postcards wide', f(UI.pcList, { a: vv?.s ? '✉' : '·', b: (vv?.m ?? 0) >= 30 ? '✉' : '·', c: vv?.up ? '✉' : '·', m: money(POSTCARD_PRIZE) })));
     const rooms = el('div', 'roomgrid'); card.append(rooms);
-    for (const r of openCasino.rooms) {
+    for (const r of openCasino.id === 'silver_lantern' ? lanternRooms(openCasino.rooms) : openCasino.rooms) {
       const need = threshold(r, st.rule40);
       const tierOk = (r.tier ?? 0) <= tier; const partOk = (r.part ?? 0) <= storyPart();
       const ok = st.cash >= need && tierOk && partOk;
