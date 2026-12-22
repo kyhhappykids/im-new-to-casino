@@ -542,7 +542,8 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     p.append(el('hr'));
     const row = el('div', 'row');
     row.append(btn(t('cashOut'), 'gold', () => { wallet.cash += rail; rail = 0; sfx('bill_count'); m.remove(); logSession({ theo, comp: theo * COMP_RATE, minutes: hours * 60, result: stats.result, handle: stats.handle }); onExit(); }));
-    row.append(btn(t('again'), '', () => { m.remove(); draw(); }));
+    // 정해진 판 수가 끝난 장면(프롤로그)에서는 테이블로 돌아가지 않는다
+    if (!(H.endAfter && stats.rounds >= H.endAfter)) row.append(btn(t('again'), '', () => { m.remove(); draw(); }));
     p.append(row); m.append(p); ui.append(m);
   }
 

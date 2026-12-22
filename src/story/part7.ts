@@ -78,7 +78,7 @@ export const P7C2: Chapter = {
   id: 'p7c2', part: 7, no: 2,
   title: { en: 'The Host', ko: '호스트' },
   lessons: ['host_pay'],
-  mission: { en: 'Think like a host: 8 questions on how hosts are paid and what comps really cost, 7 to pass.', ko: '호스트처럼 생각하기: 호스트가 어떻게 돈을 받고 콤프가 실제로 얼마인지 8문제, 7개 이상.' },
+  mission: { en: 'Think like a host at a live $25 table: Victor asks 6 questions between hands on how hosts are paid and what comps cost. At most 1 wrong answer and 2 basic-strategy mistakes.', ko: '실제 $25 테이블에서 호스트처럼 생각하기: 빅터가 판 사이마다 호스트 급여와 콤프 비용에 관해 6문제를 묻는다. 틀린 답 1개, 기본 전략 실수 2개까지.' },
   lines: [
     { who: 'narr', bg: 'host_lounge',
       en: 'The next afternoon. The VIP host lounge is a quiet room of leather chairs and a single long desk. Victor has a corner of it, and a framed photo of himself with a boxer.',
@@ -181,7 +181,7 @@ export const P7C4: Chapter = {
   id: 'p7c4', part: 7, no: 4,
   title: { en: 'Credit Line', ko: '크레딧 라인' },
   lessons: ['casino_credit'],
-  mission: { en: 'Read the credit file: 8 questions on applications, markers, repayment and what happens when a marker is not paid, 7 to pass.', ko: '크레딧 서류 읽기: 신청, 마커, 상환, 마커를 갚지 않으면 생기는 일에 관한 8문제, 7개 이상.' },
+  mission: { en: 'The credit file on the rail: play a $25 table while answering 6 questions on applications, markers and repayment. At most 1 wrong answer and 2 basic-strategy mistakes.', ko: '레일 위의 크레딧 서류: $25 테이블을 치면서 신청, 마커, 상환에 관한 6문제에 답한다. 틀린 답 1개, 기본 전략 실수 2개까지.' },
   lines: [
     { who: 'narr', bg: 'credit_office',
       en: 'The casino credit office is behind the cage, a small bright room with a printer and a framed copy of the Aurelian’s credit policy that nobody reads.',
@@ -345,7 +345,7 @@ export const P7C7: Chapter = {
   id: 'p7c7', part: 7, no: 7,
   title: { en: 'Sydney', ko: '시드니' },
   lessons: ['backoff_rules'],
-  mission: { en: 'Legal, banned or a felony? 8 questions on counting, back-offs, trespass and devices in Nevada and New Jersey, 7 to pass.', ko: '합법, 퇴출, 아니면 중죄? 네바다와 뉴저지의 카운팅, 퇴출, 무단침입, 기기에 관한 8문제, 7개 이상.' },
+  mission: { en: 'Legal, banned or a felony? Play a $25 table with the floor watching and sort 6 situations on counting, back-offs, trespass and devices. At most 1 wrong answer and 2 basic-strategy mistakes.', ko: '합법, 퇴출, 아니면 중죄? 플로어가 지켜보는 $25 테이블에서 카운팅, 퇴출, 무단침입, 기기에 관한 6가지 상황을 가른다. 틀린 답 1개, 기본 전략 실수 2개까지.' },
   lines: [
     { who: 'narr', bg: 'aurelian_terrace',
       en: 'The next morning Elliot texts a photo of a waffle and a single sentence: Not my first. Lottie meets him on the terrace above the pool.',

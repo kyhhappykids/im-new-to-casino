@@ -38,7 +38,7 @@ interface Room {
 /** part: 스토리에서 그 부에 닿아야 지도에 열린다 */
 interface Casino { id: string; part: number; name: L; area: L; blurb: L; rooms: Room[]; }
 
-const AUR_BJ: BjVenue = { svg: 'blackjack_aurelian', header: 'THE AURELIAN · BLACKJACK $25–$5,000 · 6D H17 DAS 3:2', rules: { ...LANTERN_RULES, hitSoft17: true }, min: 25, max: 5000, edge: 0.0062, ratedEdge: 0.02, compRate: 0.3, buyins: [500, 1000, 2000], house: { en: 'The Aurelian', ko: '아우렐리안' } };
+export const AUR_BJ: BjVenue = { svg: 'blackjack_aurelian', header: 'THE AURELIAN · BLACKJACK $25–$5,000 · 6D H17 DAS 3:2', rules: { ...LANTERN_RULES, hitSoft17: true }, min: 25, max: 5000, edge: 0.0062, ratedEdge: 0.02, compRate: 0.3, buyins: [500, 1000, 2000], house: { en: 'The Aurelian', ko: '아우렐리안' } };
 const AUR_PARTY: BjVenue = { svg: 'blackjack_aurelian_party', header: 'THE AURELIAN · PARTY PIT $15–$1,000 · 6D H17 6:5', rules: SIX_FIVE_RULES, min: 15, max: 1000, edge: 0.0203, ratedEdge: 0.025, compRate: 0.3, buyins: [300, 600, 1000], house: { en: 'The Aurelian', ko: '아우렐리안' } };
 const COPPER_BJ: BjVenue = { svg: 'blackjack_fremont_shop', header: 'COPPER CORNER · BLACKJACK $1–$25 · 6D H17 6:5', rules: SIX_FIVE_RULES, min: 1, max: 25, edge: 0.0203, ratedEdge: 0.025, compRate: 0.25, buyins: [40, 100, 200], house: { en: 'Copper Corner', ko: '코퍼 코너' } };
 const AUR_ROULETTE: RouletteVenue = { svg: 'roulette_triple_aurelian', wheel: 'triple', header: 'THE AURELIAN · ROULETTE 0/00/000 · $15 MIN', min: 15, maxStraight: 200, maxOutside: 5000, ratedEdge: 0.0769, compRate: 0.3, buyins: [600, 1000, 2000] };

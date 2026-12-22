@@ -83,11 +83,14 @@ export function button(label: string, cls: string, on: () => void, enabled = tru
 }
 
 /** 바이인: 니나의 40배 규칙을 보여 주고 금액을 고르게 한다 */
+/** 미션이 직접 정한 바이인 규칙 (예: 냅킨). 있으면 40배 안내 대신 이 문장을 보인다 */
+let buyinNote: L | null = null;
+export function setBuyinNote(n: L | null) { buyinNote = n; }
 export function buyin(ui: HTMLElement, min: number, wallet: { cash: number }, options: number[], say: (s: string, ms?: number) => void): Promise<number> {
   return new Promise(resolve => {
     const need = min * 40;
     const m = el('div', 'modal'); const p = el('div', 'panel');
-    p.append(el('h3', '', t('buyinTitle')), el('p', '', t('buyinBody')), el('p', '', t('buyinRule', { min: money(min), need: money(need) })), el('p', '', t('buyinWallet', { wallet: money(wallet.cash) })));
+    p.append(el('h3', '', t('buyinTitle')), el('p', '', t('buyinBody')), el('p', '', buyinNote ? tr(buyinNote) : t('buyinRule', { min: money(min), need: money(need) })), el('p', '', t('buyinWallet', { wallet: money(wallet.cash) })));
     const row = el('div', 'row');
     // 지갑이 가장 작은 바이인보다 적으면 가진 돈 전부를 고를 수 있게 한다 (40배 규칙을 끈 경우)
     const all = Math.floor(wallet.cash);

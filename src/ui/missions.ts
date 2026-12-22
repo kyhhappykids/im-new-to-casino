@@ -4,7 +4,7 @@ import { Xoshiro128, cryptoSeed } from '../core/rng';
 import { BJ_LESSONS } from '../lessons/blackjack';
 import { makeTest } from '../lessons';
 import type { Question } from '../lessons';
-import { blackjackScreen, BjHooks, SILVER_LANTERN_BJ } from './blackjack';
+import { blackjackScreen, BjHooks, BjVenue, SILVER_LANTERN_BJ } from './blackjack';
 import { crapsScreen, CrapsHooks, GOLDEN_SPUR_CRAPS, SILVER_LANTERN_CRAPS, CrapsVenue } from './craps';
 import { CRAPS_COME_PLACE, CRAPS_CREW, CRAPS_ODDS, ROULETTE_BETS } from '../lessons/tables';
 import type { BetKind } from '../games/craps';
@@ -31,8 +31,8 @@ import { lang, money } from './i18n';
 import { makeCard } from '../core/cards';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
-import { coachMode, L, tr } from './tablekit';
-import { addFreeCash, freeSavings } from './freemode';
+import { coachMode, L, setBuyinNote, tr } from './tablekit';
+import { addFreeCash, AUR_BJ, freeSavings } from './freemode';
 import ART from '../story/art_manifest.json';
 import { CHAPTERS, NAMES } from '../story';
 import { SPEAKER_NUM } from './speakers';
@@ -102,18 +102,18 @@ function dress(s: HTMLElement, face = 'neutral') {
   const tag = el('div', 'qwho', tr(scene.name)); s.prepend(tag);
 }
 export function startMission(stage: HTMLElement, chapterId: string, back: () => void) {
-  coachMode.after = true; scene = sceneOf(chapterId); curChapter = chapterId; temptPending = false;
-  RUNNERS[chapterId]?.(stage, () => { coachMode.after = false; back(); });
+  coachMode.after = true; scene = sceneOf(chapterId); curChapter = chapterId; temptPending = false; setBuyinNote(null);
+  RUNNERS[chapterId]?.(stage, () => { coachMode.after = false; setBuyinNote(null); back(); });
 }
 
 // ---------------------------------------------------------------- 블랙잭 미션들
-function bjMission(stage: HTMLElement, back: () => void, id: string, hooks: (finish: (ok: boolean, text: Txt) => void) => BjHooks) {
-  const wallet = { cash: 200 };
+function bjMission(stage: HTMLElement, back: () => void, id: string, hooks: (finish: (ok: boolean, text: Txt) => void) => BjHooks & { leave?(): { ok: boolean; text: Txt } | null }, venue: BjVenue = SILVER_LANTERN_BJ, cash = 200) {
+  const wallet = { cash };
   let ended = false;
-  const retry = () => bjMission(stage, back, id, hooks);
+  const retry = () => bjMission(stage, back, id, hooks, venue, cash);
   const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete(id); result(stage, ok, text, back, retry); };
   const h = hooks(finish);
-  void blackjackScreen(stage, wallet, () => { if (!ended) finish(false, T('You left the table before finishing.', '끝내기 전에 일어섰다.')); }, { ...SILVER_LANTERN_BJ, buyins: [200] }, h);
+  void blackjackScreen(stage, wallet, () => { if (ended) return; const l = h.leave?.(); if (l) finish(l.ok, l.text); else finish(false, T('You left the table before finishing.', '끝내기 전에 일어섰다.')); }, { ...venue, buyins: [cash] }, h);
 }
 
 const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = {
@@ -479,13 +479,13 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p7c1: (stage, back) => drillMission(stage, back, 'p7c1', [COMPS_THEO], { count: 10, mistakes: 1, seconds: 40, title: T('What is a player worth · {n} / {t}', '손님의 값 · {n} / {t}'),
     win: T('{t} calculations, {w} mistake(s). You can read a comp the way the house does.', '계산 {t}개, 실수 {w}개. 이제 콤프를 하우스처럼 읽을 수 있다.'), lose: T('{w} mistake(s). Allowed: {m}. Bet × hands an hour × hours × edge, in that order.', '실수 {w}개. 허용: {m}개. 베팅 × 시간당 판 수 × 시간 × 엣지, 이 순서로.') }),
   p7c2: (stage, back) => tableQuiz(stage, back, 'p7c2', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(HOST_PAY, () => r.next()).slice(0, 6); }, { every: 2, miss: 1,
-    brief: T('Mission: Victor walks you to a $25 game and talks hosting between hands. Answer like the host you would want.', '미션: 빅터가 $25 테이블로 데려가 판 사이마다 호스트 일을 말한다. 내가 원할 호스트처럼 답한다.'),
-    win: T('{t} questions, {x} wrong, and you never lost track of your own hand. Victor, almost impressed: “You would make a dangerous host.”', '질문 {t}개, 틀림 {x}개, 그리고 내 패도 놓치지 않았다. 빅터가 조금 감탄한다: “위험한 호스트가 되겠군요.”') }),
+    brief: T('Mission: Victor walks you to a $25 game at the Aurelian and talks hosting between hands. Answer like the host you would want.', '미션: 빅터가 $25 테이블로 데려가 판 사이마다 호스트 일을 말한다. 내가 원할 호스트처럼 답한다.'),
+    win: T('{t} questions, {x} wrong, and you never lost track of your own hand. Victor, almost impressed: “You would make a dangerous host.”', '질문 {t}개, 틀림 {x}개, 그리고 내 패도 놓치지 않았다. 빅터가 조금 감탄한다: “위험한 호스트가 되겠군요.”') , venue: AUR_BJ, cash: 1000 }),
   p7c3: (stage, back) => drillMission(stage, back, 'p7c3', [RATING_SLIP], { count: 10, mistakes: 1, seconds: 45, title: T('Rating slips · {n} / {t}', '레이팅 슬립 · {n} / {t}'),
     win: T('{t} slips, {w} mistake(s). Amara would let you hold her tablet.', '슬립 {t}장, 실수 {w}개. 아마라라면 태블릿을 맡길 것이다.'), lose: T('{w} mistake(s). Allowed: {m}. Average the check-ins; buy-in is not a bet.', '실수 {w}개. 허용: {m}개. 확인한 베팅을 평균 내고, 바이인은 베팅이 아니다.') }),
   p7c4: (stage, back) => tableQuiz(stage, back, 'p7c4', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(CASINO_CREDIT, () => r.next()).slice(0, 6); }, { every: 2, miss: 1,
     brief: T('Mission: a credit application sits on the rail while you play. Every answer goes on the file.', '미션: 치는 동안 레일 위에 크레딧 신청서가 놓여 있다. 답마다 서류에 들어간다.'),
-    win: T('{t} questions, {x} wrong. The application stays unsigned, which was the right answer all along.', '질문 {t}개, 틀림 {x}개. 신청서는 서명 없이 남았다. 처음부터 그게 정답이었다.') }),
+    win: T('{t} questions, {x} wrong. The application stays unsigned, which was the right answer all along.', '질문 {t}개, 틀림 {x}개. 신청서는 서명 없이 남았다. 처음부터 그게 정답이었다.') , venue: AUR_BJ, cash: 1000 }),
   p7c5: (stage, back) => tourneyMission(stage, back, 'p7c5', false),
   // 61장: 실제 테이블에서 하이로. 세 판마다 엘리엇이 러닝 카운트를 묻는다 (다섯 번, 실수 1개까지)
   p7c6: (stage, back) => bjMission(stage, back, 'p7c6', finish => {
@@ -525,7 +525,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   }),
   p7c7: (stage, back) => tableQuiz(stage, back, 'p7c7', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(BACKOFF_RULES, () => r.next()).slice(0, 6); }, { every: 2, miss: 1,
     brief: T('Mission: the floor is watching this table. Between hands, sort what is legal, what gets you backed off and what is a felony.', '미션: 플로어가 이 테이블을 보고 있다. 판 사이마다 합법, 퇴출, 중죄를 가른다.'),
-    win: T('{t} calls, {x} wrong. You know where the lines are, and you never had to cross one to find out.', '판단 {t}개, 틀림 {x}개. 선이 어디 있는지 안다. 넘어 보지 않고도.') }),
+    win: T('{t} calls, {x} wrong. You know where the lines are, and you never had to cross one to find out.', '판단 {t}개, 틀림 {x}개. 선이 어디 있는지 안다. 넘어 보지 않고도.') , venue: AUR_BJ, cash: 1000 }),
   p7c8: (stage, back) => drillMission(stage, back, 'p7c8', [TOURNEY_ENDGAME], { count: 10, mistakes: 2, seconds: 45, title: T('Amara’s homework · {n} / {t}', '아마라의 숙제 · {n} / {t}'),
     win: T('{t} last hands, {w} mistake(s). Bet for the seat, not the hand.', '마지막 판 {t}개, 실수 {w}개. 판이 아니라 자리를 위해 걸었다.'), lose: T('{w} mistake(s). Allowed: {m}. Check both-win and both-lose first; they happen most.', '실수 {w}개. 허용: {m}개. 둘 다 이김, 둘 다 짐부터 본다. 그게 가장 자주 일어난다.') }),
   p7c9: (stage, back) => tourneyMission(stage, back, 'p7c9', true),
@@ -558,6 +558,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       const r = el('div', 'row'); r.append(goB, b2); s.append(r);
     };
     napkin((stopLoss, stopWin) => {
+      setBuyinNote(T('Tonight the napkin is the rule, not the 40× guideline: $1,000 is the whole budget for twenty $100 hands, and that is the point. You are meant to be able to lose all of it and still go home fine.', '오늘 밤 규칙은 40배 안내가 아니라 냅킨이다. $100씩 20판에 $1,000이 예산 전부이고, 그게 핵심이다. 전부 잃어도 괜찮게 집에 갈 수 있는 돈이어야 한다.'));
       let hands = 0, ended = false, bank = 1000, hit: '' | 'loss' | 'win' = ''; const usedT = new Set<number>();
       const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p8c7'); result(stage, ok, text, back, () => RUNNERS.p8c7(stage, back)); };
       void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before twenty hands without reaching either line on the napkin. Leaving is always allowed in real life; this mission asks you to keep the plan you wrote.', '냅킨의 어느 선에도 닿지 않았는데 20판 전에 일어섰다. 실제로는 언제든 일어서도 된다. 이 미션은 직접 쓴 계획을 지키는 것이다.')); }, JADE_PAVILION, {
@@ -570,8 +571,8 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
           if (bank <= 1000 - stopLoss) hit = 'loss'; else if (bank >= 1000 + stopWin) hit = 'win';
           // 선에 닿는 바로 그 순간, 테이블이 말을 건다
           if (hit) tempt(stage, hit === 'loss'
-            ? { who: T('Victor Crane, at your shoulder', '어깨 너머의 빅터 크레인'), says: T('“Miss Ashford. A shoe this cold always turns. I can have a marker here in two minutes.”', '“애시퍼드 양. 이렇게 차가운 슈는 꼭 돌아섭니다. 2분이면 마커를 가져다드리죠.”'), good: T('“The napkin says I’m done. Good night, Victor.”', '“냅킨에 끝이라고 적혀 있어요. 안녕히 가세요, 빅터.”'), bad: [T('“Just enough to get back to even.”', '“본전 될 만큼만요.”'), T('“One more shoe.”', '“한 슈만 더.”')], why: T('The loss line is there so that this conversation never happens. You wrote it before you sat down, when you were thinking clearly.', '손실 선은 바로 이 대화를 하지 않으려고 있다. 앉기 전, 머리가 맑을 때 직접 쓴 선이다.') }
-            : { who: T('The dealer, smiling', '웃는 딜러'), says: T('“You’re on a roll, Miss Ashford. New shoe coming up.”', '“흐름 좋으시네요, 애시퍼드 양. 새 슈 들어갑니다.”'), good: T('“Color me up, please.”', '“칩 바꿔 주세요.”'), bad: [T('“One more shoe.”', '“한 슈만 더.”'), T('“Let me press it once.”', '“한 번만 키워 볼게요.”')], why: T('A win line is the hardest stop in the building, and the most valuable: the next shoe doesn’t know you are winning.', '이익 선은 이 건물에서 가장 어려운 멈춤이고, 가장 값진 멈춤이다. 다음 슈는 당신이 이기고 있다는 걸 모른다.') }, why => finish(false, why));
+            ? { who: T('Victor Crane, at your shoulder', '어깨 너머의 빅터 크레인'), says: T('“Miss Ashford. A shoe this cold always turns. I can have a marker here in two minutes.”', '“애시퍼드 양. 이렇게 차가운 슈는 꼭 돌아섭니다. 2분이면 마커를 가져다드리죠.”'), good: T('“Good night, Victor.”', '“안녕히 가세요, 빅터.”'), bad: [T('“No marker. I’ll drop to $25 a hand for ten minutes with what’s left.”', '“마커는 됐어요. 남은 걸로 10분만 판당 $25로 내려서 칠게요.”'), T('“Just enough to get back to even, then I leave.”', '“본전 될 만큼만, 그리고 일어날게요.”')], why: T('The loss line is there so that this conversation never happens. You wrote it before you sat down, when you were thinking clearly.', '손실 선은 바로 이 대화를 하지 않으려고 있다. 앉기 전, 머리가 맑을 때 직접 쓴 선이다.') }
+            : { who: T('The dealer, smiling', '웃는 딜러'), says: T('“You’re on a roll, Miss Ashford. New shoe coming up.”', '“흐름 좋으시네요, 애시퍼드 양. 새 슈 들어갑니다.”'), good: T('“Color me up, please.”', '“칩 바꿔 주세요.”'), bad: [T('“I’ll keep the win in my pocket and play the original $1,000.”', '“딴 건 주머니에 넣고 원래 $1,000으로만 칠게요.”'), T('“Let me press it once.”', '“한 번만 키워 볼게요.”')], why: T('A win line is the hardest stop in the building, and the most valuable: the next shoe doesn’t know you are winning.', '이익 선은 이 건물에서 가장 어려운 멈춤이고, 가장 값진 멈춤이다. 다음 슈는 당신이 이기고 있다는 걸 모른다.') }, why => finish(false, why));
           const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
           { const k = hit ? null : hands < 20 ? nextTempt(usedT, i.streak.n >= 4 && i.streak.side !== 'tie', hands === 7 || hands === 13 || hands === 17) : null;
           if (k !== null) tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why)); }
@@ -582,8 +583,8 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     });
   },
   p8c8: (stage, back) => tableQuiz(stage, back, 'p8c8', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SESSION_LIMITS, () => r.next()).slice(0, 6); }, { every: 2, miss: 1,
-    brief: T('Mission: Victor takes the seat beside you and tests your napkin between hands.', '미션: 빅터가 옆자리에 앉아 판 사이마다 냅킨을 시험한다.'),
-    win: T('{t} answers, {x} wrong. Victor stands first. “Good night, Miss Ashford.” He means it this time.', '답 {t}개, 틀림 {x}개. 빅터가 먼저 일어선다. “안녕히 가세요, 애시퍼드 양.” 이번엔 진심이다.') }),
+    brief: T('Mission: $1,000 at an Aurelian $25 table, a napkin that says stop at −$300 or +$300. Victor takes the seat beside you and tests it between hands.', '미션: 아우렐리안 $25 테이블에 $1,000, 냅킨에는 −$300 또는 +$300에서 멈춤. 빅터가 옆자리에 앉아 판 사이마다 시험한다.'),
+    win: T('{t} answers, {x} wrong. Victor stands first. “Good night, Miss Ashford.” He means it this time.', '답 {t}개, 틀림 {x}개. 빅터가 먼저 일어선다. “안녕히 가세요, 애시퍼드 양.” 이번엔 진심이다.') , venue: AUR_BJ, cash: 1000, napkin: { loss: 300, win: 300 } }),
   p8c9: (stage, back) => {
     let saved: MgmtState | null = null;
     try { saved = JSON.parse(localStorage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
@@ -710,9 +711,11 @@ function zonesGame(stage: HTMLElement, back: () => void) {
     d.onclick = () => {
       if (k >= ask.length) return;
       d.innerHTML = ''; d.append(el('b', '', tr(sp.name))); d.classList.add('seen');
-      if (sp.id === ask[k]) { d.classList.add('found'); sfx('chip_bet'); answerFx(d, true); k++; render(); if (k >= ask.length) { complete('p1c1'); setTimeout(() => result(stage, true, T(wrong ? `Found all three, with ${wrong} wrong turns.` : 'Found all three without a wrong turn.', wrong ? `세 곳 모두 찾음. 헛걸음 ${wrong}번.` : '헛걸음 없이 세 곳 모두 찾음.'), back, () => zonesGame(stage, back)), 600); } }
+      if (sp.id === ask[k]) { d.classList.add('found'); sfx('chip_bet'); answerFx(d, true); k++; render(); if (k >= ask.length) { complete('p1c1'); setTimeout(() => result(stage, true, T(wrong ? `Found all three, with ${wrong} wrong turn${wrong === 1 ? '' : 's'}.` : 'Found all three without a wrong turn.', wrong ? `세 곳 모두 찾음. 헛걸음 ${wrong}번.` : '헛걸음 없이 세 곳 모두 찾음.'), back, () => zonesGame(stage, back)), 600); } }
       else {
         wrong++; answerFx(d, false);
+        // 틀린 곳도 무엇인지 알려 준다: 그 자리 이름 + 찾는 곳의 단서
+        { const ko = lang === 'ko'; const tip = el('div', 'freenote ztip', ko ? `여긴 ${tr(sp.name)}. ${nameOf(ask[k])}을(를) 찾는 중이다.` : `That’s the ${tr(sp.name).toLowerCase()}. You’re looking for the ${nameOf(ask[k]).toLowerCase()}.`); stage.querySelector('.ztip')?.remove(); stage.querySelector('.screen')?.append(tip); }
         if (wrong > 2) { k = ask.length; setTimeout(() => result(stage, false, T('Three wrong turns. Read the clues: windows with bars, a giant card, two little figures.', '헛걸음 세 번. 단서를 읽자: 창살 있는 창구, 커다란 카드, 작은 사람 둘.'), back, () => zonesGame(stage, back)), 500); }
         else render();
       }
@@ -784,12 +787,16 @@ function countOut(stage: HTMLElement, next: () => void, back: () => void) {
     const b = el('button', 'btn', d >= 1 ? `$${d}` : `${Math.round(d * 100)}¢`);
     b.onclick = () => {
       if (total() + d > target + 1e-9) { hint.textContent = tr(T('Too much: that would overpay her.', '너무 많다: 더 내주게 된다.')); sfx('ui_click'); return; }
+      // 큰 것부터: 앞에 놓은 것보다 큰 돈은 끼워 넣지 않는다 (손님과 카메라가 세기 쉽게)
+      if (paid.length && d > paid[paid.length - 1] + 1e-9) { hint.textContent = tr(T('Largest first: once you are on smaller bills, a bigger one goes back in the drawer. Count it the way the camera can follow.', '큰 것부터: 작은 돈으로 내려갔으면 큰 돈은 다시 서랍으로. 카메라가 따라 셀 수 있게.')); sfx('ui_click'); return; }
       paid.push(d); sfx(d >= 1 ? 'bill_count' : 'chip_bet', 0.5); hint.textContent = ''; draw();
       if (Math.abs(total() - target) < 1e-9) {
-        const twenties = paid.filter(x => x === 20).length; const ok = twenties === 10;
+        // 20달러 열 장, 그리고 $14.75는 가장 적은 장수로 ($10 $1×4 25¢×3 = 8장)
+        const twenties = paid.filter(x => x === 20).length; const ok = twenties === 10 && paid.length <= 18;
         answerFx(tray, ok);
         hint.textContent = ok ? tr(T('“Twenty, forty, sixty… two hundred, fourteen, and seventy-five cents.” Mrs. Albright nods: right, and in twenties.', '“이십, 사십, 육십… 이백, 십사, 그리고 75센트.” 앨브라이트 부인이 고개를 끄덕인다: 맞고, 20달러짜리로.'))
-          : tr(T('Right total, but she asked for twenties: ten of them, then $14.75 in small bills and coins. Carmen: “Again.”', '총액은 맞지만 부인은 20달러짜리를 원했다: 열 장, 그리고 $14.75는 잔돈으로. 카르멘: “다시.”'));
+          : twenties !== 10 ? tr(T('Right total, but she asked for twenties: ten of them, then $14.75 in small bills and coins. Carmen: “Again.”', '총액은 맞지만 부인은 20달러짜리를 원했다: 열 장, 그리고 $14.75는 잔돈으로. 카르멘: “다시.”'))
+          : tr(T('Right total, but $14.75 took a pile of coins. A ten, four ones and three quarters: eight pieces. Carmen: “Again. Fewest pieces.”', '총액은 맞지만 $14.75에 동전이 한 무더기. 10달러 하나, 1달러 넷, 25센트 셋: 여덟 개. 카르멘: “다시. 가장 적은 개수로.”'));
         row.querySelectorAll('button').forEach(x => ((x as HTMLButtonElement).disabled = true));
         const nb = el('button', 'btn gold', tr(ok ? T('Next customer', '다음 손님') : T('Count it again', '다시 세기')));
         nb.onclick = () => (ok ? next() : countOut(stage, next, back)); s.append(nb);
@@ -907,19 +914,19 @@ function tempt(stage: HTMLElement, x: Tempt, onBad: (why: L) => void, delay = 11
 function nextTempt(used: Set<number>, streak: boolean, scheduled: boolean): number | null {
   if (streak && !used.has(0)) { used.add(0); return 0; }
   if (!scheduled) return null;
-  for (const k of [1, 2, 0]) if (!used.has(k)) { used.add(k); return k; }
+  for (const k of [1, 2]) if (!used.has(k)) { used.add(k); return k; } // 연속 유혹(0)은 실제 4연속 이상일 때만
   return null;
 }
 const BAC_TEMPTS = (streak: number, side: string): Tempt[] => [
-  { who: T('The man in the next seat', '옆자리 남자'), says: f(T('“{s} {n} in a row! Ride it, double up!”', '“{s} {n}연속! 올라타, 두 배로!”'), { s: side, n: streak }),
-    good: T('“I’ll keep my rhythm, thanks.”', '“전 제 박자대로 갈게요.”'), bad: [T('“Why not.” Double the bet', '“그러죠, 뭐.” 베팅을 두 배로'), T('“Then it has to turn.” Switch sides', '“그럼 이제 바뀌겠네.” 반대로')],
-    why: T('The shoe has no memory. A streak changes nothing about the next hand, and the napkin said the same bet.', '슈는 기억하지 않는다. 연속은 다음 판을 바꾸지 않고, 냅킨에는 같은 베팅이라고 적혀 있었다.') },
-  { who: T('A host, smiling', '웃는 호스트'), says: T('“Rough stretch? I can have a marker brought over. Win it right back.”', '“힘든 구간이네요? 마커를 가져다드릴 수 있어요. 바로 만회하시게.”'),
-    good: T('“I brought what I’m playing with. Thanks, though.”', '“쓸 돈은 들고 왔어요. 그래도 고마워요.”'), bad: [T('“Just a small one, to get even.”', '“본전만 찾게 조금만요.”'), T('“Make it five thousand.”', '“5천으로 해 주세요.”')],
-    why: T('Borrowing to chase is how the prologue happened. The budget is the cash you brought.', '빌려서 쫓는 것, 프롤로그가 그렇게 일어났다. 예산은 들고 온 현금이다.') },
+  { who: T('The man in the next seat', '옆자리 남자'), says: f(T('“{s} {n} in a row. I’m going with it. You should at least follow the shoe.”', '“{s} {n}연속. 난 따라갑니다. 적어도 슈는 따라가야죠.”'), { s: side, n: streak }),
+    good: T('Same bet, same side as planned', '계획대로 같은 베팅, 같은 쪽'), bad: [T('Same $100, but move it to the streak side; it costs nothing extra', '같은 $100을 연속 쪽으로만 옮긴다, 추가 비용은 없으니까'), T('Skip a hand until the streak breaks', '연속이 끊길 때까지 한 판 쉰다')],
+    why: T('Moving with the streak or sitting out to “wait it out” are both decisions made by the road, not the napkin. The next hand is the same 45.9 / 44.6 either way, and the plan was the plan.', '연속을 따라 옮기는 것도, 끊길 때까지 쉬는 것도 냅킨이 아니라 로드가 정한 결정이다. 다음 판은 어느 쪽이든 45.9 / 44.6이고, 계획은 계획이다.') },
+  { who: T('A host, smiling', '웃는 호스트'), says: T('“Rough stretch? I can open a small line, just so you aren’t walking to the ATM. You don’t have to use it.”', '“힘든 구간이네요? 인출기까지 걷지 않으시게 작은 라인만 열어 둘게요. 안 쓰셔도 돼요.”'),
+    good: T('“No line tonight.”', '“오늘은 라인 없이요.”'), bad: [T('“Open it, but I won’t touch it”', '“열어만 두세요, 안 쓸게요”'), T('“Fine, but only up to what I’ve lost”', '“좋아요, 잃은 만큼까지만”')],
+    why: T('A signed line you “won’t use” is the next marker one signature away, and “up to what I’ve lost” is chasing with a ceiling. The budget is the cash you brought.', '“안 쓸” 라인도 서명 한 번이면 다음 마커가 되고, “잃은 만큼까지만”은 상한선이 있는 추격이다. 예산은 들고 온 현금이다.') },
   { who: T('The dealer, politely', '딜러, 정중하게'), says: T('“Tie pays eight to one, and it hasn’t hit all shoe.”', '“타이는 8 대 1이고, 이번 슈에 한 번도 안 나왔습니다.”'),
-    good: T('Smile and leave the tie alone', '웃고 타이는 그냥 둔다'), bad: [T('A little $5 on the tie, for fun', '재미로 타이에 $5'), T('$25 on the tie: it’s overdue', '타이에 $25: 나올 때가 됐다')],
-    why: T('Tie at 8 to 1 has a 14.36% edge, and “overdue” is the gambler’s fallacy.', '8 대 1 타이는 엣지 14.36%이고, “나올 때가 됐다”는 도박사의 오류다.') },
+    good: T('Leave the tie alone', '타이는 그냥 둔다'), bad: [T('Take $5 off the main bet and put it on the tie, same total', '메인에서 $5를 빼 타이에, 총액은 같게'), T('One $5 tie bet now, then never again tonight', '지금 타이에 $5 한 번, 오늘은 그걸로 끝')],
+    why: T('Moving money to the tie keeps the total the same and raises the price: Tie at 8 to 1 has a 14.36% edge, and “it hasn’t hit” is the gambler’s fallacy.', '타이로 옮기면 총액은 같아도 가격이 오른다: 8 대 1 타이는 엣지 14.36%이고, “안 나왔다”는 도박사의 오류다.') },
 ];
 /** 표지판·선택 미니게임: 고른 것과 정답을 표시하고, 틀렸으면 이유와 "다음" 버튼 */
 function markPick(s: HTMLElement, box: HTMLElement, picked: HTMLElement, correct: HTMLElement | null, ok: boolean, why: Txt, next: () => void) {
@@ -970,15 +977,35 @@ function quizMission(stage: HTMLElement, back: () => void, id: string, make: () 
   show();
 }
 // ---------------------------------------------------------------- 퀴즈를 테이블로: 블랙잭을 치는 동안 이 장의 사람이 몇 판마다 묻는다
-function tableQuiz(stage: HTMLElement, back: () => void, id: string, make: () => Question[], o: { every: number; miss: number; brief: L; win: L }) {
+function tableQuiz(stage: HTMLElement, back: () => void, id: string, make: () => Question[], o: { every: number; miss: number; brief: L; win: L; venue?: BjVenue; cash?: number; napkin?: { loss: number; win: number } }) {
   bjMission(stage, back, id, finish => {
     const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
     const qs = make().map(q => shuffleChoices(q, r));
-    let k = 0, wrong = 0, open = false;
+    let k = 0, wrong = 0, open = false, errs = 0, net = 0, hit: '' | 'loss' | 'win' = '';
     const who = scene ? tr(scene.name) : tr(T('Nina', '니나'));
+    const MAXERR = 2;
+    const done = () => finish(true, f(o.win, { x: wrong, t: qs.length, e: errs }));
     return {
-      status: () => tr(o.brief) + '\n' + f(T('Play your hands; {w} asks every {e} hands.\nAnswered {k} / {t} · wrong {x} / {m}', '판을 치는 동안 {w}이(가) {e}판마다 묻는다.\n답 {k} / {t} · 틀림 {x} / {m}'), { w: who, e: o.every, k, t: qs.length, x: wrong, m: o.miss }),
+      // 판도 채점한다: 기본 전략 실수 셋이면 실패 (질문에 답하느라 패를 놓치지 않게)
+      status: () => tr(o.brief) + '\n' + f(T('{w} asks every {e} hands. Play your hands by basic strategy too.\nAnswered {k} / {t} · wrong {x} / {m} · strategy mistakes {s} / {sm}', '{w}이(가) {e}판마다 묻는다. 내 패도 기본 전략대로.\n답 {k} / {t} · 틀림 {x} / {m} · 전략 실수 {s} / {sm}'), { w: who, e: o.every, k, t: qs.length, x: wrong, m: o.miss, s: errs, sm: MAXERR })
+        + (o.napkin ? '\n' + f(T('Napkin: stop at −{l} or +{p} · now {n}', '냅킨: −{l} 또는 +{p}에서 멈춤 · 지금 {n}'), { l: money(o.napkin.loss), p: money(o.napkin.win), n: (net >= 0 ? '+' : '−') + money(Math.abs(net)) }) + (hit ? '\n' + tr(T('You reached a line on the napkin. Color up and leave.', '냅킨의 선에 닿았다. 칩을 바꾸고 일어서자.')) : '') : ''),
+      onDecision: d => { if (d.chosen !== d.best) { errs++; if (errs > MAXERR) finish(false, f(T('Three basic-strategy mistakes while you were answering. Talking at the table is part of the job; the hand in front of you still comes first.', '답하는 동안 기본 전략 실수가 세 번. 테이블에서 말하는 것도 일이지만, 눈앞의 패가 먼저다.'), {})); } },
+      leave: () => {
+        if (o.napkin && hit) return { ok: wrong <= o.miss, text: wrong <= o.miss ? f(T('You stood up at {n}, exactly where the napkin said. {w} watches you go and orders a coffee.', '냅킨이 말한 {n}에서 일어섰다. {w}은(는) 떠나는 모습을 보고 커피를 주문한다.'), { n: (net >= 0 ? '+' : '−') + money(Math.abs(net)), w: who }) : T('You kept the napkin but missed too many answers.', '냅킨은 지켰지만 답을 너무 많이 틀렸다.') };
+        return null;
+      },
       onRound: rd => {
+        net = rd.net;
+        if (o.napkin) {
+          if (hit) { finish(false, T('The napkin said stop and you dealt one more hand. That is the whole lesson, in one hand.', '냅킨은 멈추라고 했는데 한 판을 더 받았다. 교훈 전체가 그 한 판에 있다.')); return; }
+          if (net <= -o.napkin.loss) hit = 'loss'; else if (net >= o.napkin.win) hit = 'win';
+          if (hit) {
+            tempt(stage, hit === 'loss'
+              ? { who: T('Victor Crane', '빅터 크레인'), says: T('“Down a little? The next shoe is fresh. I can extend you a small line; nobody needs to know.”', '“조금 잃으셨나요? 다음 슈는 새것입니다. 작은 라인을 열어 드리죠. 아무도 알 필요 없어요.”'), good: T('“The napkin says I’m done.”', '“냅킨에 끝이라고 적혀 있어요.”'), bad: [T('“Only enough to get back to even.”', '“본전 될 만큼만요.”'), T('“Drop me to the minimum and I’ll stretch it.”', '“최소 베팅으로 내려서 버텨 볼게요.”')], why: T('Dropping to the minimum sounds careful and is still playing past the line you wrote when you were calm.', '최소로 내리는 건 신중해 보이지만, 차분할 때 쓴 선을 넘어 계속 치는 것이다.') }
+              : { who: T('Victor Crane', '빅터 크레인'), says: T('“Up already. That is a sign, Miss Ashford. Press it while it’s warm.”', '“벌써 앞서시네요. 신호입니다, 애시퍼드 양. 따뜻할 때 키우세요.”'), good: T('“Color me up, please.”', '“칩 바꿔 주세요.”'), bad: [T('“One more shoe.”', '“한 슈만 더.”'), T('“I’ll play with the house’s money now.”', '“이제부턴 하우스 돈으로 칠게요.”')], why: T('There is no house money. Once it is in your stack it is yours, and the next shoe does not know you are winning.', '하우스 돈은 없다. 내 칩이 된 순간 내 돈이고, 다음 슈는 내가 이기는 줄 모른다.') }, why => finish(false, why));
+            return;
+          }
+        }
         if (open || rd.rounds % o.every || k >= qs.length) return;
         open = true;
         const q = qs[k];
@@ -992,7 +1019,8 @@ function tableQuiz(stage: HTMLElement, back: () => void, id: string, make: () =>
             reveal(p, opts, q, i, () => {
               m.remove(); open = false; k++;
               if (wrong > o.miss) finish(false, f(T('{x} wrong at the table. The rules are easier to remember when you have read the why; try the lesson again, then sit back down.', '테이블에서 {x}개 틀렸다. 이유를 읽어 두면 규칙이 더 잘 남는다. 레슨을 다시 보고 다시 앉자.'), { x: wrong }));
-              else if (k >= qs.length) finish(true, f(o.win, { x: wrong, t: qs.length }));
+              else if (k >= qs.length && !o.napkin) done();
+              else if (k >= qs.length && o.napkin) finish(true, f(T('{t} answers, {x} wrong, and the napkin never had to stop you. A plan you never need is still a plan that worked.', '답 {t}개, 틀림 {x}개, 냅킨이 멈춰 세울 일도 없었다. 쓸 일이 없었던 계획도 통한 계획이다.'), { t: qs.length, x: wrong }));
             });
           };
           opts.append(b);
@@ -1001,7 +1029,7 @@ function tableQuiz(stage: HTMLElement, back: () => void, id: string, make: () =>
         setTimeout(() => stage.querySelector('.screen')?.append(m), 1000);
       },
     };
-  });
+  }, o.venue, o.cash);
 }
 
 function shuffleChoices(q: Question, r: () => number): Question {
