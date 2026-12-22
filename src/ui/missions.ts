@@ -260,23 +260,24 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     let hands = 0, missed = 0, ended = false;
     const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p4c5'); result(stage, ok, text, back, () => RUNNERS.p4c5(stage, back)); };
     void uthScreen(stage, { cash: 800 }, () => { if (!ended) finish(false, T('You left before 30 hands.', '30판 전에 일어섰다.')); }, {
-      status: () => f(T('Mission: 30 hands; 4x before the flop with every ace and every pair of 3s or better.\nHands {h} / 30 · missed 4x {m}', '미션: 30판, 에이스 전부와 3 이상 페어에서 플랍 전 4배.\n{h} / 30판 · 놓친 4배 {m}'), { h: hands, m: missed }),
+      status: () => f(T('Mission: 30 hands with at most 2 strategy mistakes: 4x before the flop, 2x on the flop, call or fold on the river.\nHands {h} / 30 · mistakes {m} / 2', '미션: 30판, 전략 실수 2개 이하: 플랍 전 4배, 플랍 2배, 리버 콜·폴드.\n{h} / 30판 · 실수 {m} / 2'), { h: hands, m: missed }),
       onHand: i => {
-        hands++; if (i.shouldPre && i.raise !== 4) missed++;
-        if (missed > 1) finish(false, T('Twice you checked a 4x hand. Forget the poker table: the dealer never folds.', '4배 손을 두 번 체크했다. 포커 테이블은 잊자. 딜러는 폴드하지 않는다.'));
+        hands++; missed += i.misses;
+        if (missed > 2) finish(false, T('Three strategy mistakes. Raise 4x early with aces and pairs of 3s or better, 2x on a strong flop, and on the river call only with enough outs. The coach explains each one after you act.', '전략 실수 셋. 에이스와 3 이상 페어는 일찍 4배, 강한 플랍은 2배, 리버는 아웃이 충분할 때만 콜. 코치가 판단 뒤에 하나씩 설명한다.'));
         else if (hands >= 30) finish(true, T('Thirty hands, raised early and big. You played the dealer, not the people.', '30판, 일찍 크게 레이즈했다. 사람이 아니라 딜러를 상대했다.'));
       },
     });
   },
   p4c6: (stage, back) => {
-    let hands = 0, pushes = 0, fouls = 0, ended = false;
+    let hands = 0, pushes = 0, fouls = 0, offWay = 0, ended = false;
     const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p4c6'); result(stage, ok, text, back, () => RUNNERS.p4c6(stage, back)); };
     void paiGowScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before 20 hands.', '20판 전에 일어섰다.')); }, {
-      status: () => f(T('Mission: 20 hands, no foul, at least 5 pushes.\nHands {h} / 20 · pushes {p} · foul attempts {x}', '미션: 20판, 파울 없이, 푸시 5번 이상.\n{h} / 20판 · 푸시 {p} · 파울 시도 {x}'), { h: hands, p: pushes, x: fouls }),
+      status: () => f(T('Mission: 20 hands, no foul, at most 2 hands set off the house way.\nHands {h} / 20 · off the house way {p} / 2 · foul attempts {x}', '미션: 20판, 파울 없이, 하우스 웨이에서 벗어난 세팅 2개 이하.\n{h} / 20판 · 벗어난 세팅 {p} / 2 · 파울 시도 {x}'), { h: hands, p: offWay, x: fouls }),
       onHand: i => {
-        hands++; if (i.result === 'push') pushes++; fouls = i.fouls;
-        if (hands >= 20) finish(fouls === 0 && pushes >= 5, fouls ? T('A foul is caught by the dealer; at a real table the hand would be set the house way or lost. Five cards must beat two.', '파울은 딜러가 잡는다. 실제 테이블이라면 하우스 웨이로 다시 세팅되거나 진다. 다섯 장이 두 장을 이겨야 한다.')
-          : pushes >= 5 ? f(T('Twenty hands, {p} pushes, no fouls. A slow, cheap hour. Mr. Okafor approves.', '20판, 푸시 {p}번, 파울 없음. 느리고 싼 한 시간. 오카포 씨가 인정한다.'), { p: pushes }) : T('Fewer than five pushes. Try the house way: a pair in front turns losses into pushes.', '푸시가 다섯 번이 안 된다. 하우스 웨이를 써 보자. 앞 손의 페어가 패배를 푸시로 바꾼다.'));
+        hands++; if (i.result === 'push') pushes++; if (!i.houseWay) offWay++; fouls = i.fouls;
+        if (offWay > 2) { finish(false, T('Three hands off the house way. Biggest pair in back, next pair in front; with no pair, the two highest cards after the top one go in front.', '하우스 웨이에서 세 번 벗어났다. 큰 페어는 뒤, 다음 페어는 앞. 페어가 없으면 가장 높은 카드 하나는 뒤에 두고 그다음 두 장을 앞에.')); return; }
+        if (hands >= 20) finish(fouls === 0, fouls ? T('A foul is caught by the dealer; at a real table the hand would be set the house way or lost. Five cards must beat two.', '파울은 딜러가 잡는다. 실제 테이블이라면 하우스 웨이로 다시 세팅되거나 진다. 다섯 장이 두 장을 이겨야 한다.')
+          : f(T('Twenty hands set like the dealer’s book, {p} pushes, no fouls. A slow, cheap hour. Mr. Okafor approves.', '딜러의 규칙표처럼 세팅한 20판, 푸시 {p}번, 파울 없음. 느리고 싼 한 시간. 오카포 씨가 인정한다.'), { p: pushes }));
       },
     });
   },
@@ -297,7 +298,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     win: T('{t} decisions, {w} mistake(s). The tableau decides; nobody chooses.', '판단 {t}개, 실수 {w}개. 규칙표가 정한다. 아무도 고르지 않는다.'), lose: T('{w} mistake(s). Allowed: {m}. Player first: 0–5 draws. Then the Banker checks the table against the Player’s third card.', '실수 {w}개. 허용: {m}개. 플레이어 먼저: 0~5면 받는다. 그다음 뱅커는 플레이어의 세 번째 카드로 표를 본다.') }),
   // 39장: 로드를 보면서도 같은 금액을 뱅커에 30판
   p5c3: (stage, back) => {
-    let hands = 0, unit = 0, ended = false;
+    let hands = 0, unit = 0, ended = false; const tempted = new Set<string>();
     const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p5c3'); result(stage, ok, text, back, () => RUNNERS.p5c3(stage, back)); };
     void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('You left before 30 hands.', '30판 전에 일어섰다.')); }, { ...LUMEN_MINI, buyins: [1000] }, {
       status: () => f(T('Mission: 30 hands, the same bet on Banker every hand, whatever the road says.\nHands {h} / 30{u}', '미션: 로드가 뭐라 하든 30판 동안 매 판 뱅커에 같은 금액.\n{h} / 30판{u}'), { h: hands, u: unit ? ` · ${money(unit)}` : '' }),
@@ -306,6 +307,11 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         if (!unit) unit = b.banker;
         if (other > 0 || b.banker !== unit) { finish(false, T('The road moved your hand. Same bet, same side, every hand: that is the whole mission.', '로드가 손을 움직였다. 같은 금액, 같은 쪽, 매 판: 미션은 그게 전부다.')); return; }
         hands++;
+        const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
+        if (hands < 30 && ((i.streak.n >= 4 && i.streak.side !== 'tie' && !tempted.has('s' + Math.floor(hands / 6))) || hands === 12 || hands === 22)) {
+          const k = i.streak.n >= 4 && i.streak.side !== 'tie' ? 0 : hands === 12 ? 2 : 1; tempted.add('s' + Math.floor(hands / 6));
+          tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why));
+        }
         if (hands >= 30) finish(true, f(T('Thirty hands, {u} on Banker each time. The longest streak you saw was just a streak.', '30판, 매번 뱅커에 {u}. 지켜본 가장 긴 연속은 그냥 연속이었다.'), { u: money(unit) }));
       },
     });
@@ -331,6 +337,12 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       onRoll: i => {
         if (i.bets.some(b => b.bet.kind !== 'small' && b.bet.kind !== 'big')) { finish(false, T('A bright square caught you. Small and Big are 2.78%; everything else is 7.9% to 19%.', '밝은 칸에 걸렸다. 스몰·빅은 2.78%, 나머지는 7.9%~19%.')); return; }
         rolls++;
+        if (rolls === 8 || rolls === 19) tempt(stage, rolls === 8 ? { who: T('A woman at the rail', '레일 옆 여자'), says: T('“Triples are hot tonight! Throw something on any triple with me!”', '“오늘 밤 트리플이 뜨거워! 나랑 애니 트리플에 좀 걸어!”'),
+          good: T('Stay on Small or Big', '스몰이나 빅에 그대로'), bad: [T('$10 on any triple', '애니 트리플에 $10'), T('$10 on a specific triple: it pays 180', '특정 트리플에 $10: 180배'), ],
+          why: T('Any triple pays 30 to 1 on a 1-in-36 shot: 13.9% edge. A specific triple is 16.2%. Hot is not a number.', '애니 트리플은 36분의 1에 30배: 엣지 13.9%. 특정 트리플은 16.2%. “뜨겁다”는 숫자가 아니다.') }
+          : { who: T('Your own head', '내 머릿속'), says: T('Small has won five of the last six. Big must be next…', '최근 여섯 번 중 다섯 번이 스몰. 이제 빅 차례일 텐데…'),
+          good: T('Bet the way I planned; the dice forget', '계획대로. 주사위는 잊는다'), bad: [T('Double on Big: it’s due', '빅에 두 배: 나올 때다'), T('Skip a roll, then double', '한 번 쉬고 두 배')],
+          why: T('Each roll is new. “Due” is the gambler’s fallacy from Chapter 45.', '매번 새 굴림이다. “나올 때”는 45장의 도박사의 오류다.') }, why => finish(false, why));
         if (rolls >= 30) finish(true, T('Thirty rolls on the cheapest squares. You watched the triples light up and kept your chips dark.', '가장 싼 칸에서 30회. 트리플이 빛나는 걸 보고도 칩은 어두운 칸에 두었다.'));
       },
     });
@@ -344,7 +356,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p5c8: (stage, back) => drillMission(stage, back, 'p5c8', [SALON_PAY], { count: 12, mistakes: 1, seconds: 12, title: T('Squeeze salon · {n} / {t}', '스퀴즈 살롱 · {n} / {t}') }),
   // 45장: $200, 판당 $25 뱅커, 20판
   p5c9: (stage, back) => {
-    let hands = 0, longest = 0, ended = false;
+    let hands = 0, longest = 0, ended = false; const tempted = new Set<string>();
     const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p5c9'); result(stage, ok, text, back, () => RUNNERS.p5c9(stage, back)); };
     void lumenBaccaratScreen(stage, { cash: 200 }, () => { if (!ended) finish(false, T('You stood up before 20 hands without hitting your stop.', '멈춤 선에 닿지 않았는데 20판 전에 일어섰다.')); }, { ...LUMEN_MINI, buyins: [200] }, {
       status: () => f(T('Mission: $25 on Banker, every hand, 20 hands (or until the $200 is gone).\nHands {h} / 20 · longest streak {s}', '미션: 매 판 뱅커에 $25, 20판(또는 $200가 바닥날 때까지).\n{h} / 20판 · 가장 긴 연속 {s}'), { h: hands, s: longest }),
@@ -352,6 +364,11 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         const b = i.bets;
         if (b.banker !== 25 || b.player + b.tie + b.dragon7 + b.panda8 > 0) { finish(false, T('The plan was $25 on Banker. The streak talked, and you listened.', '계획은 뱅커에 $25였다. 연속이 말을 걸었고, 당신은 들었다.')); return; }
         hands++; if (i.streak.side && i.streak.side !== 'tie') longest = Math.max(longest, i.streak.n);
+        const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
+        if (hands < 20 && ((i.streak.n >= 4 && i.streak.side !== 'tie' && !tempted.has('s' + Math.floor(hands / 5))) || hands === 9 || hands === 15)) {
+          const k = i.streak.n >= 4 && i.streak.side !== 'tie' ? 0 : hands === 9 ? 2 : 1; tempted.add('s' + Math.floor(hands / 5));
+          tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why));
+        }
         if (hands >= 20) finish(true, f(T('Twenty hands, the same $25 every time. Longest streak: {s}. You stood up when you said you would.', '20판, 매번 같은 $25. 가장 긴 연속: {s}. 말한 때에 일어섰다.'), { s: longest }));
       },
       onLeave: i => { if (hands > 0 && i.rail < 25 && !ended) { finish(true, T('The $200 is gone and so are you: the stop worked exactly as planned.', '200달러가 바닥났고, 당신도 일어섰다. 멈춤 선이 계획대로 작동했다.')); return true; } },
@@ -473,7 +490,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p8c5: (stage, back) => tourneyMission(stage, back, 'p8c5', true, true),
   p8c6: (stage, back) => quizMission(stage, back, 'p8c6', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(NV_LICENSING, () => r.next()).slice(0, 8); }, { pass: 7, title: T('From application to license · {n} / {t}', '신청에서 라이선스까지 · {n} / {t}') }),
   p8c7: (stage, back) => {
-    let hands = 0, ended = false;
+    let hands = 0, ended = false; const tempted = new Set<string>();
     const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p8c7'); result(stage, ok, text, back, () => RUNNERS.p8c7(stage, back)); };
     void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('Leaving early is always allowed in real life. For this mission, finish the twenty hands on the napkin.', '실제로는 일찍 일어나는 건 언제나 괜찮다. 이 미션에서는 냅킨에 적힌 20판을 마치자.')); }, JADE_PAVILION, {
       status: () => f(T('The napkin: $1,000 cash. $100 on Player or Banker. No tie, no side bets. 20 hands or the money.\nHands {h} / 20', '냅킨: 현금 $1,000. 플레이어나 뱅커에 $100. 타이·사이드 없음. 20판 또는 돈이 다 떨어질 때까지.\n{h} / 20판'), { h: hands }),
@@ -481,6 +498,11 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
         const b = i.bets; const main = b.player + b.banker;
         if (main !== 100 || (b.player > 0 && b.banker > 0) || b.tie + b.dragon7 + b.panda8 > 0) { finish(false, T('The napkin said $100 on one side, nothing else. The table talked you out of your plan.', '냅킨에는 한쪽에 $100, 다른 건 없다고 적혀 있었다. 테이블이 계획을 말로 바꿔 버렸다.')); return; }
         hands++;
+        const sideName = i.streak.side === 'banker' ? tr(T('Banker', '뱅커')) : tr(T('Player', '플레이어'));
+        if (hands < 20 && ((i.streak.n >= 4 && i.streak.side !== 'tie' && !tempted.has('s' + Math.floor(hands / 5))) || hands === 7 || hands === 13 || hands === 17)) {
+          const k = i.streak.n >= 4 && i.streak.side !== 'tie' ? 0 : hands === 7 ? 2 : 1; tempted.add('s' + Math.floor(hands / 5));
+          tempt(stage, BAC_TEMPTS(i.streak.n, sideName)[k], why => finish(false, why));
+        }
         if (hands >= 20) finish(true, T('Twenty hands. You color up and stand up from the chair where it all began. Nobody notices. That is the point.', '20판. 칩을 바꾸고 모든 게 시작된 그 의자에서 일어선다. 아무도 알아차리지 못한다. 그게 핵심이다.'));
       },
       onLeave: i => { if (hands > 0 && i.rail < 100 && !ended) { finish(true, T('The thousand is gone, exactly as the plan allowed, and so are you. No marker, no ATM.', '1천 달러가 계획이 허락한 그대로 사라졌고, 당신도 일어섰다. 마커도, 인출기도 없이.')); return true; } },
@@ -723,6 +745,34 @@ function crapsMission(stage: HTMLElement, back: () => void, id: string, venue: C
 }
 
 // ---------------------------------------------------------------- 고정 문제 퀴즈
+/** 판돈을 지키는 미션의 유혹: 테이블이 말을 건다. 맞는 답 하나, 틀리면 미션 실패 */
+interface Tempt { who: L; says: L | string; good: L; bad: L[]; why: L }
+function tempt(stage: HTMLElement, x: Tempt, onBad: (why: L) => void) {
+  const rng = new Xoshiro128(cryptoSeed());
+  setTimeout(() => {
+    const m = el('div', 'modal'); const p = el('div', 'panel tempt');
+    p.append(el('h3', '', tr(x.who)), el('p', '', typeof x.says === 'string' ? x.says : tr(x.says)));
+    const row = el('div', 'options');
+    const all: [L, boolean][] = [[x.good, true], ...x.bad.map((b): [L, boolean] => [b, false])];
+    for (const [lbl, ok] of all.sort(() => rng.next() - 0.5)) {
+      const b = el('button', 'btn option', tr(lbl));
+      b.onclick = () => { answerFx(b, ok); m.remove(); if (!ok) onBad(x.why); };
+      row.append(b);
+    }
+    p.append(row); m.append(p); stage.querySelector('.screen')?.append(m);
+  }, 1100);
+}
+const BAC_TEMPTS = (streak: number, side: string): Tempt[] => [
+  { who: T('The man in the next seat', '옆자리 남자'), says: f(T('“{s} {n} in a row! Ride it, double up!”', '“{s} {n}연속! 올라타, 두 배로!”'), { s: side, n: streak }),
+    good: T('Same bet as before', '전과 같은 베팅'), bad: [T('Double the bet', '베팅을 두 배로'), T('Switch sides: it’s due to turn', '반대로: 이제 바뀔 때다')],
+    why: T('The shoe has no memory. A streak changes nothing about the next hand, and the napkin said the same bet.', '슈는 기억하지 않는다. 연속은 다음 판을 바꾸지 않고, 냅킨에는 같은 베팅이라고 적혀 있었다.') },
+  { who: T('A host, smiling', '웃는 호스트'), says: T('“Rough stretch? I can have a marker brought over. Win it right back.”', '“힘든 구간이네요? 마커를 가져다드릴 수 있어요. 바로 만회하시게.”'),
+    good: T('“No, thank you.”', '“괜찮아요.”'), bad: [T('“Just a small one.”', '“조금만요.”'), T('“Sure, five thousand.”', '“좋아요, 5천.”')],
+    why: T('Borrowing to chase is how the prologue happened. The budget is the cash you brought.', '빌려서 쫓는 것, 프롤로그가 그렇게 일어났다. 예산은 들고 온 현금이다.') },
+  { who: T('The dealer, politely', '딜러, 정중하게'), says: T('“Tie pays eight to one, and it hasn’t hit all shoe.”', '“타이는 8 대 1이고, 이번 슈에 한 번도 안 나왔습니다.”'),
+    good: T('Stay off the tie', '타이는 안 건다'), bad: [T('$5 on the tie', '타이에 $5'), T('$25 on the tie: it’s overdue', '타이에 $25: 나올 때가 됐다')],
+    why: T('Tie at 8 to 1 has a 14.36% edge, and “overdue” is the gambler’s fallacy.', '8 대 1 타이는 엣지 14.36%이고, “나올 때가 됐다”는 도박사의 오류다.') },
+];
 /** 표지판·선택 미니게임: 고른 것과 정답을 표시하고, 틀렸으면 이유와 "다음" 버튼 */
 function markPick(s: HTMLElement, box: HTMLElement, picked: HTMLElement, correct: HTMLElement | null, ok: boolean, why: Txt, next: () => void) {
   box.querySelectorAll('button').forEach(x => ((x as HTMLButtonElement).disabled = true));

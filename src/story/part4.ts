@@ -236,7 +236,7 @@ export const P4C5: Chapter = {
   id: 'p4c5', part: 4, no: 5,
   title: { en: 'Hold’em vs the House', ko: '하우스와 하는 홀덤' },
   lessons: ['uth_basics'],
-  mission: { en: 'Play 30 hands of Ultimate Texas Hold’em and raise 4x before the flop with every ace and every pair of threes or better.', ko: '얼티밋 텍사스 홀덤 30판, 에이스 전부와 3 이상 페어 전부에서 플랍 전 4배 레이즈하기.' },
+  mission: { en: 'Play 30 hands of Ultimate Texas Hold’em with at most two strategy mistakes: 4x before the flop, 2x on the flop, call or fold on the river.', ko: '얼티밋 텍사스 홀덤 30판, 전략 실수 2개 이하: 플랍 전 4배, 플랍 2배, 리버 콜·폴드.' },
   lines: [
     { who: 'narr', bg: 'paradise_pit',
       en: 'Saturday. The ultimate Texas hold’em table has a waiting list. Half the people on it say they play poker at home.',
@@ -279,7 +279,7 @@ export const P4C6: Chapter = {
   id: 'p4c6', part: 4, no: 6,
   title: { en: 'Pai Gow Poker', ko: '파이고우 포커' },
   lessons: ['paigow_basics'],
-  mission: { en: 'Set 20 Pai Gow Poker hands without a foul and push at least five.', ko: '파이고우 포커 20판을 파울 없이 세팅하고 푸시 다섯 번 이상.' },
+  mission: { en: 'Set 20 Pai Gow Poker hands without a foul, at most two off the house way. No hints at the table.', ko: '파이고우 포커 20판을 파울 없이, 하우스 웨이에서 벗어난 세팅 2개 이하로. 테이블 힌트 없음.' },
   lines: [
     { who: 'narr', bg: 'paradise_pit',
       en: 'The quietest table in Paradise. Seven seats, a dragon on the felt, and players who look like they have been there since the building opened.',

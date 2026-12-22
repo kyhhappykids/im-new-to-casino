@@ -180,7 +180,7 @@ export async function threeCardScreen(stage: HTMLElement, wallet: { cash: number
 }
 
 // ================================================================ 얼티밋 텍사스 홀덤
-export interface UthHooks { status?(): string; onHand?(i: { raise: 0 | 1 | 2 | 3 | 4; when: 'pre' | 'flop' | 'river' | 'fold'; shouldPre: boolean; net: number }): void; }
+export interface UthHooks { status?(): string; onHand?(i: { raise: 0 | 1 | 2 | 3 | 4; when: 'pre' | 'flop' | 'river' | 'fold'; shouldPre: boolean; net: number; misses: number }): void; }
 export const PARADISE_UTH = {
   header: 'PARADISE · ULTIMATE TEXAS HOLD’EM $10–$500', min: 10, max: 500, buyins: [400, 600, 800],
   sign: ['ULTIMATE TEXAS HOLD’EM', '$10 – $500', 'ANTE = BLIND', 'DEALER QUALIFIES WITH A PAIR', 'BLIND: RF 500 · SF 50 · 4K 10 · FH 3 · FL 3:2 · ST 1'],
@@ -226,7 +226,7 @@ export async function uthScreen(stage: HTMLElement, wallet: { cash: number }, on
         button(tr(W.deal), 'gold', () => void deal(), !busy && phase === 'bet' && ante >= V.min), button(tr(W.leave), 'red', leave, !busy));
     } else if (phase === 'pre') { const g = preflopRaise(hole()); S.actions.append(bet(4, g), bet(3, false), button(tr(U.check), g || !hp ? '' : 'hint', () => void next(), !busy)); }
     else if (phase === 'flop') { const g = flopRaise(hole(), board().slice(0, 3)); S.actions.append(bet(2, g), button(tr(U.check), g || !hp ? '' : 'hint', () => void next(), !busy)); }
-    else if (phase === 'river') { const g = riverEv(hole(), board()) > -2; S.actions.append(bet(1, g), button(tr(U.fold), g || !hp ? 'red' : 'red hint', () => void finish(true), !busy)); }
+    else if (phase === 'river') { const g = riverEv(hole(), board()) > -2; S.actions.append(bet(1, g), button(tr(U.fold), g || !hp ? 'red' : 'red hint', () => { if (g) missNote(T('That river was a 1x call: you had enough of the outs.', '그 리버는 1배 콜 자리였다.')); void finish(true); }, !busy)); }
     S.coach.innerHTML = ''; S.coach.append(el('h4', '', tr(W.coach)));
     if (coachMode.after && phase !== 'bet' && phase !== 'done') S.coach.append(el('div', '', tr(AFTER)));
     else if (phase === 'pre' || phase === 'bet') S.coach.append(el('div', '', tr(U.pre)));
@@ -240,8 +240,13 @@ export async function uthScreen(stage: HTMLElement, wallet: { cash: number }, on
     deck = []; for (let c = 0; c < 52; c++) deck.push(c); shuffle(deck, rng); deck = deck.slice(0, 9);
     sfx('card_deal', 0.5); phase = 'pre'; busy = false; draw();
   }
+  let misses = 0; // 이번 판 전략 실수 (플랍 전 4배, 플랍 2배, 리버 콜·폴드)
+  const missNote = (m: L) => { misses++; note = (note ? note + ' ' : '') + tr(m); };
   async function doRaise(x: 1 | 2 | 3 | 4) {
     const pre = phase === 'pre';
+    if (pre && !preflopRaise(hole())) missNote(T('That hand is a check before the flop: raising it costs more than it wins.', '그 손은 플랍 전 체크다. 레이즈하면 버는 것보다 잃는 게 많다.'));
+    if (phase === 'flop' && !flopRaise(hole(), board().slice(0, 3))) missNote(T('On the flop, raise 2x only with two pair or better, a hidden pair (not 2s), or four to a flush with a 10 or better in your hand.', '플랍에서 2배는 투 페어 이상, 숨은 페어(2 제외), 또는 손에 10 이상이 있는 플러시 드로일 때만.'));
+    if (phase === 'river' && !(riverEv(hole(), board()) > -2)) missNote(T('That river call was worse than folding. Fold when the dealer beats you with more than about 20 of the outs.', '그 리버 콜은 폴드보다 나빴다. 딜러가 이기는 경우가 많으면 접는다.'));
     if (pre && x === 3 && preflopRaise(hole())) note = tr(T('Raise the maximum when you raise preflop: 4x earns more than 3x.', '플랍 전에 레이즈할 땐 최대로: 4배가 3배보다 더 번다.'));
     raise = x; play = x * ante; rail -= play; sfx('chip_bet');
     if (pre) preDecision = { shouldPre: preflopRaise(hole()), raise: x };
@@ -249,8 +254,8 @@ export async function uthScreen(stage: HTMLElement, wallet: { cash: number }, on
   }
   let preDecision: { shouldPre: boolean; raise: number } | null = null;
   async function next() {
-    if (phase === 'pre') { preDecision = { shouldPre: preflopRaise(hole()), raise: 0 }; if (preDecision.shouldPre) note = tr(T('That hand is a 4x raise before the flop. Checking gives back a lot of value.', '그 손은 플랍 전 4배 레이즈다. 체크하면 가치를 많이 놓친다.')); phase = 'flop'; shownBoard = 3; sfx('card_deal', 0.5); }
-    else if (phase === 'flop') { phase = 'river'; shownBoard = 5; sfx('card_deal', 0.5); }
+    if (phase === 'pre') { preDecision = { shouldPre: preflopRaise(hole()), raise: 0 }; if (preDecision.shouldPre) missNote(T('That hand is a 4x raise before the flop. Checking gives back a lot of value.', '그 손은 플랍 전 4배 레이즈다. 체크하면 가치를 많이 놓친다.')); phase = 'flop'; shownBoard = 3; sfx('card_deal', 0.5); }
+    else if (phase === 'flop') { if (flopRaise(hole(), board().slice(0, 3))) missNote(T('That flop was a 2x raise.', '그 플랍은 2배 레이즈 자리였다.')); phase = 'river'; shownBoard = 5; sfx('card_deal', 0.5); }
     draw();
   }
   async function finish(folded: boolean) {
@@ -270,7 +275,8 @@ export async function uthScreen(stage: HTMLElement, wallet: { cash: number }, on
     S.say(lines.join(' · ') + `  (${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))})`, 3000);
     payoff(S.root, r.net);
     const when = folded ? 'fold' : raise >= 3 ? 'pre' : raise === 2 ? 'flop' : 'river';
-    H.onHand?.({ raise, when, shouldPre: preDecision?.shouldPre ?? preflopRaise(hole()), net: r.net });
+    H.onHand?.({ raise, when, shouldPre: preDecision?.shouldPre ?? preflopRaise(hole()), net: r.net, misses });
+    misses = 0;
     preDecision = null; ante = 0; play = 0; busy = false; draw();
     await sleep(fast ? 0 : 1000);
     deck = []; shownBoard = 0; phase = 'bet'; if (2 * lastAnte <= rail) { rail -= 2 * lastAnte; ante = lastAnte; } draw();
@@ -313,7 +319,7 @@ export async function paiGowScreen(stage: HTMLElement, wallet: { cash: number },
     else if (banker.length) banker.forEach(() => S.dealerRow.append(cardImg(null)));
     if (phase === 'set') {
       const hwFront = new Set(hw().front);
-      mine.forEach((c, i) => { const im = cardImg(c, 'ccard pick' + (front.has(i) ? ' up' : '') + (hwFront.has(c) ? ' hw' : '')); im.onclick = () => { if (front.has(i)) front.delete(i); else if (front.size < 2) front.add(i); sfx('ui_click'); draw(); }; S.playerRow.append(im); });
+      mine.forEach((c, i) => { const im = cardImg(c, 'ccard pick' + (front.has(i) ? ' up' : '') + (hwFront.has(c) && !coachMode.after ? ' hw' : '')); im.onclick = () => { if (front.has(i)) front.delete(i); else if (front.size < 2) front.add(i); sfx('ui_click'); draw(); }; S.playerRow.append(im); });
     } else if (mySet) { const g = el('div', 'pgset'); g.append(...mySet.back.map(c => cardImg(c)), el('i'), ...mySet.front.map(c => cardImg(c))); S.playerRow.append(g); }
     S.circles.innerHTML = '';
     S.circles.append(circle(tr(P.bet), bet, phase === 'bet' ? () => { if (busy || rail < sel.value || bet + sel.value > V.max) return; rail -= sel.value; bet += sel.value; sfx('chip_bet', 0.4); draw(); } : null, `MIN $${V.min}`));
@@ -322,11 +328,11 @@ export async function paiGowScreen(stage: HTMLElement, wallet: { cash: number },
     S.actions.innerHTML = '';
     if (phase === 'bet' || phase === 'done') S.actions.append(button(tr(W.clear), '', () => { rail += bet; bet = 0; draw(); }, phase === 'bet' && bet > 0), button(tr(W.deal), 'gold', () => void deal(), !busy && phase === 'bet' && bet >= V.min), button(tr(W.leave), 'red', leave, !busy));
     else {
-      S.actions.append(button(tr(P.house), '', () => { const h = hw(); front = new Set(h.front.map(c => mine.indexOf(c))); draw(); }, !busy),
-        button(tr(P.set), 'gold', () => void setHand(), !busy && front.size === 2));
+      if (!coachMode.after) S.actions.append(button(tr(P.house), '', () => { const h = hw(); front = new Set(h.front.map(c => mine.indexOf(c))); draw(); }, !busy));
+      S.actions.append(button(tr(P.set), 'gold', () => void setHand(), !busy && front.size === 2));
     }
     S.coach.innerHTML = ''; S.coach.append(el('h4', '', tr(W.coach)), el('div', '', phase === 'set' ? tr(P.pick) : tr(T('Seven cards: a five-card hand that beats a two-card hand. Win both to win; one each is a push.', '일곱 장: 두 장 손보다 높은 다섯 장 손. 둘 다 이겨야 승리, 하나씩이면 푸시.'))));
-    if (phase === 'set') S.coach.append(el('div', 'note', tr(P.hw)));
+    if (phase === 'set' && !coachMode.after) S.coach.append(el('div', 'note', tr(P.hw)));
     if (note) S.coach.append(el('div', 'note', note));
     if (H.status) { S.missionBox.style.display = ''; S.missionBox.textContent = H.status(); }
   }
@@ -340,6 +346,7 @@ export async function paiGowScreen(stage: HTMLElement, wallet: { cash: number },
     const fr = [...front].map(i => mine[i]); const s: Setting = { front: fr, back: mine.filter(c => !fr.includes(c)) };
     if (!valid(s)) { fouls++; S.say(tr(P.foul), 2400); sfx('ui_click'); return; }
     busy = true; mySet = s; const h = hw(); const usedHw = h.front.every(c => fr.includes(c));
+    note = usedHw ? tr(T('House way. ✓', '하우스 웨이. ✓')) : tr(T('Not the house way: the dealer’s book would set this hand differently. The first rule: keep the best pair in back, the next pair in front.', '하우스 웨이가 아니다. 딜러의 규칙표는 다르게 세팅한다. 첫 규칙: 가장 좋은 페어는 뒤, 그다음 페어는 앞.'));
     bankSet = houseWay(banker); phase = 'done'; draw(); sfx('card_flip'); await sleep(fast ? 0 : 600);
     const r = settlePg(mySet, bankSet, bet);
     rail += bet + r.net; stats.rounds++; stats.handle += bet; stats.result += r.net; if (r.result === 'push') stats.pushes++;
