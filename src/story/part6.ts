@@ -409,7 +409,7 @@ export const P6C9: Chapter = {
 
 export const ENDING_ASHFORD_MONEY = {
   id: 'ashford_money',
-  title: { en: 'Ending — Ashford Money', ko: '엔딩 — 애시퍼드의 돈' },
+  title: { en: 'Bad Ending — Ashford Money', ko: '배드 엔딩 — 애시퍼드의 돈' },
   text: {
     en: 'The wire clears at four in the afternoon. By Friday the Silver Lantern belongs to an Ashford holding company, and Nina keeps her office and her title, “general manager,” and an Ashford lawyer’s signature on every check over five thousand dollars. The price plates stay up; they test well. Lottie goes home to Atlantic City for a while, and on her twenty-second birthday her father offers her a seat at the Grand. She takes it. She is very good at it. She never runs anything of her own. — You can go back to Chapter 52 and choose again.',
     ko: '송금은 오후 4시에 들어온다. 금요일이 되자 실버 랜턴은 애시퍼드 지주회사 소유가 되고, 니나는 사무실과 “총지배인”이라는 직함을 지킨다. 그리고 5천 달러가 넘는 수표마다 애시퍼드 변호사의 서명이 붙는다. 가격 명판은 그대로 남는다. 반응이 좋으니까. 로티는 잠시 애틀랜틱시티 집으로 돌아가고, 스물두 번째 생일에 아버지가 그랜드의 자리를 제안한다. 그녀는 받아들인다. 아주 잘 해낸다. 자기 것을 운영하는 일은 끝내 없다. — 52장으로 돌아가 다시 고를 수 있다.',

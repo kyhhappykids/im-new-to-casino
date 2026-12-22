@@ -281,8 +281,10 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     });
   },
   // ---- 5부
-  p5c1: (stage, back) => drillMission(stage, back, 'p5c1', [BAC_COUNT], { count: 12, mistakes: 1, seconds: 10, title: T('Count the hand · {n} / {t}', '손 세기 · {n} / {t}') }),
-  p5c2: (stage, back) => drillMission(stage, back, 'p5c2', [BAC_DRAW], { count: 15, mistakes: 1, seconds: 10, title: T('Drawing rules · {n} / {t}', '드로 규칙 · {n} / {t}') }),
+  p5c1: (stage, back) => drillMission(stage, back, 'p5c1', [BAC_COUNT], { count: 12, mistakes: 1, seconds: 10, title: T('Count the hand · {n} / {t}', '손 세기 · {n} / {t}'),
+    win: T('{t} hands, {w} mistake(s). Tens and faces are zero; keep the last digit.', '손 {t}개, 실수 {w}개. 10과 그림 카드는 0, 끝자리만 남긴다.'), lose: T('{w} mistakes. Allowed: {m}. Add the cards, drop the tens digit.', '실수 {w}개. 허용: {m}개. 카드를 더하고 십의 자리는 버린다.') }),
+  p5c2: (stage, back) => drillMission(stage, back, 'p5c2', [BAC_DRAW], { count: 15, mistakes: 1, seconds: 10, title: T('Drawing rules · {n} / {t}', '드로 규칙 · {n} / {t}'),
+    win: T('{t} decisions, {w} mistake(s). The tableau decides; nobody chooses.', '판단 {t}개, 실수 {w}개. 규칙표가 정한다. 아무도 고르지 않는다.'), lose: T('{w} mistakes. Allowed: {m}. Player first: 0–5 draws. Then the Banker checks the table against the Player’s third card.', '실수 {w}개. 허용: {m}개. 플레이어 먼저: 0~5면 받는다. 그다음 뱅커는 플레이어의 세 번째 카드로 표를 본다.') }),
   // 39장: 로드를 보면서도 같은 금액을 뱅커에 30판
   p5c3: (stage, back) => {
     let hands = 0, unit = 0, ended = false;
@@ -347,7 +349,8 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   },
   // ---- 6부
   p6c1: (stage, back) => quizMission(stage, back, 'p6c1', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(LEDGER, () => r.next()); }, { pass: 8, title: T('The ledger · {n} / {t}', '장부 · {n} / {t}') }),
-  p6c2: (stage, back) => drillMission(stage, back, 'p6c2', [HOLD_EDGE], { count: 12, mistakes: 1, seconds: 25, title: T('Edge or hold · {n} / {t}', '엣지인가 홀드인가 · {n} / {t}') }),
+  p6c2: (stage, back) => drillMission(stage, back, 'p6c2', [HOLD_EDGE], { count: 12, mistakes: 1, seconds: 25, title: T('Edge or hold · {n} / {t}', '엣지인가 홀드인가 · {n} / {t}'),
+    win: T('{t} answers, {w} mistake(s). Edge is the price; hold is what this month happened to keep.', '답 {t}개, 실수 {w}개. 엣지는 가격, 홀드는 이번 달에 우연히 남은 몫이다.'), lose: T('{w} mistakes. Allowed: {m}. Edge is on the bet; hold is win ÷ drop.', '실수 {w}개. 허용: {m}개. 엣지는 베팅에 붙고, 홀드는 윈 ÷ 드롭이다.') }),
   // 48장: 프리야의 모델로 3:2와 6:5를 1년씩 돌려 비교
   p6c3: (stage, back) => {
     const runs: Partial<Record<'3:2' | '6:5', Quarter>> = {}; let ended = false;
@@ -370,8 +373,10 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
     });
   },
   p6c4: (stage, back) => quizMission(stage, back, 'p6c4', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SURVEILLANCE, () => r.next()); }, { pass: 8, title: T('Surveillance shift · {n} / {t}', '감시실 근무 · {n} / {t}') }),
-  p6c5: (stage, back) => drillMission(stage, back, 'p6c5', [PAST_POST], { count: 12, mistakes: 1, seconds: 20, title: T('Review the clips · {n} / {t}', '영상 검토 · {n} / {t}') }),
-  p6c6: (stage, back) => drillMission(stage, back, 'p6c6', [CASH_REPORTING], { count: 12, mistakes: 1, seconds: 25, title: T('Audit with Helen · {n} / {t}', '헬렌과 감사 · {n} / {t}') }),
+  p6c5: (stage, back) => drillMission(stage, back, 'p6c5', [PAST_POST], { count: 12, mistakes: 1, seconds: 20, title: T('Review the clips · {n} / {t}', '영상 검토 · {n} / {t}'),
+    win: T('{t} clips, {w} mistake(s). Joy wants you on Thursdays.', '영상 {t}개, 실수 {w}개. 조이가 목요일마다 와 달란다.'), lose: T('{w} mistakes. Allowed: {m}. Watch the dolly: anything placed after it goes down is a past post.', '실수 {w}개. 허용: {m}개. 돌리를 보자. 그게 내려간 뒤에 놓인 것은 패스트 포스트다.') }),
+  p6c6: (stage, back) => drillMission(stage, back, 'p6c6', [CASH_REPORTING], { count: 12, mistakes: 1, seconds: 25, title: T('Audit with Helen · {n} / {t}', '헬렌과 감사 · {n} / {t}'),
+    win: T('{t} entries, {w} mistake(s). Helen closes the folder.', '항목 {t}개, 실수 {w}개. 헬렌이 서류철을 덮는다.'), lose: T('{w} mistakes. Allowed: {m}. Cash in and cash out add up separately, per gaming day, over $10,000.', '실수 {w}개. 허용: {m}개. 들어온 현금과 나간 현금은 게이밍 데이마다 따로 합산, $10,000 초과.') }),
   p6c7: (stage, back) => quizMission(stage, back, 'p6c7', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(REGULATORS, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Before the Commission · {n} / {t}', '커미션 앞에서 · {n} / {t}') }),
   // 53장: 예산 안에서 재개장 계획. 청문회 약속(케이지 감독관, 외부 감사, 감시 상근)과 명판 약속(3:2, 가격 표시)을 지키고, 예상 비율 1.25 이상
   p6c8: (stage, back) => {

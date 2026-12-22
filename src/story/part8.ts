@@ -3,7 +3,8 @@
 //   네바다 규정 5.170(문제 도박 대응 프로그램): 게이밍 구역·케이지·게이밍 구역의 현금 인출기 근처에 문제 도박의 성격과 증상, 무료 상담 전화번호를 담은
 //     자료를 둔다. 손님을 직접 대하는 직원은 교육을 받는다(문제 도박자를 가려낼 의무는 없다). 크레딧을 주거나 수표를 바꿔 주거나 우편 마케팅을 하는
 //     라이선시는 손님이 스스로 크레딧·수표 교환·우편물을 끊을 수 있는 자기 제한 프로그램을 둔다.
-//   상담 전화: 전미 문제 도박 협의회(NCPG)는 2025년 9월 29일 번호를 1-800-522-4700으로 바꿨다(네바다 게이밍 컨트롤 보드 공지 2025-74).
+//   상담 전화: 전미 문제 도박 협의회(NCPG)는 2025년 9월 29일 1-800-GAMBLER를 잃고 1-800-522-4700으로 돌아갔다(네바다 게이밍 컨트롤 보드 공지 2025-74),
+//     2026년 1월 29일 새 번호 1-800-MY-RESET을 열었다. 522-4700도 계속 연결된다(NCPG FAQ).
 //   라이선스: 보드가 조사하고(비용은 신청자가 낸다) 승인 또는 거부를 권고하고, 커미션이 최종 결정한다. 보드가 거부를 권고하면 커미션은
 //     출석 위원 만장일치로만 허가할 수 있다. 커미션은 권고가 올라온 뒤 120일 안에 결정해야 한다(NRS 463.210, 463.220).
 //   도박사의 파산: 불리한 짝수 베팅에서 돈을 두 배로 만들 확률은 한 번에 거는 쪽이 가장 높다. 더블 제로 룰렛 레드(18/38)로 $300를 $600로:
@@ -52,9 +53,9 @@ export const P8C1: Chapter = {
       en: 'The number on the cage card is old.',
       ko: '케이지 카드에 적힌 번호가 옛날 거야.' },
     { who: 'joy', face: 'smile',
-      en: 'Good eye. The national helpline changed its number last year: one, eight hundred, five two two, forty-seven hundred. The Board sent every licensee a notice. We missed it.',
-      ko: '눈 좋네. 전국 상담 전화가 작년에 번호를 바꿨어. 1-800-522-4700. 보드가 모든 라이선시에 공지를 보냈는데, 우리가 놓쳤어.',
-      note: { en: 'The National Council on Problem Gambling’s helpline is 1-800-522-4700 (call, text or chat, 24/7). Nevada’s Gaming Control Board told licensees to update their signs when the number changed in 2025.', ko: '전미 문제 도박 협의회 상담 전화는 1-800-522-4700(전화·문자·채팅, 24시간). 2025년 번호가 바뀌자 네바다 게이밍 컨트롤 보드는 라이선시들에게 안내물을 고치라고 공지했다. 한국은 1336.' } },
+      en: 'Good eye. The national helpline changed its number twice in four months. First back to one, eight hundred, five two two, forty-seven hundred. Then one, eight hundred, M-Y, R-E-S-E-T. The Board sent every licensee a notice. We missed it.',
+      ko: '눈 좋네. 전국 상담 전화가 넉 달 사이에 번호를 두 번 바꿨어. 먼저 1-800-522-4700으로, 그다음 1-800-MY-RESET으로. 보드가 모든 라이선시에 공지를 보냈는데, 우리가 놓쳤어.',
+      note: { en: 'The National Council on Problem Gambling lost the use of 1-800-GAMBLER in September 2025 and went back to 1-800-522-4700; Nevada’s Gaming Control Board told licensees to update their signs. In January 2026 it adopted 1-800-MY-RESET, and 1-800-522-4700 still connects (call, text or chat, 24/7).', ko: '전미 문제 도박 협의회는 2025년 9월 1-800-GAMBLER를 쓸 수 없게 되어 1-800-522-4700으로 돌아갔고, 네바다 게이밍 컨트롤 보드는 라이선시들에게 안내물을 고치라고 공지했다. 2026년 1월 새 번호 1-800-MY-RESET을 정했고, 1-800-522-4700도 계속 연결된다(전화·문자·채팅, 24시간). 한국은 1336.' } },
     { who: 'joy', face: 'serious',
       en: 'And because we cash checks and send mailers, we need a self-limit program. A customer can bar themselves from check cashing, from credit, from every mailer we send. In writing. And we have to honor it.',
       ko: '그리고 우리는 수표를 바꿔 주고 우편물을 보내니까 자기 제한 프로그램도 있어야 해. 손님이 수표 교환, 크레딧, 우리가 보내는 모든 우편물을 스스로 끊을 수 있어. 서면으로. 우리는 그걸 지켜야 하고.',
