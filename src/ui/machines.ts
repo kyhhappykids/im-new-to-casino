@@ -99,6 +99,22 @@ const GAMES = {
   deuces: { evaluate: evalDeuces as (c: Card[]) => string, names: DW_NAMES as Record<string, L>, royal: 'naturalRoyal', order: ['naturalRoyal', 'fourDeuces', 'wildRoyal', 'fiveKind', 'straightFlush', 'quads', 'fullHouse', 'flush', 'straight', 'trips'] },
 };
 const OPTS = new Map<Record<string, number>, VpOptimizer>();
+/** 5코인 미만에서는 로열이 코인당 250: 홀드 계산도 그 배당표로 (같은 배당표 객체마다 한 번만 만든다) */
+const LOW_PT = new Map<Record<string, number>, Record<string, number>>();
+/** 미국 세법: 슬롯·비디오 포커 한 번의 당첨이 $2,000 이상이면 핸드페이와 W-2G (2026년 1월 1일부터, 그 전엔 $1,200) */
+export const HAND_PAY = 2000;
+function handPay(root: HTMLElement, dollars: number): Promise<void> {
+  return new Promise(resolve => {
+    sfx('win_big');
+    const m = el('div', 'modal'); const p = el('div', 'panel');
+    p.append(el('h3', '', tr({ en: `Hand pay · ${money(dollars)}`, ko: `핸드페이 · ${money(dollars)}` })),
+      el('p', '', tr({ en: 'The machine locks up and the candle on top flashes. Anything of $2,000 or more on one spin or hand is paid by hand, not to credits.', ko: '기계가 잠기고 위의 캔들이 깜박인다. 한 번에 $2,000 이상이면 크레딧이 아니라 손으로 지급한다.' })),
+      el('p', '', tr({ en: 'An attendant and a supervisor arrive, check your photo ID and Social Security number, and fill in IRS Form W-2G. You sign it and get a copy. With your SSN nothing is withheld; the win goes on your tax return, and your losses can offset it only if you itemize and keep records.', ko: '직원과 감독자가 와서 사진 신분증과 사회보장번호를 확인하고 IRS 양식 W-2G를 작성한다. 서명하고 사본을 받는다. 사회보장번호를 주면 원천징수는 없다. 당첨은 세금 신고에 들어가고, 손실은 항목별 공제를 하고 기록을 남겼을 때만 상계할 수 있다.' })),
+      el('p', 'freenote', tr({ en: 'The cash is counted out to you in front of the machine. A tip for the attendant is customary, never required.', ko: '현금은 기계 앞에서 세어 준다. 직원 팁은 관례일 뿐, 의무는 아니다.' })));
+    const b = button(tr({ en: 'Sign the W-2G and take the cash', ko: 'W-2G에 서명하고 현금 받기' }), 'gold', () => { m.remove(); sfx('cash_register'); resolve(); });
+    p.append(b); m.append(p); root.append(m);
+  });
+}
 export interface VpVenue { title: L; note: L; header: string; paytable: Record<string, number>; denom: number; edge: number; game?: keyof typeof GAMES; }
 /** 장 미션용 갈고리: 손마다 홀드 실수 비용(코인 1개당 기대값 차이)을 알려 준다 */
 export interface VpHooks { status?(): string; onHand?(info: { cost: number; best: number; coins: number }): void; }
@@ -143,6 +159,12 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
   const stats = { rounds: 0, handle: 0, result: 0, expected: 0, miss: 0 };
   if (!OPTS.has(PT)) { ui.msg.textContent = tr(S.building); ui.msg.classList.add('show'); await sleep(50); OPTS.set(PT, new VpOptimizer(PT, G.evaluate)); ui.msg.classList.remove('show'); }
   const OPT = OPTS.get(PT)!;
+  async function optFor(c: number): Promise<VpOptimizer> {
+    if (c === 5) return OPT;
+    let low = LOW_PT.get(PT); if (!low) { low = { ...PT, [G.royal]: 250 }; LOW_PT.set(PT, low); }
+    let o = OPTS.get(low); if (!o) { ui.msg.textContent = tr(S.building); ui.msg.classList.add('show'); await sleep(50); o = new VpOptimizer(low, G.evaluate); OPTS.set(low, o); ui.msg.classList.remove('show'); }
+    return o;
+  }
 
   function drawCards() {
     cardsRow.innerHTML = '';
@@ -172,7 +194,8 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
     credits -= coins; win = 0; stats.handle += coins * DENOM; stats.rounds++;
     shoe = new Shoe(1, 1, rng); hand = [0, 1, 2, 3, 4].map(() => shoe.draw()); held.fill(false);
     phase = 'held'; sfx('card_deal'); drawCards(); draw();
-    const best = OPT.best(hand);
+    const O = await optFor(coins);
+    const best = O.best(hand);
     ui.coach.innerHTML = '';
     if (coachMode.after) ui.coach.append(el('div', '', tr({ en: 'Pick your holds. The coach reviews them after the draw.', ko: '홀드는 내가 고른다. 코치는 드로 뒤에 돌아본다.' })));
     else ui.coach.append(el('div', '', f(S.best, { h: holdText(best.mask), ev: best.ev.toFixed(3) })));
@@ -184,7 +207,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
   }
   async function drawPhase() {
     const mask = held.reduce((m, h, i) => m | (h ? 1 << i : 0), 0);
-    const evs = OPT.holdEvs(hand); const best = Math.max(...evs);
+    const evs = (await optFor(coins)).holdEvs(hand); const best = Math.max(...evs);
     const cost = best - evs[mask];
     stats.expected += coins * DENOM * (1 - evs[mask]); // 이번 손의 실제 기대 손실 (전략 실수 포함)
     stats.miss += cost * coins * DENOM;
@@ -193,7 +216,8 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
     const h = G.evaluate(hand);
     const pay = h === G.royal ? (coins === 5 ? 4000 : 250 * coins) : (PT[h] ?? 0) * coins;
     H.onHand?.({ cost, best, coins });
-    win = pay; credits += pay; stats.result += (pay - coins) * DENOM;
+    win = pay; stats.result += (pay - coins) * DENOM;
+    if (pay * DENOM >= HAND_PAY) { drawCards(); await handPay(ui.root, pay * DENOM); wallet.cash += pay * DENOM; } else credits += pay;
     phase = 'bet'; held.fill(false); drawCards(); draw();
     pt.querySelectorAll('tr').forEach(r => r.classList.toggle('hit', (r as HTMLElement).dataset.h === h));
     payoff(ui.root, (pay - coins) * DENOM, { bet: coins * DENOM, quiet: true, noChips: true, x: 0.42, y: 0.45 });
@@ -259,7 +283,8 @@ export async function classicSlotScreen(stage: HTMLElement, wallet: { cash: numb
     last = res.symbols; show(last);
     // 최대 코인 보너스: 빨강 7 세 개는 3코인일 때만 2500 (1코인 200, 2코인 400). 그래서 이 기계는 3코인이 조금 낫다
     const top = res.symbols.every(x => x === 'R7');
-    win = top && coins === 3 ? 2500 : res.win * coins; credits += win; stats.result += win - coins;
+    win = top && coins === 3 ? 2500 : res.win * coins; stats.result += win - coins;
+    if (win >= HAND_PAY) { show(last); await handPay(ui.root, win); wallet.cash += win; } else credits += win;
     if (top && coins < 3) say(tr({ en: 'Three red sevens on fewer than 3 coins: 2500 was on the table.', ko: '3코인 미만의 빨강 7 세 개: 2500이 걸려 있었다.' }), 2600);
     if (win >= coins * 50) void cutin(stage, 'jackpot');
     reelStops(reels, '.reel');
