@@ -33,7 +33,7 @@ export const PARADISE_FREEBET: BjVenue = {
 
 // ================================================================ 공용 조각
 export const W = {
-  rail: T('Rail', '레일'), deal: T('Deal', '딜'), clear: T('Clear', '지우기'), leave: T('Leave', '나가기'), rebet: T('Same bet', '같은 베팅'),
+  rail: T('Rail', '레일'), deal: T('Deal', '딜'), clear: T('Clear', '지우기'), leave: T('Color up & leave', '칩 바꾸고 일어서기'), rebet: T('Same bet', '같은 베팅'),
   coach: T('Coach', '코치'), hands: T('Hands', '판 수'),
 };
 export function cardImg(c: Card | null, cls = 'ccard') {

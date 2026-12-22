@@ -2,7 +2,7 @@
 import type { L } from './tablekit';
 const T = (en: string, ko: string): L => ({ en, ko });
 
-export const CODAS: Record<string, L> = {
+export const CODAS: Record<string, L | { who: string; text: L }> = {
   p1c1: T('“You walked in, you looked around, you didn’t spend a dime. Most people can’t do that on their first night.”', '“들어와서, 둘러보고, 한 푼도 안 썼어. 첫날 밤에 그걸 하는 사람 별로 없어.”'),
   p1c2: T('“Count it in front of me, every time. The window likes people who count.”', '“매번 내 앞에서 세요. 창구는 세는 손님을 좋아해요.”'),
   p1c3: T('“Every table tells you its price. Now you know where it’s written.”', '“테이블마다 가격을 말해 줘. 이제 어디 적혀 있는지 알잖아.”'),
@@ -45,16 +45,16 @@ export const CODAS: Record<string, L> = {
   p5c4: T('“One card each, and the tie is where they get you. You saw it.”', '“한 장씩, 그리고 걸리는 곳은 타이죠. 봤군요.”'),
   p5c5: T('“You set them without asking me. My grandmother would have liked you.”', '“나한테 묻지 않고 맞췄네요. 우리 할머니가 당신을 좋아했을 거예요.”'),
   p5c6: T('“Small, Big, Odd, Even. The boring bets are the cheap ones. Now you know why.”', '“스몰, 빅, 홀, 짝. 지루한 베팅이 싼 베팅이에요. 이제 이유를 알죠.”'),
-  p5c7: T('“The guest spoke first, the floor had no fours, and the tea was hot. Mr. Lau will remember.”', '“손님이 먼저 말했고, 4층은 없었고, 차는 따뜻했어요. 라우 선생님은 기억할 거예요.”'),
-  p5c8: T('“You paid the squeeze faster than my own crew. Don’t let it go to your head.”', '“내 크루보다 스퀴즈 정산이 빠르군요. 우쭐하진 마시고.”'),
+  p5c7: { who: 'wei', text: T('“The tea was hot and the small rules held. Mr. Lau will remember the evening.”', '“차는 따뜻했고 작은 규칙들은 지켜졌어요. 라우 선생님은 이 저녁을 기억할 거예요.”') },
+  p5c8: { who: 'wei', text: T('“Victor Crane watched you pay that squeeze from across the salon. He will remember your hands. So will I, for better reasons.”', '“빅터 크레인이 살롱 건너편에서 당신의 스퀴즈 정산을 지켜봤어요. 그 손을 기억할 거예요. 나도요, 더 좋은 이유로.”') },
   p5c9: T('“Thirteen Bankers, and you bet the same twenty-five. That is the bravest thing I saw tonight.”', '“뱅커 열세 번, 그리고 똑같이 25를 걸었죠. 오늘 밤 본 것 중 가장 용감한 일이에요.”'),
   p6c1: T('“Drop isn’t win, and win isn’t profit. You just learned more than half the people who own casinos.”', '“드롭은 윈이 아니고, 윈은 이익이 아냐. 카지노 주인 절반보다 많이 배웠어.”'),
   p6c2: T('“Hold isn’t cheating and it isn’t luck. It’s chips going round. Good eye.”', '“홀드는 사기도 운도 아냐. 칩이 도는 거지. 눈 좋네.”'),
   p6c3: T('“You kept the three-to-two. The regulars won’t thank you. They’ll just keep coming back.”', '“3:2를 지켰네. 단골들이 고맙다곤 안 할 거야. 그냥 계속 올 뿐이지.”'),
-  p6c4: T('“A camera down is a report, not a secret. The Board likes owners who call first.”', '“카메라 고장은 보고할 일이지 숨길 일이 아니에요. 보드는 먼저 전화하는 주인을 좋아해요.”'),
+  p6c4: { who: 'joy', text: T('“A camera down is a report, not a secret. Screen nineteen is back, and so is my coffee.”', '“카메라 고장은 보고할 일이지 숨길 일이 아니에요. 19번 화면이 돌아왔고, 내 커피도요.”') },
   p6c5: T('“You watched the hands, not the drink. That’s the whole trick, and you didn’t fall for it.”', '“음료 말고 손을 봤어요. 그게 수법의 전부고, 안 넘어갔네요.”'),
   p6c6: T('“Clean file. I don’t say that often, Miss Ashford.”', '“깨끗한 서류예요. 자주 하는 말 아니에요, 애시퍼드 양.”'),
-  p6c7: T('“The stipulation is accepted. The Commission notes the self-report.”', '“합의는 수락됩니다. 위원회는 자진 신고를 기록에 남깁니다.”'),
+  p6c7: { who: 'nina', text: T('“Five to nothing. Grandpa Sal sat in that room in 1987 and got four to one. Don’t tell him I said that.”', '“5 대 0. 살 할아버지가 1987년에 그 방에서 4 대 1을 받았어. 내가 이 말 했다고 하지 마.”') },
   p6c8: T('“The doors are open, the prices are on the wall, and the tea is still hot. Good evening, Miss Ashford.”', '“문은 열렸고, 가격은 벽에 있고, 차는 아직 따뜻하네요. 좋은 저녁입니다, 애시퍼드 양.”'),
   p6c9: T('“One quarter in the green. Don’t frame it. Run the next one.”', '“한 분기 흑자. 액자에 넣지 마. 다음 분기 돌려.”'),
   p7c1: T('“You can price a comp now. Most players never ask what their dinner cost them.”', '“이제 콤프에 값을 매길 수 있군요. 대부분은 저녁이 얼마였는지 묻지도 않죠.”'),
@@ -71,8 +71,8 @@ export const CODAS: Record<string, L> = {
   p8c3: T('“Class dismissed. Teacher.”', '“수업 끝. 선생님.”'),
   p8c4: T('“Three hours, one budget, and I still have money for the bus. I didn’t think that was possible here.”', '“세 시간, 예산 하나, 그리고 아직 버스비가 있어요. 여기서 그게 가능한 줄 몰랐어요.”'),
   p8c5: T('“The whole circuit, and you never once bet scared. I’ll tell them in Reno.”', '“서킷 전체에서 한 번도 겁먹고 걸지 않았어요. 리노에 가서 얘기할게요.”'),
-  p8c6: T('“The license will take months. You already did the hard part: you told them everything.”', '“라이선스는 몇 달 걸릴 거야. 어려운 건 이미 했어. 전부 말했잖아.”'),
+  p8c6: { who: 'nina', text: T('“Five percent of a fourteen-table casino. Grandpa Sal would have framed the letter. I’m going to.”', '“테이블 열네 개짜리 카지노의 5퍼센트. 살 할아버지라면 그 편지를 액자에 넣었을 거야. 나도 그럴 거고.”') },
   p8c7: T('“Same chair as the first night, Lottie. Different person in it.”', '“첫날 밤이랑 같은 의자야, 로티. 앉은 사람이 달라졌을 뿐.”'),
-  p8c8: T('“I came to tempt you one last time. I think I’ll just order a coffee instead.”', '“마지막으로 한 번 유혹하러 왔는데. 그냥 커피나 시켜야겠군요.”'),
-  p8c9: T('“The queen of the casino, and she still counts her change at the window. Good girl.”', '“카지노의 여왕이 아직도 창구에서 거스름돈을 센다. 장하다, 우리 손녀.”'),
+  p8c8: { who: 'nina', text: T('“Laminate that one. I’m handing it out at the door next month.”', '“그거 코팅하자. 다음 달에 입구에서 나눠 줄 거야.”') },
+  p8c9: { who: 'grandpa', text: T('“The queen of the casino, and she still counts her change at the window. Good girl.”', '“카지노의 여왕이 아직도 창구에서 거스름돈을 센다. 장하다, 우리 손녀.”') },
 };

@@ -164,7 +164,7 @@ export const SCENES: Record<string, SceneDef> = {
           { label: T('“Fifty thousand dollars. That’s what I lost.”', '“5만 달러요. 제가 잃은 금액이에요.”'), fx: { read: -5 }, reply: T('“That is what you lost. It is not what you were worth.” He seems almost disappointed, which is its own kind of compliment.', '“그건 잃은 금액이죠. 값어치는 아니에요.” 거의 실망한 듯하다. 그것도 일종의 칭찬이다.'), who: 'richard' },
           { label: T('“Six hundred. At my real edge, half a percent, not two.”', '“600이요. 제 실제 엣지인 0.5퍼센트로 치면요, 2퍼센트가 아니라.”'), fx: { read: 5 }, reply: T('“If you had played well, yes. You did not, that night.” Right arithmetic, wrong night: the rating is about how a player actually plays.', '“잘 쳤다면, 그렇죠. 그날 밤은 아니었어요.” 계산은 맞고, 밤이 틀렸다. 레이팅은 손님이 실제로 어떻게 치는가다.'), who: 'richard' },
         ] },
-      { who: 'richard', text: T('He slides a card across the linen. The Gilded Invitational: ten-thousand-dollar entry, waived. In small print: invited players must hold twenty-five thousand in front money or an approved credit line.', '그가 리넨 위로 카드를 민다. 길디드 인비테이셔널: 1만 달러 참가비 면제. 작은 글씨: 초대 선수는 2만 5천 달러의 예치금이나 승인된 크레딧 라인을 갖춰야 한다.'),
+      { who: 'richard', text: T('“The Gilded Invitational, next month. Sixty players, three hundred thousand in prizes. Your entry is on me.” He slides a card across the linen: ten-thousand-dollar entry, waived. In small print: invited players must hold twenty-five thousand in front money or an approved credit line.', '“다음 달 길디드 인비테이셔널. 선수 60명, 상금 30만. 참가비는 제가 내죠.” 그가 리넨 위로 카드를 민다: 1만 달러 참가비 면제. 작은 글씨: 초대 선수는 2만 5천 달러의 예치금이나 승인된 크레딧 라인을 갖춰야 한다.'),
         options: [
           { label: T('“The entry is free. The door into it costs twenty-five thousand.”', '“참가는 공짜. 들어가는 문이 2만 5천이네요.”'), fx: { read: 12 }, reply: T('“Victor can help you with the door. That is what hosts are for.” He smiles. She has read the card, and he knows she has.', '“문은 빅터가 도와드릴 수 있죠. 호스트가 그러라고 있는 겁니다.” 그가 웃는다. 그녀가 카드를 읽었고, 그도 그걸 안다.'), who: 'richard' },
           { label: T('“I’ll put up the Stake as front money. It’s just sitting there.”', '“스테이크를 예치금으로 걸게요. 그냥 놀고 있는 돈이니까.”'), fx: { read: -5, free: -25 }, reply: T('“Splendid.” Too quickly. Front money on deposit at the cage is a bankroll one walk away from the felt, every hour of the tournament.', '“훌륭하군요.” 너무 빠르다. 케이지에 맡긴 예치금은 토너먼트 내내 펠트에서 몇 걸음 떨어진 판돈이다.'), who: 'richard', flag: ['stake', 'deposited'] },
@@ -271,5 +271,40 @@ export const SCENES: Record<string, SceneDef> = {
     judge: m => m.suit >= 80
       ? { ok: true, text: T('Five hands. The motion carries. A full disclosure, a clean source of funds, and a reason that was hers. Licensed.', '다섯 손. 가결. 빠짐없는 공개, 깨끗한 자금 출처, 그리고 그녀만의 이유. 면허.') }
       : { ok: false, text: T('The Board recommends approval with conditions, and the Commission continues the item for more information. Disclose everything; show where every dollar came from; tell them why in your own words.', '보드는 조건부 승인을 권고하고, 위원회는 추가 자료를 위해 안건을 연기한다. 모두 공개하고, 모든 달러의 출처를 보이고, 이유는 자기 말로.') },
+  },
+
+  // 71장 일어서기: 공항 가는 차 안, 다음 사람의 냅킨
+  p8c8: {
+    meters: [{ key: 'safe', label: T('Plan holds', '계획의 힘'), start: 30 }, { key: 'fun', label: T('Still a fun night', '여전히 즐거운 밤'), start: 50 }],
+    beats: [
+      { who: 'nina', text: T('Five in the morning, Nina’s car, the airport road. “Write one for Alex’s sister. First trip, next month. She has fifteen hundred in savings and rent due on the first. What’s line one?”', '새벽 5시, 니나의 차, 공항 가는 길. “알렉스 누나 것도 하나 써 줘. 첫 여행, 다음 달. 저축 1,500에 1일에 월세가 나가. 첫 줄은?”'),
+        options: [
+          { label: T('Bring $200 in cash: money she could lose and still pay rent', '현금 $200: 잃어도 월세를 낼 수 있는 돈'), fx: { safe: 25, fun: 0 }, reply: T('“Two hundred. Written in pen.” Nina nods at the road.', '“200. 펜으로.” 니나가 도로를 보며 고개를 끄덕인다.'), who: 'nina' },
+          { label: T('Bring $500, so a bad first hour doesn’t end the trip', '$500, 첫 한 시간이 나빠도 여행이 끝나지 않게'), fx: { safe: 10, fun: 10 }, reply: T('“Five hundred is a third of her savings.” Reasonable for the trip, harder for the rent.', '“500은 저축의 3분의 1이야.” 여행엔 합리적이고, 월세엔 빠듯하다.'), who: 'nina' },
+          { label: T('“It’s her trip. She decides on the night.”', '“그녀의 여행이야. 그날 밤에 정하게.”'), fx: { safe: -15, fun: 5 }, reply: T('“That’s how your birthday went.” She doesn’t say it unkindly.', '“네 생일 밤이 그랬지.” 모질게 말하지는 않는다.'), who: 'nina' },
+        ] },
+      { who: 'nina', text: T('“Line two: where and how much a hand?”', '“둘째 줄: 어디서, 한 판에 얼마?”'),
+        options: [
+          { label: T('$10 at a 3:2 table downtown: about $4 an hour, twenty bets of cushion', '다운타운 3:2 $10: 시간당 약 $4, 베팅 스무 번의 여유'), fx: { safe: 20, fun: 10 }, reply: T('“And she can talk to the dealer.” Cheap, slow, sociable.', '“딜러랑 얘기도 할 수 있고.” 싸고, 느리고, 어울리기 좋다.'), who: 'nina' },
+          { label: T('$5 craps on the pass line with odds, for the crowd', '사람들 때문에, 패스 라인에 오즈 붙인 $5 크랩스'), fx: { safe: 15, fun: 20 }, reply: T('“Loud, cheap, and the best bet in the house. She’ll come home hoarse.” The odds swing more, and she will love it.', '“시끄럽고 싸고 하우스 최고의 베팅. 목이 쉬어서 오겠네.” 오즈 때문에 출렁임은 크지만 그녀는 좋아할 것이다.'), who: 'nina' },
+          { label: T('Penny slots, so the money lasts', '돈이 오래가게 페니 슬롯'), fx: { safe: -5, fun: 5 }, reply: T('“At a dollar fifty a spin? That’s a hundred an hour.” Lasting is not the same as cheap.', '“스핀당 1.50에? 시간당 100이야.” 오래가는 것과 싼 건 다르다.'), who: 'nina' },
+        ] },
+      { who: 'nina', text: T('“Line three: when does she stop?”', '“셋째 줄: 언제 멈춰?”'),
+        options: [
+          { label: T('At −$200, at +$150, or at midnight, whichever comes first', '−$200, +$150, 아니면 자정, 먼저 오는 쪽'), fx: { safe: 20, fun: 5 }, reply: T('“A win line too. Most people forget that one.”', '“이익 선까지. 다들 그걸 잊어.”'), who: 'nina' },
+          { label: T('When the $200 is gone; no other line, so she can enjoy a hot streak', '$200이 다 떨어지면. 다른 선은 없이, 운이 좋을 땐 즐기게'), fx: { safe: 5, fun: 15 }, reply: T('“So if she’s up five hundred at two in the morning, the plan says keep going.” A loss line alone leaves the win on the table.', '“그럼 새벽 2시에 500 앞서 있으면 계획은 계속 치라는 거네.” 손실 선만 있으면 딴 돈이 테이블에 남는다.'), who: 'nina' },
+          { label: T('After two hours, whatever happens', '무슨 일이 있어도 두 시간 뒤'), fx: { safe: 12, fun: 0 }, reply: T('“Time is a good line. Money is a better one. Both is best.”', '“시간도 좋은 선이야. 돈이 더 좋고. 둘 다가 최고.”'), who: 'nina' },
+        ] },
+      { who: 'nina', seconds: 20, text: T('“Last line. The host offers her a marker, or the ATM is right there. What does the napkin say?”', '“마지막 줄. 호스트가 마커를 내밀거나, 인출기가 바로 옆이야. 냅킨엔 뭐라고 써?”'),
+        options: [
+          { label: T('No markers, no ATM, cards stay in the hotel safe', '마커 없음, 인출기 없음, 카드는 호텔 금고에'), fx: { safe: 20, fun: 0 }, reply: T('“The safe. That’s the line I’d have needed.” Nina is quiet for a mile.', '“금고. 내가 필요했던 줄이 그거야.” 니나가 1마일 동안 말이 없다.'), who: 'nina' },
+          { label: T('Debit card only, for emergencies', '직불 카드만, 비상용'), fx: { safe: 0, fun: 5 }, reply: T('“Every ATM in a casino is an emergency at one in the morning.”', '“새벽 1시엔 카지노의 모든 인출기가 비상이야.”'), who: 'nina' },
+          { label: T('A marker only if she’s winning', '이기고 있을 때만 마커'), fx: { safe: -15, fun: 5 }, reply: T('“Nobody asks for a marker while they’re winning.”', '“이기고 있을 때 마커를 달라는 사람은 없어.”'), who: 'nina' },
+        ] },
+    ],
+    judge: m => m.safe >= 75 && m.fun >= 50
+      ? { ok: true, text: T('Four lines on a napkin from the Jade Pavilion bar: a budget she can lose, a cheap game she will enjoy, two places to stop, and no way to borrow. Nina folds it into the glove box.', '제이드 파빌리온 바 냅킨 위의 네 줄: 잃어도 되는 예산, 즐길 싼 게임, 멈출 두 곳, 빌릴 길 없음. 니나가 접어서 글러브 박스에 넣는다.') }
+      : m.safe < 75 ? { ok: false, text: T('A nice night, written by someone who hopes it goes well. A napkin is for the moment it doesn’t: a budget she can lose, a cheap game, a loss line and a win line, and no credit.', '잘되길 바라는 사람이 쓴 즐거운 밤. 냅킨은 잘 안 될 때를 위한 것이다: 잃어도 되는 예산, 싼 게임, 손실 선과 이익 선, 크레딧 없음.') }
+      : { ok: false, text: T('Safe, and so tight she won’t enjoy it, and a plan nobody enjoys is a plan nobody keeps. Leave room for the fun part.', '안전하지만 너무 빡빡해서 즐겁지 않다. 아무도 즐기지 않는 계획은 아무도 지키지 않는다. 즐거운 부분의 자리를 남기자.') },
   },
 };

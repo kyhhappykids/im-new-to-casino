@@ -39,7 +39,7 @@ import { CHAPTERS, NAMES } from '../story';
 import { SPEAKER_NUM } from './speakers';
 import { answerFx, missionFx } from './juice';
 import { CODAS } from './codas';
-import { setFlag } from './flags';
+import { clearFlag, setFlag } from './flags';
 import { SCENES } from './scenedefs';
 
 const T = (en: string, ko: string): L => ({ en, ko });
@@ -59,19 +59,22 @@ function complete(chapterId: string) {
 }
 
 /** 미션 결과 화면 */
-function result(stage: HTMLElement, ok: boolean, text: Txt, back: () => void, retry: () => void) {
+function result(stage: HTMLElement, ok: boolean, text: Txt, back: () => void, retry: () => void, speaker?: string) {
   stage.innerHTML = '';
   const s = el('div', 'screen menuscreen mresult' + (ok ? ' ok' : ' fail')); stage.append(s);
   // 니나가 결과를 말해 준다: 빈 화면의 한 줄 대신 사람의 얼굴
   // 이 장의 사람이 결과를 말해 준다 (없으면 니나)
-  const A = ART as Record<string, string>; const num = scene ? SPEAKER_NUM[scene.who] : '02_nina';
+  const A = ART as Record<string, string>; const num = speaker && speaker !== 'narr' ? SPEAKER_NUM[speaker] : scene ? SPEAKER_NUM[scene.who] : '02_nina';
   const nina = el('img', 'mentor') as HTMLImageElement; nina.src = A[`${num}-A-${ok ? 'smile' : 'serious'}`] ?? A[`${num}-A-neutral`] ?? A[ok ? '02_nina-A-smile' : '02_nina-A-serious'] ?? ''; nina.onerror = () => nina.remove();
-  const box = el('div', 'textbox mtext'); box.append(el('div', 'name', scene ? tr(scene.name) : tr(T('Nina', '니나'))), document.createTextNode(tt(text)));
+  const box = el('div', 'textbox mtext' + (speaker === 'narr' ? ' narration' : ''));
+  if (speaker !== 'narr') box.append(el('div', 'name', speaker ? tr((NAMES as Record<string, L>)[speaker] ?? { en: speaker, ko: speaker }) : scene ? tr(scene.name) : tr(T('Nina', '니나'))));
+  box.append(document.createTextNode(tt(text)));
   if (scene?.bg && A['BG-' + scene.bg]) { s.style.backgroundImage = `linear-gradient(rgba(16,8,16,.7), rgba(16,8,16,.85)), url(${A['BG-' + scene.bg]})`; s.style.backgroundSize = 'cover'; }
   s.append(nina, el('h2', '', ok ? tr(T('Mission complete', '미션 완료')) : tr(T('Mission not complete', '미션 실패'))), box);
   // 코다: 성공하면 이 장의 사람이 한마디 더 (결과 설명 뒤에 잠깐 늦게)
-  const coda = ok && curChapter ? CODAS[curChapter] : undefined;
-  if (coda) { const c = el('div', 'textbox mtext coda'); c.append(el('div', 'name', scene ? tr(scene.name) : tr(T('Nina', '니나'))), document.createTextNode(tr(coda))); c.style.opacity = '0'; c.style.transition = 'opacity .6s'; s.append(c); setTimeout(() => (c.style.opacity = '1'), 900); }
+  const cd = ok && curChapter ? CODAS[curChapter] : undefined;
+  const coda = cd && 'text' in cd ? cd.text : cd as L | undefined; const cwho = cd && 'who' in cd ? cd.who : undefined;
+  if (coda) { const c = el('div', 'textbox mtext coda'); c.append(el('div', 'name', cwho ? tr((NAMES as Record<string, L>)[cwho] ?? { en: cwho, ko: cwho }) : scene ? tr(scene.name) : tr(T('Nina', '니나'))), document.createTextNode(tr(coda))); c.style.opacity = '0'; c.style.transition = 'opacity .6s'; s.append(c); setTimeout(() => (c.style.opacity = '1'), 900); }
   if (ok && justEarned) s.append(el('div', 'reward', f(T('+{m} trip money for Vegas free mode (now {t})', '+{m} 베이거스 자유 모드 여행 자금 (지금 {t})'), { m: money(justEarned), t: money(freeSavings()) })));
   justEarned = 0;
   const row = el('div', 'row');
@@ -606,9 +609,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
       });
     });
   },
-  p8c8: (stage, back) => tableQuiz(stage, back, 'p8c8', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SESSION_LIMITS, () => r.next()).slice(0, 6); }, { every: 2, miss: 1,
-    brief: T('Mission: $1,000 at an Aurelian $25 table, a napkin that says stop at −$300 or +$300. Victor takes the seat beside you and tests it between hands.', '미션: 아우렐리안 $25 테이블에 $1,000, 냅킨에는 −$300 또는 +$300에서 멈춤. 빅터가 옆자리에 앉아 판 사이마다 시험한다.'),
-    win: T('{t} answers, {x} wrong. Victor stands first. “Good night, Miss Ashford.” He means it this time.', '답 {t}개, 틀림 {x}개. 빅터가 먼저 일어선다. “안녕히 가세요, 애시퍼드 양.” 이번엔 진심이다.') , venue: AUR_BJ, cash: 1000, napkin: { loss: 300, win: 300 } }),
+  p8c8: (stage, back) => sceneMission(stage, back, 'p8c8', SCENES.p8c8),
   p8c9: (stage, back) => {
     let saved: MgmtState | null = null;
     try { saved = JSON.parse(localStorage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
@@ -846,9 +847,14 @@ function signsGame(stage: HTMLElement, back: () => void) {
     const QS = [T('Which table gives you the best blackjack rules?', '블랙잭 규칙이 가장 좋은 테이블은?'), T('Which table is the worst deal on the street?', '이 거리에서 가장 나쁜 테이블은?'), T('You bet $5 a hand. Best table you can actually sit at?', '나는 한 판 $5. 실제로 앉을 수 있는 가장 좋은 테이블은?')];
     s.append(el('div', 'proto', f(T('Fremont Street · sign {n} of 3', '프리몬트 거리 · 표지판 {n} / 3'), { n: round + 1 })), el('h3', 'question', tr(QS[round])));
     const mins = [5, 10, 15, 25];
-    let signs = [0, 1, 2, 3].map(i => ({ min: mins[Math.floor(r() * 4)], pays: i === 0 ? '3 TO 2' : r() < 0.6 ? '6 TO 5' : '3 TO 2', h17: i === 0 ? false : r() < 0.7 }));
-    // 정답은 3:2 + S17 하나뿐이 되게 한다
-    for (let i = 1; i < 4; i++) if (signs[i].pays === '3 TO 2' && !signs[i].h17) signs[i].h17 = true;
+    // 정답은 3:2 + S17 하나뿐. 넷 다 다른 표지판이고, 가장 좋은 규칙이 가장 싼 자리는 아니다
+    const SETS = [
+      [{ min: 15, pays: '3 TO 2', h17: false }, { min: 5, pays: '6 TO 5', h17: true }, { min: 10, pays: '3 TO 2', h17: true }, { min: 25, pays: '6 TO 5', h17: false }],
+      [{ min: 25, pays: '3 TO 2', h17: false }, { min: 10, pays: '6 TO 5', h17: false }, { min: 15, pays: '3 TO 2', h17: true }, { min: 5, pays: '6 TO 5', h17: true }],
+      [{ min: 10, pays: '3 TO 2', h17: false }, { min: 5, pays: '3 TO 2', h17: true }, { min: 15, pays: '6 TO 5', h17: true }, { min: 25, pays: '6 TO 5', h17: false }],
+    ];
+    let signs = SETS[Math.floor(r() * SETS.length)].map(x => ({ ...x }));
+    void mins;
     if (round === 1) {
       // 정답(0번)이 6:5 + H17 하나뿐: 나머지는 그보다 낫다
       signs = [{ min: 5, pays: '6 TO 5', h17: true }, { min: mins[Math.floor(r() * 4)], pays: '3 TO 2', h17: true }, { min: mins[Math.floor(r() * 4)], pays: '3 TO 2', h17: false }, { min: mins[Math.floor(r() * 4)], pays: '6 TO 5', h17: false }];
@@ -1064,11 +1070,11 @@ function shuffleChoices(q: Question, r: () => number): Question {
 // ---------------------------------------------------------------- 장면 미션: 압박 속 선택, 결과가 계기판에 쌓인다 (퀴즈 대신)
 export interface SceneOpt { label: L; fx: Record<string, number>; reply: L; who?: string; flag?: [string, string | number]; foul?: L }
 export interface SceneBeat { who: string; text: L; seconds?: number; options: SceneOpt[] }
-export interface SceneDef { meters: { key: string; label: L; start: number }[]; beats: SceneBeat[]; judge(m: Record<string, number>): { ok: boolean; text: L } }
+export interface SceneDef { /** 결과를 말하는 사람 ('narr'면 이름 없이) */ who?: string; meters: { key: string; label: L; start: number }[]; beats: SceneBeat[]; judge(m: Record<string, number>): { ok: boolean; text: L } }
 function sceneMission(stage: HTMLElement, back: () => void, id: string, def: SceneDef) {
   const A = ART as Record<string, string>;
   const m: Record<string, number> = Object.fromEntries(def.meters.map(x => [x.key, x.start]));
-  let k = 0, timer = 0;
+  let k = 0, timer = 0; const picks = new Map<string, string | number>();
   const retry = () => sceneMission(stage, back, id, def);
   const nameOf = (who: string) => who === 'narr' ? '' : tr((NAMES as Record<string, L>)[who] ?? { en: who, ko: who });
   function frame(who: string, face = 'neutral') {
@@ -1085,7 +1091,14 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
   }
   function show() {
     clearInterval(timer);
-    if (k >= def.beats.length) { const j = def.judge(m); if (j.ok) complete(id); result(stage, j.ok, j.text, back, retry); return; }
+    if (k >= def.beats.length) {
+      const j = def.judge(m);
+      // 표시는 장면이 끝날 때 한 번에: 이 장면의 표시를 지우고 이번에 고른 것만 남긴다 (실패한 시도의 선택이 새지 않게)
+      for (const b of def.beats) for (const o of b.options) if (o.flag) clearFlag(o.flag[0]);
+      for (const [fk, fv] of picks) setFlag(fk, fv);
+      setFlag('scene_' + id, j.ok ? 'ok' : 'fail');
+      if (j.ok) complete(id); result(stage, j.ok, j.text, back, retry, def.who ?? 'narr'); return;
+    }
     const b = def.beats[k]; const s = frame(b.who);
     const box = el('div', 'textbox stext' + (b.who === 'narr' ? ' narration' : ''));
     if (b.who !== 'narr') box.append(el('div', 'name', nameOf(b.who)));
@@ -1099,14 +1112,14 @@ function sceneMission(stage: HTMLElement, back: () => void, id: string, def: Sce
       clearInterval(timer);
       const o = b.options[i];
       for (const [key, d] of Object.entries(o.fx)) m[key] = (m[key] ?? 0) + d;
-      if (o.flag) setFlag(o.flag[0], o.flag[1]);
+      if (o.flag) picks.set(o.flag[0], o.flag[1]);
       const fx = Object.entries(o.fx).filter(([, d]) => d).map(([key, d]) => `${tr(def.meters.find(x => x.key === key)?.label ?? { en: key, ko: key })} ${d > 0 ? '+' : ''}${d}`).join(' · ');
       sfx(Object.values(o.fx).reduce((a, d) => a + d, 0) >= 0 ? 'chip_bet' : 'lose_soft', 0.5);
-      if (o.foul) { result(stage, false, o.foul, back, retry); return; }
+      if (o.foul) { result(stage, false, o.foul, back, retry, 'narr'); return; }
       const s2 = frame(o.who ?? b.who, Object.values(o.fx).reduce((a, d) => a + d, 0) >= 0 ? 'smile' : 'serious');
       const rb = el('div', 'textbox stext'); const w = o.who ?? b.who;
       if (w !== 'narr') rb.append(el('div', 'name', nameOf(w)));
-      rb.append(el('div', 'spicked', '“' + tr(o.label).replace(/^“|”$/g, '') + '”'), document.createTextNode(tr(o.reply)));
+      rb.append(el('div', 'spicked', tr(o.label)), document.createTextNode(tr(o.reply)));
       if (fx) rb.append(el('div', 'sfx', fx));
       s2.append(rb);
       const nb = el('button', 'btn gold snext', tr(k + 1 < def.beats.length ? T('Next', '다음') : T('See how it went', '결과 보기'))); nb.onclick = () => { k++; show(); }; s2.append(nb);

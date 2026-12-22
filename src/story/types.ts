@@ -34,6 +34,8 @@ export interface Line extends Partial<Text> {
   play?: string;
   /** 이 표시가 있을 때만 나오는 줄: [이름, 값] (값이 배열이면 그중 하나) */
   when?: [string, string | number | (string | number)[]];
+  /** 이 표시가 이 값이면 나오지 않는 줄 */
+  unless?: [string, string | number];
 }
 
 export interface Chapter {

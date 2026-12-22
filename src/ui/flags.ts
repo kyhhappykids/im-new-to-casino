@@ -4,3 +4,4 @@ export type Flags = Record<string, string | number>;
 export function loadFlags(): Flags { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Flags; } catch { return {}; } }
 export function setFlag(k: string, v: string | number) { const f = loadFlags(); f[k] = v; try { localStorage.setItem(KEY, JSON.stringify(f)); } catch { /* 이번 실행만 */ } }
 export function flag(k: string): string | number | undefined { return loadFlags()[k]; }
+export function clearFlag(k: string) { const f = loadFlags(); delete f[k]; try { localStorage.setItem(KEY, JSON.stringify(f)); } catch { /* 이번 실행만 */ } }

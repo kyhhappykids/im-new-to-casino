@@ -139,7 +139,7 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
   // 갈래를 펼친 줄 목록: 선택하면 그 갈래의 줄을 끼워 넣는다
   // 앞에서 고른 것에 따라 나오는 줄 (flags.ts)
   const fl = loadFlags();
-  const shown = (l: Line) => !l.when || (Array.isArray(l.when[1]) ? l.when[1].includes(fl[l.when[0]] as never) : fl[l.when[0]] === l.when[1]);
+  const shown = (l: Line) => (!l.unless || fl[l.unless[0]] !== l.unless[1]) && (!l.when || (Array.isArray(l.when[1]) ? l.when[1].includes(fl[l.when[0]] as never) : fl[l.when[0]] === l.when[1]));
   let lines: Line[] = ch.lines.filter(shown);
   let i = -1;
   if (startAt > 0) { i = Math.min(startAt, lines.length - 1); } let showingNote = false; let bg = ''; let cg = ''; let pendingEnding: string | null = null;
@@ -203,6 +203,15 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
     if (l.choice && !force) return; // 선택해야 넘어간다
     if (l.note && !showingNote) { showingNote = true; show(); return; }
     showingNote = false;
+    // 장 한가운데의 결정 장면: 대본이 답을 미리 말하지 않게, 그 순간에 미션을 연다 (이미 통과했으면 지나간다)
+    if (l.play === 'mission' && !played.has(i)) {
+      played.add(i);
+      if (!missionDone(ch.id)) {
+        window.removeEventListener('keydown', key); savePlace(ch.id, i);
+        startMission(stage, ch.id, () => { savePlace(ch.id, i + 1); reader(stage, ch, onDone, i + 1); });
+        return;
+      }
+    }
     if (l.play && PLAYS[l.play] && !played.has(i)) {
       played.add(i); window.removeEventListener('keydown', key); savePlace(ch.id, i); // 판 도중에 닫으면 다시 친다: 영수증까지가 이 장면이다
       PLAYS[l.play](stage, () => { savePlace(ch.id, i + 1); stage.innerHTML = ''; stage.append(s); window.addEventListener('keydown', key); next(); });
