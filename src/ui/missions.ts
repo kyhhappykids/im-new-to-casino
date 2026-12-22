@@ -24,6 +24,9 @@ import { mgmtScreen, MgmtState, oneOffOf } from './mgmt';
 import { BACKOFF_RULES, CASINO_CREDIT, COMPS_THEO, HILO_COUNT, HOST_PAY, RATING_SLIP, TOURNEY_ENDGAME } from '../lessons/part7';
 import { FINAL_TABLE, QUALIFIER } from '../games/tournament';
 import { tourneyScreen } from './tourney';
+import { GAMBLERS_RUIN, GAME_COST, NV_LICENSING, RG_PROGRAMS, SESSION_LIMITS } from '../lessons/part8';
+import { LESSONS } from '../lessons';
+import type { BacVenue } from './part5games';
 import { lang, money } from './i18n';
 import { loadProgress, saveProgress } from './progress';
 import { sfx } from './sound';
@@ -412,6 +415,48 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p7c8: (stage, back) => drillMission(stage, back, 'p7c8', [TOURNEY_ENDGAME], { count: 10, mistakes: 2, seconds: 45, title: T('Amara’s homework · {n} / {t}', '아마라의 숙제 · {n} / {t}'),
     win: T('{t} last hands, {w} mistake(s). Bet for the seat, not the hand.', '마지막 판 {t}개, 실수 {w}개. 판이 아니라 자리를 위해 걸었다.'), lose: T('{w} mistakes. Allowed: {m}. Check both-win and both-lose first; they happen most.', '실수 {w}개. 허용: {m}개. 둘 다 이김, 둘 다 짐부터 본다. 그게 가장 자주 일어난다.') }),
   p7c9: (stage, back) => tourneyMission(stage, back, 'p7c9', true),
+  // ---- 8부
+  p8c1: (stage, back) => quizMission(stage, back, 'p8c1', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(RG_PROGRAMS, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Walking the floor with Joy · {n} / {t}', '조이와 플로어 돌기 · {n} / {t}') }),
+  p8c2: (stage, back) => drillMission(stage, back, 'p8c2', [GAME_COST], { count: 10, mistakes: 1, seconds: 40, title: T('What does it cost? · {n} / {t}', '얼마예요? · {n} / {t}'),
+    win: T('{t} prices, {w} mistake(s). The man in the fishing hat would be proud.', '가격 {t}개, 실수 {w}개. 낚시 모자 아저씨가 뿌듯해할 것이다.'), lose: T('{w} mistakes. Allowed: {m}. Bet × decisions an hour × edge.', '실수 {w}개. 허용: {m}개. 베팅 × 시간당 횟수 × 엣지.') }),
+  p8c3: (stage, back) => quizMission(stage, back, 'p8c3', () => finalExam(), { pass: 16, title: T('Final exam · {n} / {t}', '기말시험 · {n} / {t}') }),
+  p8c4: (stage, back) => drillMission(stage, back, 'p8c4', [GAMBLERS_RUIN], { count: 10, mistakes: 2, seconds: 45, title: T('Before Alex plays · {n} / {t}', '알렉스가 치기 전에 · {n} / {t}'),
+    win: T('{t} answers, {w} mistake(s). Alex picks three hours with you.', '답 {t}개, 실수 {w}개. 알렉스는 너와의 세 시간을 고른다.'), lose: T('{w} mistakes. Allowed: {m}. More bets give the edge more chances.', '실수 {w}개. 허용: {m}개. 베팅이 많을수록 엣지의 기회가 많다.') }),
+  p8c5: (stage, back) => tourneyMission(stage, back, 'p8c5', true, true),
+  p8c6: (stage, back) => quizMission(stage, back, 'p8c6', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(NV_LICENSING, () => r.next()).slice(0, 8); }, { pass: 7, title: T('From application to license · {n} / {t}', '신청에서 라이선스까지 · {n} / {t}') }),
+  p8c7: (stage, back) => {
+    let hands = 0, ended = false;
+    const finish = (ok: boolean, text: Txt) => { if (ended) return; ended = true; if (ok) complete('p8c7'); result(stage, ok, text, back, () => RUNNERS.p8c7(stage, back)); };
+    void lumenBaccaratScreen(stage, { cash: 1000 }, () => { if (!ended) finish(false, T('Leaving early is always allowed in real life. For this mission, finish the twenty hands on the napkin.', '실제로는 일찍 일어나는 건 언제나 괜찮다. 이 미션에서는 냅킨에 적힌 20판을 마치자.')); }, JADE_PAVILION, {
+      status: () => f(T('The napkin: $1,000 cash. $100 on Player or Banker. No tie, no side bets. 20 hands or the money.\nHands {h} / 20', '냅킨: 현금 $1,000. 플레이어나 뱅커에 $100. 타이·사이드 없음. 20판 또는 돈이 다 떨어질 때까지.\n{h} / 20판'), { h: hands }),
+      onHand: i => {
+        const b = i.bets; const main = b.player + b.banker;
+        if (main !== 100 || (b.player > 0 && b.banker > 0) || b.tie + b.dragon7 + b.panda8 > 0) { finish(false, T('The napkin said $100 on one side, nothing else. The table talked you out of your plan.', '냅킨에는 한쪽에 $100, 다른 건 없다고 적혀 있었다. 테이블이 계획을 말로 바꿔 버렸다.')); return; }
+        hands++;
+        if (hands >= 20) finish(true, T('Twenty hands. You color up and stand up from the chair where it all began. Nobody notices. That is the point.', '20판. 칩을 바꾸고 모든 게 시작된 그 의자에서 일어선다. 아무도 알아차리지 못한다. 그게 핵심이다.'));
+      },
+      onLeave: i => { if (hands > 0 && i.rail < 100 && !ended) { finish(true, T('The thousand is gone, exactly as the plan allowed, and so are you. No marker, no ATM.', '1천 달러가 계획이 허락한 그대로 사라졌고, 당신도 일어섰다. 마커도, 인출기도 없이.')); return true; } },
+    });
+  },
+  p8c8: (stage, back) => quizMission(stage, back, 'p8c8', () => { const r = new Xoshiro128(cryptoSeed()); return makeTest(SESSION_LIMITS, () => r.next()).slice(0, 8); }, { pass: 7, title: T('Your own napkin · {n} / {t}', '나만의 냅킨 · {n} / {t}') }),
+  p8c9: (stage, back) => {
+    let saved: MgmtState | null = null;
+    try { saved = JSON.parse(localStorage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
+    const start: MgmtState = saved ?? { ...LOTTIE_PLAN, renovation: true };
+    mgmtScreen(stage, {
+      title: T('The Rest of the Year', '나머지 한 해'), brief: T('Thirty-nine more weeks of the Silver Lantern: the ledger Lottie carries to the family table. Over a longer stretch, luck matters less and the plan matters more.', '실버 랜턴의 39주 더. 로티가 가족의 식탁에 들고 가는 장부. 기간이 길수록 운은 덜, 계획은 더 중요해진다.'),
+      weeks: 39, start, withFine: false, paidUp: true, locked: ['bj', 'priceTags'],
+      status: () => tr(T('Mission: ratio 1.25 or better, no compliance findings.', '미션: 비율 1.25 이상, 준법 지적 없음.')),
+      onRun: (q, s) => {
+        const ok = q.dscr >= 1.25 && q.findings.length === 0 && s.bj === '3:2' && s.priceTags;
+        if (ok) complete('p8c9');
+        result(stage, ok, ok ? f(T('Ratio {d} over thirty-nine weeks. A green ledger, a profitable year, and the price on every door.', '39주 비율 {d}. 초록 장부, 흑자인 한 해, 그리고 모든 문에 붙은 가격.'), { d: q.dscr.toFixed(2) })
+          : q.findings.length ? T('A compliance finding. The family table will ask about it, and so will the Board.', '준법 지적이 나왔다. 가족의 식탁도, 보드도 그걸 물을 것이다.')
+          : f(T('Ratio {d}. Give the plan more margin and run the year again.', '비율 {d}. 계획에 여유를 더 두고 한 해를 다시 돌려 보자.'), { d: q.dscr.toFixed(2) }), back, () => RUNNERS.p8c9(stage, back));
+      },
+      onExit: back,
+    });
+  },
   p6c9: (stage, back) => {
     let saved: MgmtState | null = null;
     try { saved = JSON.parse(localStorage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
@@ -688,27 +733,43 @@ function drillMission(stage: HTMLElement, back: () => void, id: string, lessons:
 }
 
 // ---------------------------------------------------------------- 59장·63장: 블랙잭 토너먼트
-function tourneyMission(stage: HTMLElement, back: () => void, id: string, final: boolean) {
-  const retry = () => tourneyMission(stage, back, id, final);
-  const rivals = final
+function tourneyMission(stage: HTMLElement, back: () => void, id: string, final: boolean, circuit = false) {
+  const retry = () => tourneyMission(stage, back, id, final, circuit);
+  const need = circuit ? 3 : 2;
+  const rivals = circuit
+    ? [{ name: 'Amara', style: 'steady' as const }, { name: 'Mr. Leong', style: 'careful' as const }, { name: 'Gus', style: 'careful' as const }, { name: 'Bea', style: 'bold' as const }, { name: 'Tomás', style: 'steady' as const }]
+    : final
     ? [{ name: 'Amara', style: 'steady' as const }, { name: 'Mr. Leong', style: 'careful' as const }, { name: 'Dee', style: 'bold' as const }, { name: 'Marco', style: 'bold' as const }, { name: 'Ruth', style: 'steady' as const }]
     : [{ name: 'Dr. Haas', style: 'steady' as const }, { name: 'Kyle', style: 'bold' as const }, { name: 'Kevin', style: 'bold' as const }, { name: 'June', style: 'careful' as const }, { name: 'Tyler', style: 'steady' as const }];
   tourneyScreen(stage, {
     rules: final ? FINAL_TABLE : QUALIFIER,
-    title: final ? tr(T('Gilded Invitational · Final Table', '길디드 인비테이셔널 · 결승 테이블')) : tr(T('Saturday Open Qualifier · Table 14', '토요일 오픈 예선 · 14번 테이블')),
+    title: circuit ? tr(T('Circuit Final · Belle Riviera', '서킷 파이널 · 벨 리비에라')) : final ? tr(T('Gilded Invitational · Final Table', '길디드 인비테이셔널 · 결승 테이블')) : tr(T('Saturday Open Qualifier · Table 14', '토요일 오픈 예선 · 14번 테이블')),
     sign: final ? ['FINAL TABLE · 15 HANDS', 'START 10,000 · BET 100–5,000', 'ALL-IN ALLOWED ON THE LAST HAND', '6D H17 3:2 · NO INSURANCE'] : ['QUALIFIER · 15 HANDS', 'START 1,000 · BET 25–500', 'ALL-IN ALLOWED ON THE LAST HAND', '6D H17 3:2 · NO INSURANCE'],
     rivals, humanSeat: final ? 2 : 4,
-    goal: T('Mission: finish in the top two after 15 hands.', '미션: 15판 뒤 2등 안에 들기.'),
+    goal: circuit ? T('Mission: finish in the top three after 15 hands.', '미션: 15판 뒤 3등 안에 들기.') : T('Mission: finish in the top two after 15 hands.', '미션: 15판 뒤 2등 안에 들기.'),
     onLeave: () => result(stage, false, T('You left the table before the last hand.', '마지막 판 전에 일어섰다.'), back, retry),
     onEnd: (rank, t) => {
-      const ok = rank <= 2;
+      const ok = rank <= need;
       if (ok) complete(id);
       const me = t.players.find(p => p.human)!;
       result(stage, ok, ok
-        ? f(T('#{r} with {c} chips. {x}', '{r}위, 칩 {c}. {x}'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US'), x: tr(final ? (rank === 1 ? T('First. In the story Amara wins by three hundred; at this table, you did.', '1위. 이야기에서는 아마라가 300 차이로 이기지만, 이 테이블에서는 내가 이겼다.') : T('Second at a final table is fifty thousand dollars. First is Amara’s habit.', '결승 2등은 5만 달러. 1등은 아마라의 습관이다.')) : T('A seat in the draw, and you didn’t sign anything.', '추첨 자리. 그리고 아무것에도 서명하지 않았다.')) })
+        ? f(T('#{r} with {c} chips. {x}', '{r}위, 칩 {c}. {x}'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US'), x: tr(circuit ? T('The Circuit Final. Whatever the dealer did, you bet the way you meant to.', '서킷 파이널. 딜러가 뭘 하든, 당신은 마음먹은 대로 걸었다.') : final ? (rank === 1 ? T('First. In the story Amara wins by three hundred; at this table, you did.', '1위. 이야기에서는 아마라가 300 차이로 이기지만, 이 테이블에서는 내가 이겼다.') : T('Second at a final table is fifty thousand dollars. First is Amara’s habit.', '결승 2등은 5만 달러. 1등은 아마라의 습관이다.')) : T('A seat in the draw, and you didn’t sign anything.', '추첨 자리. 그리고 아무것에도 서명하지 않았다.')) })
         : f(T('#{r} with {c} chips. Watch the board in the last three hands: who do you have to pass, and who bets after you?', '{r}위, 칩 {c}. 마지막 세 판에 순위판을 보자: 누구를 넘어야 하고, 누가 내 뒤에 거는가?'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);
     },
   });
+}
+
+// ---------------------------------------------------------------- 66장: 기말시험, 70장: 제이드 파빌리온
+const JADE_PAVILION: BacVenue = {
+  header: 'THE AURELIAN · JADE PAVILION · BACCARAT $100–$25,000 · 8 DECKS · 5% COMMISSION', title: 'JADE PAVILION', cls: 'bac salon',
+  sign: ['JADE PAVILION BACCARAT', '$100 – $25,000 · WEEKDAYS', 'BANKER PAYS 1 TO 1 LESS 5% COMMISSION', 'PLAYER PAYS 1 TO 1', 'TIE PAYS 8 TO 1'],
+  min: 100, max: 25000, tieMin: 25, buyins: [1000], ez: false, squeeze: false, perHour: 60, ratedEdge: 0.012,
+};
+/** 올해 배운 레슨 20개에서 한 문제씩 */
+function finalExam(): Question[] {
+  const rng = new Xoshiro128(cryptoSeed()); const r = () => rng.next();
+  const pool = [...LESSONS]; for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, 20).map(l => (l.generate && (r() < 0.5 || !l.bank.length) ? l.generate(r) : l.bank[Math.floor(r() * l.bank.length)]));
 }
 
 // ---------------------------------------------------------------- 15장: 룰렛 휠 고르기

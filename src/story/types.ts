@@ -3,7 +3,7 @@ export interface Text { en: string; ko: string; }
 
 export type Who =
   | 'lottie' | 'nina' | 'sal' | 'otis' | 'dusty' | 'priya' | 'oscar' | 'joy' | 'teddy' | 'santiago' | 'hassan' | 'lucia' | 'bernie' | 'marisol' | 'carmen' | 'dave' | 'victor' | 'sydney'
-  | 'theodore' | 'bridget' | 'grace' | 'wei' | 'daniel' | 'mei' | 'lau' | 'helen' | 'richard' | 'chair' | 'amara' | 'elliot'
+  | 'theodore' | 'bridget' | 'grace' | 'wei' | 'daniel' | 'mei' | 'lau' | 'helen' | 'richard' | 'chair' | 'amara' | 'elliot' | 'alexin' | 'aunt' | 'grandpa'
   | 'alex' | 'robert' | 'dealer' | 'cashier' | 'pit' | 'buyer' | 'agent' | 'grandma' | 'driver' | 'narr';
 
 export interface Choice {
@@ -40,6 +40,8 @@ export interface Chapter {
   /** 장 끝 미션: 행동 목표 */
   mission: Text;
   lines: Line[];
+  /** 이 장을 끝까지 읽으면 뜨는 엔딩 (마지막 장의 트루 엔딩) */
+  finalEnding?: string;
 }
 
 export const NAMES: Record<Who, Text> = {
@@ -61,6 +63,9 @@ export const NAMES: Record<Who, Text> = {
   chair: { en: 'Commission Chair', ko: '커미션 위원장' },
   amara: { en: 'Amara Okeke', ko: '아마라 오케케' },
   elliot: { en: 'Elliot Shaw', ko: '엘리엇 쇼' },
+  alexin: { en: 'Alex', ko: '알렉스' },
+  aunt: { en: 'Aunt Diane', ko: '다이앤 고모' },
+  grandpa: { en: 'Grandpa Walter', ko: '월터 할아버지' },
   santiago: { en: 'Santiago Luna', ko: '산티아고 루나' },
   hassan: { en: 'Hassan Ali', ko: '하산 알리' },
   lucia: { en: 'Lucia Perez', ko: '루시아 페레스' },

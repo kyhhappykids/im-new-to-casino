@@ -501,3 +501,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bjt .missionbox { left: 20px; top: auto; bottom: 14px; width: auto; max-width: 520px; display: block; }
 .bjt .tn-leave { position: absolute; right: 20px; bottom: 14px; }
 .bjt .tn-coach { position: absolute; right: 120px; bottom: 14px; }
+.ending.true { background: radial-gradient(ellipse at 50% 30%, #3a2a10 0%, #120c06 70%); }
+.ending.true h2 { color: var(--gold); }
+.ending.true p { color: #f3e9d2; }

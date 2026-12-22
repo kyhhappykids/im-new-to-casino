@@ -39,6 +39,8 @@ export interface MgmtOpts {
   budget?: number;
   /** 계획 확인만 하고 돌리지 않는다 (53장) */
   planOnly?: boolean;
+  /** 일회성 비용은 이미 냈다 (8부: 나머지 한 해) */
+  paidUp?: boolean;
   status?(): string;
   onRun?(q: Quarter, s: MgmtState): void;
   onPlan?(s: MgmtState, expected: Quarter): void;
@@ -52,7 +54,7 @@ export function mgmtScreen(stage: HTMLElement, o: MgmtOpts) {
   const left = el('div', 'mg-plan'); const mid = el('div', 'mg-run'); const right = el('div', 'mg-side');
   root.append(head, left, mid, right);
   let last: Quarter | null = null; let busy = false;
-  const plan = (): Plan => ({ ...s, oneOff: oneOffOf(s, o.withFine) });
+  const plan = (): Plan => ({ ...s, oneOff: o.paidUp ? 0 : oneOffOf(s, o.withFine) });
   const expected = () => { const q = runPlan(plan(), null, o.weeks, 50 + renovationRep(s)); return q; };
   function drawPlan() {
     left.innerHTML = '';
@@ -102,7 +104,7 @@ export function mgmtScreen(stage: HTMLElement, o: MgmtOpts) {
   function draw() {
     drawPlan();
     mid.innerHTML = '';
-    const e = expected(); const oneOff = oneOffOf(s, o.withFine);
+    const e = expected(); const oneOff = o.paidUp ? 0 : oneOffOf(s, o.withFine);
     const brief = el('div', 'mg-brief');
     brief.append(el('div', '', f(T('Expected (no luck): win {w}/month · cash flow {c}/month · target reputation {r}', '예상(운 제외): 월 윈 {w} · 월 현금 흐름 {c} · 목표 평판 {r}'), { w: k$(e.win / e.months), c: k$(e.cashFlow / e.months), r: Math.round(reputationTarget(plan()) + renovationRep(s)) })));
     if (o.budget !== undefined) brief.append(el('div', oneOff > o.budget ? 'mg-over' : '', f(T('One-off costs {a} of {b} cash on hand', '일회성 비용 {a} / 보유 현금 {b}'), { a: k$(oneOff), b: k$(o.budget) })));

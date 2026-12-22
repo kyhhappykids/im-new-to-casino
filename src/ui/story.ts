@@ -12,7 +12,7 @@ import { hasMission, missionDone, startMission } from './missions';
 
 const MANIFEST = ART as Record<string, string>;
 const tx = (x: Text) => (lang === 'ko' ? x.ko : x.en);
-const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', dusty: '14_dusty', priya: '07_priya', oscar: '29_oscar', joy: '15_joy', teddy: '09_teddy', santiago: '22_santiago', hassan: '24_hassan', lucia: '16_lucia', bernie: '17_bernie', dave: '08_dave', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney', theodore: '26_theodore', bridget: '23_bridget', grace: '25_grace', wei: '10_wei', daniel: '20_daniel', mei: '21_mei', lau: '31_lau', helen: '12_helen', richard: '30_richard', amara: '18_amara', elliot: '19_elliot' };
+const NUM: Record<string, string> = { lottie: '01_lottie', nina: '02_nina', sal: '03_sal', otis: '04_otis', dusty: '14_dusty', priya: '07_priya', oscar: '29_oscar', joy: '15_joy', teddy: '09_teddy', santiago: '22_santiago', hassan: '24_hassan', lucia: '16_lucia', bernie: '17_bernie', dave: '08_dave', marisol: '05_marisol', carmen: '06_carmen', victor: '11_victor', robert: '13_robert', sydney: '28_sydney', theodore: '26_theodore', bridget: '23_bridget', grace: '25_grace', wei: '10_wei', daniel: '20_daniel', mei: '21_mei', lau: '31_lau', helen: '12_helen', richard: '30_richard', amara: '18_amara', elliot: '19_elliot', alexin: '27_alex' };
 const EXTRA: Record<string, string> = { grandma: 'EX-grandma_slots', cashier: 'EX-cage_clerk', pit: 'EX-pitboss', dealer: 'EX-dealer_f', driver: 'EX-limo_driver' };
 
 const UI = {
@@ -20,7 +20,7 @@ const UI = {
   read: { en: 'Read', ko: '읽기' }, mission: { en: 'Mission', ko: '미션' }, lessons: { en: 'Lessons', ko: '레슨' },
   passed: { en: 'passed', ko: '통과' }, chapterDone: { en: 'Chapter complete', ko: '장 완료' }, next: { en: 'Next chapter', ko: '다음 장' },
   back: { en: 'Back', ko: '뒤로' }, prologue: { en: 'Prologue', ko: '프롤로그' }, chapter: { en: 'Chapter', ko: '장' },
-  retry: { en: 'Go back to Chapter 8', ko: '8장으로 돌아가기' }, startMission: { en: 'Start the mission', ko: '미션 시작' },
+  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' },
 };
 
 /** 장 번호는 전체 통틀어 센다: 1부 1~9장, 2부 10~18장 … (기획서 표) */
@@ -144,9 +144,10 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
 
   function finish() {
     window.removeEventListener('keydown', key);
-    if (pendingEnding) { endingScreen(stage, pendingEnding, () => reader(stage, ch, onDone)); return; }
+    if (pendingEnding) { endingScreen(stage, pendingEnding, ch, () => reader(stage, ch, onDone)); return; }
     const prog = loadProgress();
     if (!prog.done.includes(ch.id)) { prog.done.push(ch.id); saveProgress(prog); }
+    if (ch.finalEnding) { endingScreen(stage, ch.finalEnding, ch, null, () => chapterEnd(stage, ch, onDone)); return; }
     chapterEnd(stage, ch, onDone);
   }
 
@@ -180,10 +181,11 @@ function chapterEnd(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   s.append(row);
 }
 
-function endingScreen(stage: HTMLElement, id: string, retry: () => void) {
+function endingScreen(stage: HTMLElement, id: string, ch: Chapter, retry: (() => void) | null, cont?: () => void) {
   const e = ENDINGS[id];
   stage.innerHTML = '';
-  const s = el('div', 'screen ending'); stage.append(s);
+  const s = el('div', 'screen ending' + (cont ? ' true' : '')); stage.append(s);
   s.append(el('h2', '', tx(e.title)), el('p', '', tx(e.text)));
-  const b = el('button', 'btn gold', tx(UI.retry)); b.onclick = retry; s.append(b);
+  if (retry) { const b = el('button', 'btn gold', tx(UI.retry).replace('{n}', String((ch.part - 1) * 9 + ch.no))); b.onclick = retry; s.append(b); }
+  if (cont) { const b = el('button', 'btn gold', tx(UI.cont)); b.onclick = cont; s.append(b); }
 }
