@@ -187,10 +187,33 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p2c1: (stage, back) => quizMission(stage, back, 'p2c1', () => CRAPS_CREW.bank.slice(0, 8), { pass: 8, title: T('Craps crew · {n} / {t}', '크랩스 크루 · {n} / {t}') }),
   // 11장: 패스 라인을 걸고 30번 굴리기
   p2c2: (stage, back) => crapsMission(stage, back, 'p2c2', SILVER_LANTERN_CRAPS, finish => {
-    let n = 0;
+    // 굴림 수가 아니라 결정 수: 패스 라인이 이기거나 질 때까지 여섯 번. 포인트가 서면 오티스가 그 포인트의 오즈를 묻는다
+    let decisions = 0, wrong = 0, asked = 0;
+    const PAY: Record<number, string> = { 4: '2 to 1', 10: '2 to 1', 5: '3 to 2', 9: '3 to 2', 6: '6 to 5', 8: '6 to 5' };
     return {
-      status: () => f(T('Mission: 30 rolls with a pass line bet working.\nRolls: {n} / 30', '미션: 패스 라인을 건 채로 30번 굴리기.\n굴린 횟수: {n} / 30'), { n }),
-      onRoll: i => { if (i.bets.some(b => b.kind === 'pass')) n++; if (n >= 30) finish(true, T('Thirty rolls on the line. You know the rhythm now: come-out, point, decision.', '라인에 걸고 30번. 이제 리듬을 안다: 컴아웃, 포인트, 결정.')); },
+      status: () => f(T('Mission: six pass-line decisions (a win or a loss each). When a point is set, Otis asks what odds behind it would pay.\nDecisions {d} / 6 · Otis {a} asked, {w} wrong (one allowed)', '미션: 패스 라인 결정 여섯 번 (이기거나 지거나). 포인트가 서면 오티스가 그 뒤 오즈 배당을 묻는다.\n결정 {d} / 6 · 오티스 질문 {a}, 틀림 {w} (하나까지)'), { d: decisions, a: asked, w: wrong }),
+      onRoll: i => {
+        const pass = i.bets.find(b => b.kind === 'pass'); if (!pass) return;
+        if (i.before === null && i.after !== null) {
+          const p = i.after; asked++;
+          const m = el('div', 'modal'); const pn = el('div', 'panel');
+          pn.append(el('h3', '', tr(T('Otis, between rolls', '굴림 사이의 오티스'))), el('p', '', f(T('“Point is {p}. Odds behind your line pay what?”', '“포인트 {p}. 라인 뒤 오즈는 얼마를 주지?”'), { p })));
+          const row = el('div', 'row');
+          for (const o of ['2 to 1', '3 to 2', '6 to 5', '7 to 6'].sort(() => Math.random() - 0.5)) {
+            const b = el('button', 'btn', o);
+            b.onclick = () => { const ok = o === PAY[p]; if (!ok) wrong++; answerFx(b, ok); row.querySelectorAll('button').forEach(x => ((x as HTMLButtonElement).disabled = true));
+              pn.append(el('p', ok ? 'reward' : 'freenote', ok ? tr(T('“Right. True odds: the same chance the point has against the seven.”', '“맞아. 진짜 배당: 포인트가 7을 상대로 가진 확률 그대로.”')) : f(T('“{x}. Three ways to make a 4 or 10, four for 5 or 9, five for 6 or 8, against six ways to make a 7.” 7 to 6 is the place bet, not the odds.', '“{x}. 4·10을 만드는 길은 셋, 5·9는 넷, 6·8은 다섯, 7은 여섯.” 7 대 6은 오즈가 아니라 플레이스 배당이다.'), { x: PAY[p] })));
+              setTimeout(() => { m.remove(); if (wrong > 1) finish(false, T('Two odds payouts wrong. Count the ways: 3, 4, 5 against 6.', '오즈 배당을 두 번 틀렸다. 길을 세자: 3, 4, 5 대 6.')); }, ok ? 800 : 2600); };
+            row.append(b);
+          }
+          pn.append(row); m.append(pn); setTimeout(() => stage.querySelector('.screen')?.append(m), 900);
+          return;
+        }
+        // 결정: 컴아웃 7·11·2·3·12, 또는 포인트가 서 있다가 맞거나 세븐 아웃
+        const s = i.roll[0] + i.roll[1];
+        if ((i.before === null && [2, 3, 7, 11, 12].includes(s)) || (i.before !== null && i.after === null)) decisions++;
+        if (decisions >= 6) finish(true, f(T('Six decisions on the line, {w} odds payout wrong. You know the rhythm now: come-out, point, decision.', '라인 결정 여섯 번, 오즈 배당 틀림 {w}. 이제 리듬을 안다: 컴아웃, 포인트, 결정.'), { w: wrong }));
+      },
     };
   }),
   // 12장: 포인트 다섯 번 연속 최대 오즈

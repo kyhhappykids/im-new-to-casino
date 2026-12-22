@@ -80,7 +80,7 @@ export const P2C2: Chapter = {
   id: 'p2c2', part: 2, no: 2,
   title: { en: 'The Pass Line', ko: '패스 라인' },
   lessons: ['craps_pass'],
-  mission: { en: 'Play 30 rolls at the Silver Lantern craps table on the pass line.', ko: '실버 랜턴 크랩스에서 패스 라인으로 30번 굴리기.' },
+  mission: { en: 'Six pass-line decisions at the Silver Lantern. Each time a point is set, tell Otis what odds behind it pay (one mistake allowed).', ko: '실버 랜턴에서 패스 라인 결정 여섯 번. 포인트가 설 때마다 그 뒤 오즈 배당을 오티스에게 말한다 (실수 하나까지).' },
   lines: [
     { who: 'otis', face: 'neutral', bg: 'lantern_school',
       en: 'The whole game starts with one bet. The pass line. Bet it before the come-out roll.',
