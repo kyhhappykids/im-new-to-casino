@@ -147,16 +147,20 @@ const BR_BJ: BjVenue = { ...SILVER_LANTERN_BJ, header: 'BELLE RIVIERA · BLACKJA
 const UI = {
   title: T('Vegas free mode', '베이거스 자유 모드'), wallet: T('Your wallet', '지갑'), rule: T('Nina’s 40x rule', '니나의 40배 규칙'),
   on: T('on', '켬'), off: T('off', '끔'), needs: T('Needs {n}', '{n} 필요'), min: T('min {m}', '최소 {m}'), edge: T('edge {e}%', '엣지 {e}%'),
-  start: T('How much are you bringing to Vegas?', '베이거스에 얼마를 가져가나요?'), startNote: T('Play money only. You can start over any time.', '가상의 돈입니다. 언제든 처음부터 다시 할 수 있습니다.'),
-  reset: T('Start over', '처음부터'), roomsCount: T('{n} · from {m}', '방 {n}개 · {m}부터'), back: T('Back', '뒤로'), broke: T('Your wallet is empty. That is the trip. Story missions add trip money; play earns comps.', '지갑이 비었습니다. 여행은 여기까지. 스토리 미션은 여행 자금을, 플레이는 콤프를 쌓는다.'),
+  start: T('Every trip starts with $300 of play money. Story missions add more.', '모든 여행은 가상의 돈 $300으로 시작한다. 스토리 미션이 더 보태 준다.'), startNote: T('Go broke and the trip is over: start a new one, but your Players Card tier drops.', '다 잃으면 여행은 끝. 새 여행을 시작할 수 있지만 플레이어스 카드 등급이 내려간다.'),
+  reset: T('New trip', '새 여행'), roomsCount: T('{n} · from {m}', '방 {n}개 · {m}부터'), back: T('Back', '뒤로'), broke: T('Your wallet is empty. That is the trip. Story missions add trip money; play earns comps.', '지갑이 비었습니다. 여행은 여기까지. 스토리 미션은 여행 자금을, 플레이는 콤프를 쌓는다.'),
   card: T('Players Card · {t}', '플레이어스 카드 · {t}'),
   cardLine: T('Lifetime theo {theo} · comps {c} · {h} h · {n} sessions · result {net}', '평생 띠오 {theo} · 콤프 {c} · {h}시간 · 세션 {n} · 결과 {net}'),
-  nextTier: T('{m} more theo to {t}', '{t}까지 띠오 {m}'), topTier: T('Top tier. The host knows your name.', '최고 등급. 호스트가 이름을 안다.'),
+  nextTier: T('{t} in {m} theo and {h} h: {p}', '{t}까지 띠오 {m}, {h}시간: {p}'), topTier: T('Top tier. The host knows your name.', '최고 등급. 호스트가 이름을 안다.'),
   redeem: T('Redeem {m} comps as free play', '콤프 {m}를 프리 플레이로'), needsTier: T('{t} card', '{t} 카드 필요'),
-  brokeComps: T('Your wallet is empty, but your card has comps. Redeem them as free play.', '지갑은 비었지만 카드에 콤프가 있다. 프리 플레이로 바꾸자.'),
+  brokeComps: T('Your wallet is empty, but your card has comps. The Players Club desk can turn them into free play.', '지갑은 비었지만 카드에 콤프가 있다. 플레이어스 클럽 데스크에서 프리 플레이로 바꿀 수 있다.'),
   storyLock: T('Opens when the story reaches Part {p}.', '스토리 {p}부에 닿으면 열린다.'),
   pending: T('Plus {m} saved from story missions', '스토리 미션으로 모은 {m}도 함께'),
-  ruleNote: T('On: sit only with 40× the minimum (machines: 40× one max bet). Off: one bet is enough. It is a money rule, not a casino rule.', '켜면: 최소 베팅의 40배가 있어야 앉는다(기계는 최대 베팅 한 판의 40배). 끄면: 한 판 걸 돈만 있으면 된다. 카지노 규칙이 아니라 돈 관리 규칙이다.'),
+  ruleNote: T('Nina’s 40x rule: sit only with 40 times the minimum bet (machines: 40 max bets). Missions add trip money; the Players Card remembers every session.', '니나의 40배 규칙: 최소 베팅의 40배가 있어야 앉는다 (기계는 최대 베팅 40번). 미션은 여행 자금을 더하고, 플레이어스 카드는 모든 세션을 기억한다.'),
+  go: T('Fly to Vegas with {m}', '{m} 들고 베이거스로'), club: T('Players Club desk', '플레이어스 클럽 데스크'),
+  clubNote: T('Comp balance {c}. Comps buy food, shows and rooms, or turn into free play. They never cover a loss: the pit gives back about a third of what it expects you to lose.', '콤프 잔액 {c}. 콤프로 식사·공연·방을 사거나 프리 플레이로 바꾼다. 콤프는 손실을 메우지 못한다: 피트는 예상 손실의 약 3분의 1만 돌려준다.'),
+  newTripNote: T('A new trip starts with {m} plus any mission money. Your card keeps its history, but the tier drops to {t} and unused comps expire.', '새 여행은 {m}과 미션 자금으로 시작한다. 카드 기록은 남지만 등급은 {t}(으)로 내려가고, 안 쓴 콤프는 사라진다.'),
+  newTripYes: T('Start a new trip', '새 여행 시작'),
 };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const f = (x: L, v: Record<string, string | number>) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
@@ -166,27 +170,39 @@ interface FreeSave {
   cash: number; rule40: boolean; started: boolean;
   /** 자유 모드를 시작하기 전에 미션으로 모은 돈 */
   pending?: number;
-  card?: { theo: number; comps: number; minutes: number; sessions: number; net: number; best: number };
+  card?: Card;
 }
-const NEW_CARD = () => ({ theo: 0, comps: 0, minutes: 0, sessions: 0, net: 0, best: 0 });
-function load(): FreeSave { try { const s = JSON.parse(storage.getItem('free') ?? ''); if (typeof s.cash === 'number') { s.card = { ...NEW_CARD(), ...(s.card ?? {}) }; return s; } } catch { /* first time */ } return { cash: 0, rule40: true, started: false, card: NEW_CARD() }; }
+/** theo·minutes: 평생 기록. qTheo·qMin: 등급 자격 (새 여행을 시작하면 한 등급 아래로 내려간다). stamps: 콤프로 산 것 */
+interface Card { theo: number; comps: number; minutes: number; sessions: number; net: number; best: number; qTheo: number; qMin: number; stamps: string[]; }
+const NEW_CARD = (): Card => ({ theo: 0, comps: 0, minutes: 0, sessions: 0, net: 0, best: 0, qTheo: 0, qMin: 0, stamps: [] });
+function load(): FreeSave { try { const s = JSON.parse(storage.getItem('free') ?? ''); if (typeof s.cash === 'number') { s.card = { ...NEW_CARD(), ...(s.card ?? {}) }; s.rule40 = true; return s; } } catch { /* first time */ } return { cash: 0, rule40: true, started: false, card: NEW_CARD() }; }
 function save(s: FreeSave) { storage.setItem('free', JSON.stringify(s)); }
 /** 미션 보상: 자유 모드 지갑에 더한다 (아직 시작 전이면 출발 자금에 얹는다) */
 export function addFreeCash(n: number) { const s = load(); if (s.started) s.cash += n; else s.pending = (s.pending ?? 0) + n; save(s); }
-/** 플레이어스 카드 등급: 평생 띠오 기준 (실제 카지노도 띠오·포인트로 등급을 매긴다) */
+/** 플레이어스 카드 등급: 띠오와 시간 둘 다 (실제 클럽도 포인트와 플레이 시간으로 등급을 매긴다). 높을수록 콤프를 더 돌려준다 */
 export const TIERS = [
-  { theo: 0, name: T('Blue', '블루') }, { theo: 25, name: T('Silver', '실버') },
-  { theo: 150, name: T('Gold', '골드') }, { theo: 750, name: T('Platinum', '플래티넘') },
+  { theo: 0, min: 0, comp: 1, name: T('Blue', '블루'), perk: T('base comps', '기본 콤프') },
+  { theo: 25, min: 60, comp: 1.1, name: T('Silver', '실버'), perk: T('comps +10%', '콤프 +10%') },
+  { theo: 150, min: 240, comp: 1.2, name: T('Gold', '골드'), perk: T('high-limit rooms, comps +20%', '하이리밋 방, 콤프 +20%') },
+  { theo: 600, min: 720, comp: 1.3, name: T('Platinum', '플래티넘'), perk: T('comps +30%, a host who knows your name', '콤프 +30%, 이름을 아는 호스트') },
 ];
-export function tierOf(theo: number) { let t = 0; TIERS.forEach((x, i) => { if (theo >= x.theo) t = i; }); return t; }
+export function tierOf(c: { qTheo: number; qMin: number }) { let t = 0; TIERS.forEach((x, i) => { if (c.qTheo >= x.theo && c.qMin >= x.min) t = i; }); return t; }
+/** 콤프로 살 수 있는 것: 진짜 카지노처럼 현금이 아니라 식사·공연·방 */
+const SHOP: { id: string; cost: number; name: L; line: L }[] = [
+  { id: 'buffet', cost: 15, name: T('Buffet', '뷔페'), line: T('Lottie eats crab legs and does the math: that plate cost about fifty dollars of theo.', '로티는 크랩 다리를 먹으며 계산한다: 이 접시는 띠오 약 50달러짜리다.') },
+  { id: 'show', cost: 60, name: T('Two show tickets', '공연 표 두 장'), line: T('Front row. Nina pretends she isn’t enjoying it.', '맨 앞줄. 니나는 즐겁지 않은 척한다.') },
+  { id: 'suite', cost: 150, name: T('A night in a suite', '스위트 하룻밤'), line: T('The view is the same one Victor offered. This time she earned it, and owes nobody.', '빅터가 내밀던 바로 그 전망. 이번엔 스스로 벌었고, 아무에게도 빚지지 않았다.') },
+];
 /** 스토리에서 닿은 부: 끝낸 장의 다음 장이 속한 부 */
 export function storyPart(): number {
   const done = loadProgress().done; let part = 1;
   CHAPTERS.forEach((ch, i) => { if (i === 0 || done.includes(CHAPTERS[i - 1].id)) part = Math.max(part, ch.part); });
   return part;
 }
-/** 콤프를 프리 플레이로: 동네 카지노처럼 콤프 달러를 슬롯·테이블 크레딧으로 바꾼다 */
+/** 콤프를 프리 플레이로: 동네 카지노처럼 콤프 달러를 크레딧으로. 레이팅이 정직하니(콤프 < 기대 손실) 돈 복사는 안 된다 */
 const REDEEM_MIN = 5;
+/** 여행 출발 자금 */
+const TRIP_MONEY = 300;
 
 /** 입장 문턱: 40배 규칙이 켜져 있으면 ruleUnit × 40, 꺼져 있으면 한 판 */
 export function threshold(r: { unit: number; ruleUnit: number }, rule40: boolean) { return rule40 ? r.ruleUnit * 40 : r.unit; }
@@ -199,20 +215,15 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
   const head = el('div', 'freehead');
   head.append(el('h2', '', tr(UI.title)));
   const w = el('div', 'freewallet'); w.append(el('span', '', tr(UI.wallet)), el('b', '', money(Math.round(st.cash * 100) / 100))); head.append(w);
-  const tog = el('button', 'btn small' + (st.rule40 ? ' gold' : ''), `${tr(UI.rule)}: ${tr(st.rule40 ? UI.on : UI.off)}`);
-  tog.onclick = () => { st.rule40 = !st.rule40; save(st); sfx('ui_click'); freeMode(stage, onBack, casinoId); };
-  head.append(tog); s.append(head);
+  s.append(head);
   s.append(el('div', 'freenote', tr(UI.ruleNote)));
-  const card = st.card!; const tier = tierOf(card.theo); const nextT = TIERS[tier + 1];
+  const card = st.card!; const tier = tierOf(card); const nextT = TIERS[tier + 1];
   const pc = el('div', 'playercard tier' + tier);
   pc.append(el('b', '', f(UI.card, { t: tr(TIERS[tier].name) })),
     el('span', '', f(UI.cardLine, { theo: money(r2(card.theo)), c: money(r2(card.comps)), h: (card.minutes / 60).toFixed(1), n: card.sessions, net: (card.net >= 0 ? '+' : '−') + money(r2(Math.abs(card.net))) })),
-    el('span', 'next', nextT ? f(UI.nextTier, { t: tr(nextT.name), m: money(r2(nextT.theo - card.theo)) }) : tr(UI.topTier)));
-  if (card.comps >= REDEEM_MIN) {
-    const rb = el('button', 'btn small gold', f(UI.redeem, { m: money(Math.floor(card.comps)) }));
-    rb.onclick = () => { const n = Math.floor(card.comps); card.comps -= n; st.cash += n; save(st); sfx('coin_shower'); freeMode(stage, onBack, casinoId); };
-    pc.append(rb);
-  }
+    el('span', 'next', nextT ? f(UI.nextTier, { t: tr(nextT.name), m: money(r2(Math.max(0, nextT.theo - card.qTheo))), h: Math.max(0, (nextT.min - card.qMin) / 60).toFixed(1), p: tr(nextT.perk) }) : tr(UI.topTier)));
+  const club = el('button', 'btn small gold', tr(UI.club)); club.onclick = () => clubDesk(stage, st, () => freeMode(stage, onBack, casinoId)); pc.append(club);
+  if (card.stamps.length) pc.append(el('span', 'stamps', card.stamps.map(id => tr(SHOP.find(x => x.id === id)?.name ?? T(id, id))).join(' · ')));
   s.append(pc);
   if (st.cash < 0.2) s.append(el('div', 'freenote broke', tr(card.comps >= REDEEM_MIN ? UI.brokeComps : UI.broke)));
   const grid = el('div', 'casinogrid'); s.append(grid);
@@ -251,7 +262,7 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
       b.onclick = () => {
         sfx('ui_click');
         const wallet = { cash: st.cash };
-        sessionSink.fn = log => { const c = st.card!; c.theo += log.theo; c.comps += log.comp; c.minutes += log.minutes; c.sessions++; c.net += log.result; c.best = Math.max(c.best, log.result); };
+        sessionSink.fn = log => { const c = st.card!; const th = Math.max(0, log.theo); c.theo += th; c.qTheo += th; c.comps += Math.max(0, log.comp) * TIERS[tierOf(c)].comp; c.minutes += log.minutes; c.qMin += log.minutes; c.sessions++; c.net += log.result; c.best = Math.max(c.best, log.result); };
         r.launch(stage, wallet, () => { sessionSink.fn = null; st.cash = Math.round(wallet.cash * 100) / 100; save(st); freeMode(stage, onBack, openCasino.id); });
       };
       rooms.append(b);
@@ -259,7 +270,7 @@ export function freeMode(stage: HTMLElement, onBack: () => void, casinoId?: stri
     grid.append(card);
   }
   const row = el('div', 'row');
-  const reset = el('button', 'btn small', tr(UI.reset)); reset.onclick = () => { save({ cash: 0, rule40: st.rule40, started: false, card: st.card }); freeMode(stage, onBack); };
+  const reset = el('button', 'btn small', tr(UI.reset)); reset.onclick = () => newTripConfirm(stage, st, () => freeMode(stage, onBack), () => freeMode(stage, onBack, casinoId));
   const back = el('button', 'btn', tr(UI.back)); back.onclick = () => (openCasino ? freeMode(stage, onBack) : onBack());
   row.append(reset, back); s.append(row);
   void lang;
@@ -271,11 +282,45 @@ function startScreen(stage: HTMLElement, st: FreeSave, onBack: () => void) {
   s.append(el('h2', '', tr(UI.title)), el('p', 'freenote', tr(UI.start)), el('p', 'freenote', tr(UI.startNote)));
   if (st.pending) s.append(el('div', 'reward', f(UI.pending, { m: money(st.pending) })));
   const row = el('div', 'row');
-  for (const amt of [300, 1000, 5000]) {
-    const b = el('button', 'btn' + (amt === 1000 ? ' gold' : ''), money(amt));
-    b.onclick = () => { st.cash = amt + (st.pending ?? 0); st.pending = 0; st.started = true; save(st); sfx('bill_count'); freeMode(stage, onBack); };
-    row.append(b);
-  }
+  const total = TRIP_MONEY + (st.pending ?? 0);
+  const b = el('button', 'btn gold big', f(UI.go, { m: money(total) }));
+  b.onclick = () => { st.cash = total; st.pending = 0; st.started = true; save(st); sfx('bill_count'); freeMode(stage, onBack); };
+  row.append(b);
   s.append(row);
   const back = el('button', 'btn', tr(UI.back)); back.onclick = onBack; s.append(back);
+}
+
+/** 새 여행: 지갑을 비우고 $300(+미션 자금)으로 다시. 카드 등급은 한 단계 내려가고, 쌓인 콤프는 사라진다 */
+function newTripConfirm(stage: HTMLElement, st: FreeSave, onNew: () => void, onCancel: () => void) {
+  const card = st.card!; const tier = tierOf(card);
+  const m = el('div', 'modal'); const p = el('div', 'panel');
+  p.append(el('h3', '', tr(UI.reset)), el('p', '', f(UI.newTripNote, { m: money(TRIP_MONEY), t: tr(TIERS[Math.max(0, tier - 1)].name) })));
+  const row = el('div', 'row');
+  const yes = el('button', 'btn red', tr(UI.newTripYes)); yes.onclick = () => {
+    const down = TIERS[Math.max(0, tier - 1)];
+    card.qTheo = Math.min(card.qTheo, down.theo); card.qMin = Math.min(card.qMin, down.min); card.comps = 0;
+    save({ cash: 0, rule40: true, started: false, card, pending: st.pending }); m.remove(); onNew();
+  };
+  const no = el('button', 'btn gold', tr(UI.back)); no.onclick = () => { m.remove(); onCancel(); };
+  row.append(no, yes); p.append(row); m.append(p); stage.querySelector('.screen')?.append(m);
+}
+/** 플레이어스 클럽 데스크: 콤프로 식사·공연·방, 또는 프리 플레이 */
+function clubDesk(stage: HTMLElement, st: FreeSave, back: () => void) {
+  const card = st.card!;
+  const m = el('div', 'modal'); const p = el('div', 'panel club');
+  p.append(el('h3', '', tr(UI.club)), el('p', '', f(UI.clubNote, { c: money(r2(card.comps)) })));
+  const say = el('p', 'reward'); say.style.minHeight = '1.4em';
+  const list = el('div', 'row wrap');
+  for (const it of SHOP) {
+    const b = el('button', 'btn' + (card.comps >= it.cost ? ' gold' : ''), `${tr(it.name)} · ${money(it.cost)}`) as HTMLButtonElement;
+    b.disabled = card.comps < it.cost;
+    b.onclick = () => { card.comps -= it.cost; card.stamps.push(it.id); save(st); sfx('coin_shower'); m.remove(); clubDesk(stage, st, back); const nm = stage.querySelector('.panel.club .reward'); if (nm) nm.textContent = tr(it.line); };
+    list.append(b);
+  }
+  const fp = el('button', 'btn', f(UI.redeem, { m: money(Math.floor(card.comps)) })) as HTMLButtonElement;
+  fp.disabled = card.comps < REDEEM_MIN;
+  fp.onclick = () => { const n = Math.floor(card.comps); card.comps -= n; st.cash += n; save(st); sfx('coin_shower'); m.remove(); back(); };
+  list.append(fp);
+  const close = el('button', 'btn', tr(UI.back)); close.onclick = () => { m.remove(); back(); };
+  p.append(list, say, close); m.append(p); stage.querySelector('.screen')?.append(m);
 }

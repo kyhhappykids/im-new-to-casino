@@ -21,6 +21,14 @@ export function breakdown(amount: number): number[] {
   return out;
 }
 
+/** 레일에 보일 칩: $1,000 칩 없이, 딜러가 바꿔 주듯 테이블에 맞는 색으로 (최소 × 5 또는 레일의 1/10을 넘는 칩은 안 쓴다) */
+export function railCounts(rail: number, min = 5): Map<number, number> {
+  const counts = new Map<number, number>();
+  const cap = [500, 100, 25, 5, 1].find(d => d <= Math.max(min * 5, rail / 10)) ?? 1;
+  let left = rail;
+  for (const d of [500, 100, 25, 5, 1, 0.5]) { if (d > cap) continue; const n = Math.floor(left / d + 1e-9); if (n) { counts.set(d, n); left = Math.round((left - n * d) * 100) / 100; } }
+  return counts;
+}
 /** (x, y)에 칩 더미를 그리고 금액 라벨을 단다 */
 export function chipPile(layer: HTMLElement, x: number, y: number, amount: number, opts: { label?: boolean; size?: number } = {}) {
   if (amount <= 0) return;
@@ -42,8 +50,7 @@ export function chipPile(layer: HTMLElement, x: number, y: number, amount: numbe
 /** 레일: 칩 단위를 고르는 줄. 고른 단위는 sel.value */
 export function railSelector(box: HTMLElement, sel: { value: number }, rail: () => number, enabled: () => boolean, onPick: () => void) {
   box.innerHTML = '';
-  const counts = new Map<number, number>();
-  for (const d of breakdown(rail())) counts.set(d, (counts.get(d) ?? 0) + 1);
+  const counts = railCounts(rail(), sel.value <= 5 ? 5 : sel.value);
   for (const d of [1, 5, 25, 100, 500]) {
     const n = counts.get(d) ?? 0;
     const ok = enabled() && rail() >= d;

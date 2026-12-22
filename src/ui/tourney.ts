@@ -2,7 +2,8 @@
 // 칩은 토너먼트 칩이라 지갑과 상관없다. 코치는 기본 전략과 "넘어야 할 사람"을 보여 준다.
 import { Xoshiro128, cryptoSeed } from '../core/rng';
 import { handTotal, type Action } from '../games/blackjack';
-import { finishAbove, TourneyRules, TourneyTable, Style } from '../games/tournament';
+import { coachMode } from './tablekit';
+import { finishAbove, TourneyRules, TourneyTable, Style, lastBetOk } from '../games/tournament';
 import { el, sleep } from './dom';
 import { sfx } from './sound';
 import { L, tr } from './tablekit';
@@ -22,7 +23,7 @@ export interface TourneyOpts {
   humanSeat: number;
   /** 미션 문구 */
   goal: L;
-  onEnd: (rank: number, t: TourneyTable) => void;
+  onEnd: (rank: number, t: TourneyTable, lastBetGood: boolean | null) => void;
   onLeave: () => void;
 }
 
@@ -30,6 +31,7 @@ const A: Record<Action, L> = { hit: T('Hit', '히트'), stand: T('Stand', '스�
 const RES: Record<string, L> = { blackjack: T('Blackjack', '블랙잭'), win: T('Win', '승'), push: T('Push', '푸시'), lose: T('Lose', '패'), bust: T('Bust', '버스트'), surrender: T('Surrender', '서렌더') };
 
 export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
+  let lastGood: boolean | null = null;
   const names = o.rivals.map(r => ({ name: r.name, style: r.style, human: false }));
   names.splice(o.humanSeat, 0, { name: tr(T('Lottie', '로티')), style: 'steady', human: true });
   const t = new TourneyTable(o.rules, names, new Xoshiro128(cryptoSeed()), Math.floor(Math.random() * 6));
@@ -125,10 +127,10 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
       const mk = (lbl: string, fn: () => void) => { const b = el('button', 'btn small', lbl); b.onclick = () => { fn(); pending = Math.min(hi, Math.max(lo, pending)); amt.textContent = n0(pending); }; return b; };
       ctrl.append(mk(tr(T('Min', '최소')), () => (pending = lo)), mk('−' + step * 4, () => (pending -= step * 4)), mk('−' + step, () => (pending -= step)), amt,
         mk('+' + step, () => (pending += step)), mk('+' + step * 4, () => (pending += step * 4)), mk(t.lastHand && t.R.lastAllIn ? tr(T('All in', '올인')) : tr(T('Max', '최대')), () => (pending = hi)));
-      const go = el('button', 'btn gold', tr(T('Bet', '베팅'))); go.onclick = () => { sfx('chip_bet'); t.placeBet(pending); void flow(); }; ctrl.append(go);
+      const go = el('button', 'btn gold', tr(T('Bet', '베팅'))); go.onclick = () => { sfx('chip_bet'); if (t.lastHand) lastGood = lastBetOk(t, t.bettor!, pending); t.placeBet(pending); void flow(); }; ctrl.append(go);
       const already = t.order().slice(0, t.betTurn).map(i => `${t.players[i].name} ${n0(t.bets[i])}`);
       info.append(el('div', '', already.length ? tr(T('Already bet: ', '먼저 건 사람: ')) + already.join(' · ') : tr(T('You bet first this hand.', '이번 판은 내가 먼저 건다.'))));
-      if (coach) { info.append(el('div', 'coach', threatText())); const tip = lastHandTip(); if (tip) info.append(el('div', 'coach', tip)); }
+      if (coach) { info.append(el('div', 'coach', threatText())); const tip = coachMode.after ? '' : lastHandTip(); if (tip) info.append(el('div', 'coach', tip)); }
     } else if (t.phase === 'play' && t.seat === me) {
       const legal = t.legal(); const adv = t.advice();
       for (const a of legal) {
@@ -146,7 +148,7 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
     } else if (t.phase === 'over') {
       const r = t.rankOf(me);
       info.append(el('div', 'tn-final', f(T('You finished #{r}.', '{r}위로 마쳤다.'), { r })));
-      const b = el('button', 'btn gold', tr(T('Continue', '계속'))); b.onclick = () => o.onEnd(r, t); ctrl.append(b);
+      const b = el('button', 'btn gold', tr(T('Continue', '계속'))); b.onclick = () => o.onEnd(r, t, lastGood); ctrl.append(b);
     }
   }
 

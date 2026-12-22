@@ -233,6 +233,36 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
   return clamp(Math.max(need / t.handsLeft * 1.5, me.chips * 0.15));
 }
 
+/**
+ * 마지막 판 베팅 채점 (7부 숙제의 기준). 올라가는 자리 밖이면: 이기면 컷 라인의 사람을 넘을 만큼 걸었나.
+ * 안이면: 바로 아래 사람이 최대로 걸어 이겨도 내가 이기면 위에 남을 만큼 걸었나 (이미 못 따라오면 크게 걸 필요가 없다).
+ */
+export function lastBetOk(t: TourneyTable, i: number, bet: number): boolean {
+  const R = t.R; const me = t.players[i];
+  // 신경 쓸 상대가 이미 걸었으면: 그 베팅을 보고 가장 많은 경우에 앞서는 베팅인지 (코치와 같은 기준)
+  const st = t.standings(); const myRank = st.indexOf(i) + 1;
+  const rival = myRank <= R.advance ? st[R.advance] : st[R.advance - 1];
+  if (rival !== undefined && t.order().slice(0, t.betTurn).includes(rival)) {
+    const mine = me.chips, theirs = t.players[rival].chips, rb = t.bets[rival], step = R.min;
+    const cover = Math.ceil((theirs + rb - mine + 1) / step) * step;
+    const cands = [t.minBet(i), Math.max(t.minBet(i), Math.min(t.maxBet(i), cover)), t.maxBet(i), bet];
+    const best = Math.max(...cands.map(b => finishAbove(mine, b, theirs, rb).p));
+    return finishAbove(mine, bet, theirs, rb).p >= best - 1e-9;
+  }
+  const others = t.players.map((p, k) => ({ k, c: p.chips })).filter(o => o.k !== i && !t.players[o.k].out).sort((a, b) => b.c - a.c);
+  const rank = others.filter(o => o.c > me.chips).length + 1;
+  const maxOf = (k: number) => (R.lastAllIn ? t.players[k].chips : Math.min(R.max, t.players[k].chips));
+  if (rank > R.advance) {
+    const target = others[R.advance - 1] ?? others[0];
+    return me.chips + bet > target.c;
+  }
+  const below = others.filter(o => o.c <= me.chips)[0];
+  if (!below) return true;
+  const threat = below.c + maxOf(below.k) - me.chips;
+  if (threat <= 0) return me.chips - bet > below.c + maxOf(below.k) || me.chips - bet >= below.c; // 잠겨 있으면: 지켜도 되는 만큼만
+  return bet >= threat;
+}
+
 // ---------------------------------------------------------------- 하이로 카운팅
 /** 하이로 값: 2~6 +1, 7~9 0, 10·그림·A −1 */
 export function hiLo(c: Card): number { const v = bjValue(c); return v <= 6 ? 1 : v >= 10 ? -1 : 0; }

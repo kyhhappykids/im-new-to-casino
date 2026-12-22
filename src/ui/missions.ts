@@ -834,10 +834,15 @@ function tourneyMission(stage: HTMLElement, back: () => void, id: string, final:
     rivals, humanSeat: final ? 2 : 4,
     goal: circuit ? T('Mission: finish in the top three after 15 hands.', '미션: 15판 뒤 3등 안에 들기.') : T('Mission: finish in the top two after 15 hands.', '미션: 15판 뒤 2등 안에 들기.'),
     onLeave: () => result(stage, false, T('You left the table before the last hand.', '마지막 판 전에 일어섰다.'), back, retry),
-    onEnd: (rank, t) => {
+    onEnd: (rank, t, good) => {
+      const me = t.players.find(p => p.human)!;
+      // 순위만으로는 안 된다: 마지막 판 베팅이 7부 숙제의 기준에 맞아야 (최소 베팅만 누르고 남이 무너지기를 기다리는 건 통과가 아니다)
+      if (rank <= need && good === false) {
+        result(stage, false, f(T('#{r} with {c} chips, but the last bet was wrong: the others fell, you didn’t play your way in. On the last hand, bet enough to pass the cutoff if you win, or enough to stay ahead of the player below if you both win.', '{r}위, 칩 {c}. 하지만 마지막 판 베팅이 틀렸다: 남이 무너졌을 뿐, 내가 들어간 게 아니다. 마지막 판에는 이기면 컷 라인을 넘을 만큼, 또는 둘 다 이겨도 아래 사람보다 위에 남을 만큼 건다.'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);
+        return;
+      }
       const ok = rank <= need;
       if (ok) complete(id);
-      const me = t.players.find(p => p.human)!;
       result(stage, ok, ok
         ? f(T('#{r} with {c} chips. {x}', '{r}위, 칩 {c}. {x}'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US'), x: tr(circuit ? T('The Circuit Final. Whatever the dealer did, you bet the way you meant to.', '서킷 파이널. 딜러가 뭘 하든, 당신은 마음먹은 대로 걸었다.') : final ? (rank === 1 ? T('First. In the story Amara wins by three hundred; at this table, you did.', '1위. 이야기에서는 아마라가 300 차이로 이기지만, 이 테이블에서는 내가 이겼다.') : T('Second at a final table is fifty thousand dollars. First is Amara’s habit.', '결승 2등은 5만 달러. 1등은 아마라의 습관이다.')) : T('A seat in the draw, and you didn’t sign anything.', '추첨 자리. 그리고 아무것에도 서명하지 않았다.')) })
         : f(T('#{r} with {c} chips. Watch the board in the last three hands: who do you have to pass, and who bets after you?', '{r}위, 칩 {c}. 마지막 세 판에 순위판을 보자: 누구를 넘어야 하고, 누가 내 뒤에 거는가?'), { r: rank, c: Math.round(me.chips).toLocaleString('en-US') }), back, retry);

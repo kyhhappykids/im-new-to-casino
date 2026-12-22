@@ -9,7 +9,7 @@ import { basicStrategyDecider } from '../games/blackjackDecider';
 import { el, sleep } from './dom';
 import { lang, money, t, Key } from './i18n';
 import { sfx } from './sound';
-import { coachMode, cutin, logSession } from './tablekit';
+import { coachMode, cutin, logSession, railCounts } from './tablekit';
 import { payoff } from './juice';
 
 export interface BjVenue {
@@ -133,11 +133,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
 
   function drawRail() {
     railBox.innerHTML = '';
-    const counts = new Map<number, number>();
-    // 딜러가 바꿔 주듯이: 테이블 최소에 맞는 색으로 (작은 테이블에서 $100 두 개 대신 초록과 빨강)
-    const cap = [500, 100, 25, 5, 1].find(d => d <= Math.max(MIN * 5, rail / 10)) ?? 1;
-    let left = rail;
-    for (const d of [500, 100, 25, 5, 1, 0.5]) { if (d > cap) continue; const n = Math.floor(left / d + 1e-9); if (n) { counts.set(d, n); left = Math.round((left - n * d) * 100) / 100; } }
+    const counts = railCounts(rail, MIN);
     for (const d of [1, 5, 25, 100, 500]) {
       const n = counts.get(d) ?? 0;
       const canBet = !round && !busy && rail >= d && bet + d <= MAX;
@@ -519,7 +515,9 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     const hours = stats.rounds / 60;
     const avg = stats.rounds ? stats.handle / stats.rounds : 0;
     const expected = stats.handle * EDGE + stats.missCost;
-    const theo = avg * stats.rounds * RATED_EDGE;
+    // 피트는 실제 플레이를 본다: 엣지 + 실수 비용, 최소 1%. 완벽한 기본 전략은 콤프가 작다 (7부 노트)
+    const rate = stats.handle ? Math.max(0.01, Math.min(RATED_EDGE, EDGE + stats.missCost / stats.handle)) : RATED_EDGE;
+    const theo = avg * stats.rounds * rate;
     const L = (a: string, b: string, sub?: string) => { const d = el('div', 'line'); d.append(el('span', '', a), el('b', '', b)); p.append(d); if (sub) p.append(el('div', 'sub', sub)); };
     p.append(el('h3', '', '— ' + t('receipt').toUpperCase() + ' —'), el('div', 'sub', V.header), el('hr'));
     L(t('rounds'), String(stats.rounds));
@@ -531,7 +529,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     L(t('expected'), '−' + money(round2(expected)), t('expectedNote', { edge: (EDGE * 100).toFixed(2), miss: money(round2(stats.missCost)), n: stats.mistakes }));
     L(t('luck'), (stats.result + expected >= 0 ? '+' : '') + money(round2(stats.result + expected)), t('luckNote'));
     p.append(el('hr'));
-    L(t('theo'), money(round2(theo)), t('theoNote', { house: lang === 'ko' ? V.house.ko : V.house.en, pct: (RATED_EDGE * 100).toFixed(1).replace(/\.0$/, '') }));
+    L(t('theo'), money(round2(theo)), t('theoNote', { house: lang === 'ko' ? V.house.ko : V.house.en, pct: (rate * 100).toFixed(2), max: (RATED_EDGE * 100).toFixed(1).replace(/\.0$/, '') }));
     L(t('comp'), money(round2(theo * COMP_RATE)), t('compNote'));
     if (tipped) L(lang === 'ko' ? '팁 (딜러·서버)' : 'Tips (dealers and server)', money(round2(tipped)));
     p.append(el('hr'));

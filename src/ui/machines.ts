@@ -210,7 +210,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
       rounds: stats.rounds, perHour: 600, roundsLabel: S.hands,
       handle: stats.handle, result: stats.result, expected: stats.expected,
       expectedNote: tr({ en: `${(V.edge * 100).toFixed(2)}% with perfect play, plus ${money(Math.round(stats.miss * 100) / 100)} from imperfect holds`, ko: `완벽하게 치면 ${(V.edge * 100).toFixed(2)}%, 더하기 홀드 실수 ${money(Math.round(stats.miss * 100) / 100)}` }),
-      theoEdge: V.edge, compRate: 0.2, theoNote: S.theoNote,
+      theoEdge: Math.max(V.edge, 0.005), compRate: 0.2, theoNote: S.theoNote, // 손님 쪽 엣지인 기계도 클럽은 최소 0.5%로 적립
     }, () => { wallet.cash += amt; onExit(); });
   }
   const say = (s: string, ms = 1800) => { ui.msg.textContent = s; ui.msg.classList.add('show'); setTimeout(() => ui.msg.classList.remove('show'), ms); };

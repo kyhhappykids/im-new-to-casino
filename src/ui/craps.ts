@@ -46,7 +46,7 @@ const S = {
   coachText: { en: 'Pass line 1.41%. Odds behind it: 0%, the only bet in the casino with no house edge. Place 6/8 1.52%, field 2.78%. Everything in the middle is 9–17%: that is where the table makes its money.', ko: '패스 라인 1.41%. 그 뒤에 얹는 오즈는 0%, 카지노에서 하우스 엣지가 없는 유일한 베팅이다. 플레이스 6·8 1.52%, 필드 2.78%. 가운데 프로포지션은 9~17%: 테이블은 거기서 돈을 번다.' },
   rolls: { en: 'Rolls', ko: '굴린 횟수' },
   expectedNote: { en: 'Each bet at its exact edge; odds at 0%', ko: '베팅마다 정확한 엣지, 오즈는 0%' },
-  theoNote: { en: 'Rated at 1.5% of total bets (line bets plus some place bets assumed)', ko: '총 베팅의 1.5%로 계산 (라인 + 약간의 플레이스 가정)' },
+  theoNote: { en: 'Rated at 1.5% of every bet except free odds (odds have no edge, so the pit does not rate them)', ko: '프리 오즈를 뺀 모든 베팅의 1.5%로 계산 (오즈는 엣지가 없어 피트가 레이팅하지 않는다)' },
 };
 const f = (x: L, v: Record<string, string | number> = {}) => tr(x).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
 
@@ -88,7 +88,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
   const table = new CrapsTable(V.rules);
   const edges = exactEdges() as unknown as Record<string, number>;
   let rail = 0; let busy = false; const sel = { value: 5 };
-  const stats = { rounds: 0, handle: 0, result: 0, expected: 0 };
+  const stats = { rounds: 0, handle: 0, result: 0, expected: 0, odds: 0 };
   const Z = (k: string) => zones[k] as Zone;
 
   const KINDS: BetKind[] = ['pass', 'dontPass', 'come', 'dontCome', 'field', 'place4', 'place5', 'place6', 'place8', 'place9', 'place10', 'big6', 'big8', 'any7', 'anyCraps', 'yo', 'aceDeuce', 'aces', 'boxcars', 'hard4', 'hard6', 'hard8', 'hard10'];
@@ -121,7 +121,7 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
     if (!lines.length) { say(tr(S.oddsHow) + ' ' + tr(V.oddsText), 3200); return; }
     for (const b of lines) {
       const want = (b.odds ?? 0) + sel.value;
-      try { if (rail >= sel.value) { table.addOdds(b, want); rail -= sel.value; stats.handle += sel.value; sfx('chip_bet'); draw(); return; } } catch { /* 이 베팅은 이미 최대 */ }
+      try { if (rail >= sel.value) { table.addOdds(b, want); rail -= sel.value; stats.handle += sel.value; stats.odds += sel.value; sfx('chip_bet'); draw(); return; } } catch { /* 이 베팅은 이미 최대 */ }
     }
     say(tr(S.oddsMax), 2000);
   }
@@ -215,7 +215,8 @@ export async function crapsScreen(stage: HTMLElement, wallet: { cash: number }, 
       header: V.header,
       rounds: stats.rounds, perHour: ROLLS_PER_HOUR, roundsLabel: S.rolls,
       handle: stats.handle, result: stats.result, expected: stats.expected, expectedNote: tr(S.expectedNote),
-      theoEdge: RATED_EDGE, compRate: COMP_RATE, theoNote: S.theoNote,
+      // 프리 오즈는 엣지가 0이라 피트가 레이팅하지 않는다
+      theoEdge: stats.handle ? RATED_EDGE * (stats.handle - stats.odds) / stats.handle : RATED_EDGE, compRate: COMP_RATE, theoNote: S.theoNote,
     }, () => { wallet.cash += rail; rail = 0; sfx('bill_count'); onExit(); });
   }
 
