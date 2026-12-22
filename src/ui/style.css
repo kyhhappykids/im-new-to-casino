@@ -600,3 +600,10 @@ img.chip, .coin { will-change: transform; }
 .reader .markerclock.paid { background: rgba(16,60,30,.85); border-color: #7fe0a0; color: #c8ffd9; } .reader .markerclock.paid b { color: #9ff0b8; text-decoration: line-through; }
 .screen.lesson.dressed.signs .signrow { flex-wrap: wrap; justify-content: center; max-width: 860px; gap: 12px; } .screen.lesson.dressed.signs .tablesign.pick { font-size: 16px; padding: 10px 16px; }
 .screen.ending { overflow-y: auto; } .screen.ending .credits { width: 100%; text-align: center; font-family: 'Playfair Display', serif; color: var(--gold); font-size: 22px; font-style: italic; margin: 8px 0; }
+/* 크랩스 버튼은 한 줄로, 테이블 한도 명판 아래에 */
+.actions.craps { bottom: 6px; right: 8px; width: auto; }
+.actions.craps .row { flex-wrap: nowrap; gap: 5px; }
+.actions.craps .btn { font-size: 13px; padding: 6px 9px; white-space: nowrap; line-height: 1.2; }
+.actions.craps { width: 540px; }
+.actions.craps .row { justify-content: flex-end; }
+.actions.craps .btn { min-width: 0; flex: 0 0 auto; width: auto; }
