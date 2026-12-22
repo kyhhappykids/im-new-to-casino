@@ -36,6 +36,12 @@ export interface BjHooks {
   /** 앉기 전에 정하는 손실 한도와 시간(판 수) */
   budget?: { loss: number; rounds: number };
   onBudget?(e: 'limit' | 'time' | 'broke'): void;
+  /** 이 판 수가 지나면 저절로 일어서 영수증을 보인다 (프롤로그) */
+  endAfter?: number;
+  /** 바이인 창 없이 이 금액으로 앉는다 */
+  autoBuyin?: number;
+  /** 코치를 꺼 둔 채 시작 */
+  coachOff?: boolean;
 }
 /** 실버 랜턴: 6덱 S17 DAS 3:2, 엣지 0.43% (4천만 판 시뮬레이션, VERIFY_REPORT.md) */
 export const SILVER_LANTERN_BJ: BjVenue = {
@@ -80,7 +86,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   let bet = 0, lastBet = 0;
   let round: BlackjackRound | null = null;
   let busy = false;
-  let coachOn = true;
+  let coachOn = !H.coachOff;
   let coachNote = '';
   const stats: Stats = { rounds: 0, handle: 0, mistakes: 0, missCost: 0, result: 0 };
   const shown = new Map<string, HTMLElement>();   // 화면에 놓인 카드
@@ -126,7 +132,10 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   function drawRail() {
     railBox.innerHTML = '';
     const counts = new Map<number, number>();
-    for (const d of breakdown(rail)) counts.set(d, (counts.get(d) ?? 0) + 1);
+    // 딜러가 바꿔 주듯이: 테이블 최소에 맞는 색으로 (작은 테이블에서 $100 두 개 대신 초록과 빨강)
+    const cap = [500, 100, 25, 5, 1].find(d => d <= Math.max(MIN * 5, rail / 10)) ?? 1;
+    let left = rail;
+    for (const d of [500, 100, 25, 5, 1, 0.5]) { if (d > cap) continue; const n = Math.floor(left / d + 1e-9); if (n) { counts.set(d, n); left = Math.round((left - n * d) * 100) / 100; } }
     for (const d of [1, 5, 25, 100, 500]) {
       const n = counts.get(d) ?? 0;
       const canBet = !round && !busy && rail >= d && bet + d <= MAX;
@@ -445,6 +454,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     H.onRound?.({ net: round2(stats.result), rounds: stats.rounds, handle: stats.handle, result: stats.result });
     if (H.tips && stats.rounds % 10 === 0) await cocktail();
     if (H.budget && !budgetDone) await checkBudget();
+    if (H.endAfter && stats.rounds >= H.endAfter) { void leave(); return; }
     draw();
   }
 
@@ -472,8 +482,8 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     if (!hitLimit && !timeUp) return Promise.resolve();
     return new Promise(res => {
       const m = el('div', 'modal'); const p = el('div', 'panel');
-      p.append(el('h3', '', hitLimit ? (ko ? '손실 한도에 닿았다' : 'You hit your loss limit') : (ko ? '두 시간이 지났다' : 'Two hours are up')),
-        el('p', '', hitLimit ? (ko ? `정한 한도 ${money(b.loss)}를 다 썼다.` : `You set ${money(b.loss)} and it is gone.`) : (ko ? '정한 시간이 됐다.' : 'This is the time you set.')));
+      p.append(el('h3', '', hitLimit ? (ko ? '손실 한도에 닿았다' : 'You hit your loss limit') : (ko ? '정한 시간이 됐다' : 'Time is up')),
+        el('p', '', hitLimit ? (ko ? `정한 한도 ${money(b.loss)}를 다 썼다.` : `You set ${money(b.loss)} and it is gone.`) : (ko ? `${b.rounds}판. 정한 만큼 쳤다.` : `${b.rounds} hands: the time you set.`)));
       const row = el('div', 'row');
       row.append(btn(ko ? '일어선다' : 'Stand up', 'gold', () => { budgetDone = true; m.remove(); H.onBudget?.(hitLimit ? 'limit' : 'time'); res(); void leave(); }),
         btn(ko ? '조금만 더' : 'Just a little more', 'red', () => { budgetDone = true; m.remove(); H.onBudget?.('broke'); res(); }));
@@ -529,7 +539,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
   }
 
   draw();
-  await buyin();
+  if (H.autoBuyin && wallet.cash >= H.autoBuyin) { wallet.cash -= H.autoBuyin; rail = startBank = H.autoBuyin; sfx('chip_riffle'); draw(); } else await buyin();
 }
 
 function round2(n: number) { return Math.round(n * 100) / 100; }

@@ -28,6 +28,8 @@ export interface Line extends Partial<Text> {
   note?: Text;
   /** 플레이어가 고르는 줄. 고른 갈래를 읽고 나면 다음 줄로 돌아온다 */
   choice?: Choice[];
+  /** 이 줄 다음에 직접 치는 짧은 판 (src/ui/story.ts의 PLAYS). 끝나면 읽기로 돌아온다 */
+  play?: string;
 }
 
 export interface Chapter {

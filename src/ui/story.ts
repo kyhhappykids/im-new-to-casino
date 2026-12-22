@@ -9,6 +9,17 @@ import { lang, t } from './i18n';
 import { sfx } from './sound';
 import { lessonScreen } from './lesson';
 import { hasMission, missionDone, startMission } from './missions';
+import { blackjackScreen } from './blackjack';
+import { SIX_FIVE_RULES } from '../games/blackjack';
+
+/** 대본 중간에 직접 치는 판. 끝나면 done()으로 읽기에 돌아온다 */
+const PLAYS: Record<string, (stage: HTMLElement, done: () => void) => void> = {
+  // 프롤로그: 아우렐리안 파티 피트 6:5, 아무것도 배우기 전. 코치는 꺼져 있고, 8판 뒤 영수증
+  aurelian_party: (stage, done) => void blackjackScreen(stage, { cash: 5000 }, done, {
+    svg: 'blackjack_aurelian_party', header: 'THE AURELIAN · PARTY PIT $15–$1,000 · 6D H17 6:5', rules: SIX_FIVE_RULES, min: 15, max: 1000,
+    edge: 0.0203, ratedEdge: 0.025, compRate: 0.3, buyins: [5000], house: { en: 'The Aurelian', ko: '아우렐리안' },
+  }, { autoBuyin: 5000, endAfter: 8, coachOff: true, status: () => (lang === 'ko' ? '로티의 첫 여덟 판. 아직 아무도 아무것도 가르쳐 주지 않았다. 마음 가는 대로 쳐 보자.' : 'Lottie’s first eight hands. Nobody has taught her anything yet. Play however feels right.') }),
+};
 
 const MANIFEST = ART as Record<string, string>;
 const tx = (x: Text) => (lang === 'ko' ? x.ko : x.en);
@@ -137,12 +148,18 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void) {
     }
   }
 
+  const played = new Set<number>();
   function next(force = false) {
     if (cardUp) { cardUp = false; card.classList.add('gone'); setTimeout(() => card.remove(), 400); i = 0; show(); return; }
     const l = lines[i];
     if (l.choice && !force) return; // 선택해야 넘어간다
     if (l.note && !showingNote) { showingNote = true; show(); return; }
     showingNote = false;
+    if (l.play && PLAYS[l.play] && !played.has(i)) {
+      played.add(i); window.removeEventListener('keydown', key);
+      PLAYS[l.play](stage, () => { stage.innerHTML = ''; stage.append(s); window.addEventListener('keydown', key); next(); });
+      return;
+    }
     if (i + 1 >= lines.length) { finish(); return; }
     i++; sfx('ui_click', 0.25); show();
   }
