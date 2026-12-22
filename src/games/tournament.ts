@@ -210,8 +210,9 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
   const R = t.R; const me = t.players[i];
   const step = R.min;
   const clamp = (x: number) => Math.max(t.minBet(i), Math.min(t.maxBet(i), round25(x, step)));
-  if (t.handsLeft > 3) {
-    const frac = me.style === 'careful' ? 0.05 : me.style === 'bold' ? 0.22 : 0.1;
+  // 초반: 대회 선수들은 작게 걸고 버틴다 (크게 걸면 운에 판돈을 맡기는 것). 자리 싸움은 마지막 다섯 판부터
+  if (t.handsLeft > 5) {
+    const frac = me.style === 'careful' ? 0.025 : me.style === 'bold' ? 0.08 : 0.04;
     return clamp(me.chips * frac * (0.7 + 0.6 * rng.next()));
   }
   const others = t.players.map((p, k) => ({ k, c: p.chips })).filter(o => o.k !== i && !t.players[o.k].out).sort((a, b) => b.c - a.c);
@@ -224,13 +225,15 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
     if (!below) return clamp(R.min);
     const threat = below.c + maxOf(below.k) - me.chips;
     if (t.lastHand) return threat <= 0 ? clamp(R.min) : clamp(threat + step);
-    return clamp(Math.min(me.chips * 0.15, Math.max(R.min, threat / 2)));
+    // 앞서 있으면 지킨다: 아래 사람이 최대로 걸어도 못 따라오면 최소, 아니면 위협의 3분의 1만
+    return threat <= 0 ? clamp(R.min) : clamp(Math.min(me.chips * 0.1, Math.max(R.min, threat / 3)));
   }
   // 넘어서야 할 사람: 마지막으로 올라가는 자리
   const target = others[R.advance - 1] ?? others[0];
   const need = target.c - me.chips + step;
   if (t.lastHand) return clamp(Math.max(need, me.chips));
-  return clamp(Math.max(need / t.handsLeft * 1.5, me.chips * 0.15));
+  // 뒤처져 있으면 남은 판에 나눠서 따라잡는다 (한 판에 몰지 않는다)
+  return clamp(Math.max(R.min, need / t.handsLeft * (me.style === 'bold' ? 1.3 : 1)));
 }
 
 /**

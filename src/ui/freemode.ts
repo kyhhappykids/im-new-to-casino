@@ -84,7 +84,7 @@ export const CASINOS: Casino[] = [
       { name: T('Mini baccarat', '미니 바카라'), min: 25, unit: 25, ruleUnit: 25, edge: 0.0106, rules: T('8 decks · 5% commission', '8덱 · 5% 커미션'), launch: (s, w, b) => void baccaratScreen(s, w, b) },
       { name: T('Video poker', '비디오 포커'), min: 5, unit: 5, ruleUnit: 5, edge: 0.027, rules: T('Jacks or Better 8/5 · $1', '잭스 오어 베터 8/5 · $1'), launch: (s, w, b) => void videoPokerScreen(s, w, b, AURELIAN_VP) },
       { name: T('Poker room: $1/$2 No-Limit', '포커룸: $1/$2 노리밋'), min: 100, unit: 100, ruleUnit: 2.5, edge: 0, rake: true, rules: T('Rake 10% up to $5 · buy-in $100–$300', '레이크 10% 최대 $5 · 바이인 $100~$300'), launch: (s, w, b) => void pokerScreen(s, w, b) },
-      { name: T('Saturday Open: blackjack tournament', '토요일 오픈: 블랙잭 토너먼트'), min: 50, unit: 50, ruleUnit: 1.25, edge: 0, rake: true, part: 7, rules: T('$50 entry · 6 seats · 15 hands · 1st $180, 2nd $90', '참가비 $50 · 6석 · 15판 · 1등 $180, 2등 $90'), launch: (s, w, b) => saturdayOpen(s, w, b) },
+      { name: T('Saturday Open: blackjack tournament', '토요일 오픈: 블랙잭 토너먼트'), min: 50, unit: 50, ruleUnit: 1.25, edge: 0, rake: true, part: 7, rules: T('$50 entry · 6 seats · 15 hands · 1st $160, 2nd $80 ($10 a seat is the house fee)', '참가비 $50 · 6석 · 15판 · 1등 $160, 2등 $80 (좌석당 $10은 하우스 수수료)'), launch: (s, w, b) => saturdayOpen(s, w, b) },
       { name: T('Gilded Room: roulette', '길디드 룸: 룰렛'), min: 100, unit: 100, ruleUnit: 100, edge: 0.027, rules: T('Single zero · high limit', '싱글 제로 · 하이리밋'), tier: 2, launch: (s, w, b) => void rouletteScreen(s, w, b, GILDED_ROULETTE) },
     ] },
   { id: 'big_top', part: 3, name: T('The Big Top', '빅 톱'), area: T('North Strip', '스트립 북쪽'),
@@ -388,10 +388,10 @@ function saturdayOpen(stage: HTMLElement, wallet: { cash: number }, back: () => 
   const names = [...RIVAL_NAMES].sort(() => Math.random() - 0.5).slice(0, 5);
   tourneyScreen(stage, {
     rules: QUALIFIER, title: tr(T('The Aurelian · Saturday Open', '아우렐리안 · 토요일 오픈')),
-    sign: ['SATURDAY OPEN · $50 ENTRY', 'START 1,000 · BET 25–500 · 15 HANDS', '1ST $180 · 2ND $90', 'ALL-IN ALLOWED ON THE LAST HAND'],
+    sign: ['SATURDAY OPEN · $50 ENTRY', 'START 1,000 · BET 25–500 · 15 HANDS', '1ST $160 · 2ND $80 · HOUSE FEE $10 A SEAT', 'ALL-IN ALLOWED ON THE LAST HAND'],
     rivals: names.map((n, i) => ({ name: n, style: styles[i] })), humanSeat: Math.floor(Math.random() * 6),
     goal: T('Finish first or second to cash.', '1등이나 2등이면 상금.'),
     onLeave: back,
-    onEnd: rank => { const prize = rank === 1 ? 180 : rank === 2 ? 90 : 0; wallet.cash += prize; if (prize) sfx('coin_shower'); back(); },
+    onEnd: rank => { const prize = rank === 1 ? 160 : rank === 2 ? 80 : 0; wallet.cash += prize; if (prize) sfx('coin_shower'); back(); },
   });
 }
