@@ -59,7 +59,7 @@ export const P3C2: Chapter = {
   id: 'p3c2', part: 3, no: 2,
   title: { en: 'Penny Slots', ko: '페니 슬롯' },
   lessons: ['slots_rng', 'slots_hold'],
-  mission: { en: 'Play 200 spins on a penny machine and count the “wins” that paid less than the bet.', ko: '페니 슬롯 200번 돌리고, 베팅보다 적게 준 “당첨” 세기.' },
+  mission: { en: 'Play 40 spins on a penny machine and call out every “win” that paid less than the bet.', ko: '페니 슬롯 40번 돌리며, 베팅보다 적게 준 “당첨”을 그때마다 잡아내기.' },
   lines: [
     { who: 'narr', bg: 'big_top_slots', sfx: 'slot_spin',
       en: 'The slot floor at the Big Top never stops making noise. Bells, music, a voice shouting BIG WIN every ninety seconds from somewhere.',
@@ -166,7 +166,7 @@ export const P3C4: Chapter = {
   id: 'p3c4', part: 3, no: 4,
   title: { en: 'Desert Star', ko: '데저트 스타' },
   lessons: ['vp_deuces'],
-  mission: { en: 'Play 100 hands of full-pay Deuces Wild with a strategy cost under 1%.', ko: '풀페이 듀스 와일드 100판, 전략 손실 1% 미만으로.' },
+  mission: { en: 'Play 50 hands of full-pay Deuces Wild with a strategy cost under 1%.', ko: '풀페이 듀스 와일드 50판, 전략 손실 1% 미만으로.' },
   lines: [
     { who: 'narr', bg: 'desert_star_bar', cg: 'CG-025',
       en: 'Dave puts a laminated card on the bar between them. The corners are soft from twenty-eight years of thumbs.',
@@ -264,7 +264,7 @@ export const P3C6: Chapter = {
   id: 'p3c6', part: 3, no: 6,
   title: { en: 'Keno Runner', ko: '키노 러너' },
   lessons: ['keno_basics', 'keno_cost'],
-  mission: { en: 'Play 10 live keno games and 100 video keno games, then compare the cost per hour.', ko: '라이브 키노 10게임, 비디오 키노 100게임을 하고 시간당 비용 비교하기.' },
+  mission: { en: 'Play 5 live keno games and 30 video keno games, then compare the cost per hour.', ko: '라이브 키노 5게임, 비디오 키노 30게임을 하고 시간당 비용 비교하기.' },
   lines: [
     { who: 'narr', bg: 'lucky_burro_keno',
       en: 'Past the café, a lounge with soft chairs, a long counter and two big boards of numbers, one to eighty. Most of the chairs are empty.',

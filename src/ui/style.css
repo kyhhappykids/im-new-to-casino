@@ -533,3 +533,22 @@ img.chip, .coin { will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .num-up, .num-down, .option.right { animation: none; } }
 .flychip { position: absolute; width: 38px; height: 38px; filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
 .spark { filter: blur(.3px); }
+
+/* ---- 게임성 1차: 보상, 플레이어스 카드, 단서, 정답 표시 */
+.reward { color: #9ff0b8; font-weight: 800; font-size: 16px; text-align: center; margin: 6px 0; text-shadow: 0 0 12px rgba(120,230,150,.35); }
+.playercard { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; padding: 6px 16px; border-radius: 12px; background: linear-gradient(90deg, #1a2742, #24365a); border: 1px solid #5d7bb5; font-size: 13px; color: var(--ink); max-width: 1100px; }
+.playercard b { font-size: 15px; letter-spacing: 1px; color: #cfe0ff; }
+.playercard .next { color: var(--ink-dim); }
+.playercard.tier1 { background: linear-gradient(90deg, #2c2f36, #4a4f59); border-color: #c9cfd8; } .playercard.tier1 b { color: #eef2f7; }
+.playercard.tier2 { background: linear-gradient(90deg, #3a2c0e, #6b5214); border-color: var(--gold); } .playercard.tier2 b { color: #ffe9a8; }
+.playercard.tier3 { background: linear-gradient(90deg, #2a2a33, #55556a); border-color: #e8e8ff; box-shadow: 0 0 18px rgba(230,230,255,.25); } .playercard.tier3 b { color: #fff; }
+.casino.tile.story { cursor: default; opacity: .4; filter: grayscale(.8); }
+.casino.tile.story h3 { letter-spacing: 6px; }
+.floormap .zone { flex-direction: column; padding: 10px; text-align: center; }
+.floormap .zone .clue { font-size: 14px; font-weight: 600; color: var(--ink-dim); font-style: italic; line-height: 1.35; }
+.floormap .zone.found { background: rgba(80,200,120,.18); border-color: #7fe0a0; border-style: solid; color: #b8f5cc; }
+.floormap .zone.seen:not(.found) { border-color: rgba(230,110,110,.6); color: #ffb0a8; }
+.tablesign.pick.right { border-color: #7fe0a0; box-shadow: 0 0 24px rgba(127,224,160,.45); }
+.tablesign.pick.wrongpick { border-color: #e06a6a; opacity: .75; }
+.tablesign.pick:disabled { cursor: default; }
+.panel.why { margin-top: 10px; }

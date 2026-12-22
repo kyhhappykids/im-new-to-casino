@@ -404,7 +404,7 @@ export const P8C9: Chapter = {
   id: 'p8c9', part: 8, no: 9,
   title: { en: 'Casino Queen', ko: '카지노 퀸' },
   lessons: ['why_house_wins'],
-  mission: { en: 'The rest of the Silver Lantern’s year: run 39 more weeks with ratio 1.25 or better and no compliance findings. The ledger Lottie brings to the table.', ko: '실버 랜턴의 나머지 한 해: 39주를 더 운영해 비율 1.25 이상, 준법 지적 없이 마치기. 로티가 식탁에 가져가는 장부.' },
+  mission: { en: 'The rest of the Silver Lantern’s year: run 39 more weeks with ratio 1.75 or better and no compliance findings: a debt paid, so the bar is higher. The ledger Lottie brings to the table.', ko: '실버 랜턴의 나머지 한 해: 39주를 더 운영해 비율 1.75 이상, 준법 지적 없이 마치기. 빚을 갚았으니 기준은 더 높다. 로티가 식탁에 가져가는 장부.' },
   finalEnding: 'casino_queen',
   lines: [
     { who: 'narr', bg: 'boardwalk_morning',

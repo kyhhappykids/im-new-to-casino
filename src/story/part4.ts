@@ -183,7 +183,7 @@ export const P4C4: Chapter = {
   id: 'p4c4', part: 4, no: 4,
   title: { en: 'Three Cards', ko: '쓰리 카드' },
   lessons: ['tcp_basics', 'tcp_pairplus'],
-  mission: { en: 'Play 50 hands of Three Card Poker with the Q-6-4 rule and no Pair Plus on the bad pay table.', ko: 'Q-6-4 규칙으로 쓰리 카드 포커 50판, 나쁜 배당표의 페어 플러스는 걸지 않기.' },
+  mission: { en: 'Play 30 hands of Three Card Poker with the Q-6-4 rule and no Pair Plus on the bad pay table.', ko: 'Q-6-4 규칙으로 쓰리 카드 포커 30판, 나쁜 배당표의 페어 플러스는 걸지 않기.' },
   lines: [
     { who: 'narr', bg: 'paradise_pit',
       en: 'Thursday night. The three card poker tables are loud in a different way from craps: shorter cheers, more groans, and a lot of people saying “queen high” like a prayer.',
@@ -329,7 +329,7 @@ export const P4C7: Chapter = {
   id: 'p4c7', part: 4, no: 7,
   title: { en: 'Belle Riviera', ko: '벨 리비에라' },
   lessons: ['poker_rake'],
-  mission: { en: 'Play two hours of $1/$2 at the Belle Riviera and leave with at least half your buy-in.', ko: '벨 리비에라 $1/$2에서 두 시간 치고 바이인의 절반 이상 가지고 일어서기.' },
+  mission: { en: 'Play two hours of $1/$2 at the Belle Riviera, take part in at least 8 hands, win at least 2 pots, and leave with at least half your buy-in.', ko: '벨 리비에라 $1/$2에서 두 시간 치며 8판 이상 참여하고 팟 2개 이상 이겨, 바이인의 절반 이상 가지고 일어서기.' },
   lines: [
     { who: 'narr', bg: 'belle_riviera_exterior',
       en: 'The Belle Riviera opened in 1959 and still dresses for it: a palm-lined drive, blue tiles, a doorman in white gloves who calls everyone “madam.”',

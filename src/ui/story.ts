@@ -20,7 +20,7 @@ const UI = {
   read: { en: 'Read', ko: '읽기' }, mission: { en: 'Mission', ko: '미션' }, lessons: { en: 'Lessons', ko: '레슨' },
   passed: { en: 'passed', ko: '통과' }, chapterDone: { en: 'Chapter complete', ko: '장 완료' }, next: { en: 'Next chapter', ko: '다음 장' },
   back: { en: 'Back', ko: '뒤로' }, prologue: { en: 'Prologue', ko: '프롤로그' }, chapter: { en: 'Chapter', ko: '장' },
-  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' },
+  retry: { en: 'Go back to Chapter {n}', ko: '{n}장으로 돌아가기' }, cont: { en: 'Continue', ko: '계속' }, startMission: { en: 'Start the mission', ko: '미션 시작' }, skip: { en: 'Skip the mission for now', ko: '미션은 나중에' }, reward: { en: 'First clear: +$200 trip money for Vegas free mode', ko: '첫 통과: 베이거스 자유 모드 여행 자금 +$200' },
 };
 
 /** 장 번호는 전체 통틀어 센다: 1부 1~9장, 2부 10~18장 … (기획서 표) */
@@ -37,6 +37,11 @@ export function storyMenu(stage: HTMLElement, onBack: () => void) {
     const open = i === 0 || prog.done.includes(CHAPTERS[i - 1].id);
     const row = el('div', 'chrow' + (open ? '' : ' locked'));
     const head = el('div', 'chhead');
+    if (!open) {
+      // 아직 닿지 않은 장은 제목과 미션을 숨긴다: 다음이 궁금하도록
+      head.append(el('span', 'chno', chapterLabel(ch)), el('span', 'chtitle', '· · ·'));
+      row.append(head); list.append(row); return;
+    }
     head.append(el('span', 'chno', chapterLabel(ch)), el('span', 'chtitle', tx(ch.title)));
     if (prog.done.includes(ch.id)) head.append(el('span', 'chdone', tx(UI.done)));
     row.append(head);
@@ -166,7 +171,8 @@ function chapterEnd(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   s.append(el('h2', '', tx(UI.chapterDone)), el('div', 'cctitle small', `${chapterLabel(ch)} — ${tx(ch.title)}`));
   const p = el('div', 'panel wide');
   p.append(el('h4', '', tx(UI.mission)), el('p', '', tx(ch.mission)));
-  if (hasMission(ch.id)) { const mb = el('button', 'btn gold', tx(UI.startMission) + (missionDone(ch.id) ? ' ✓' : '')); mb.onclick = () => startMission(stage, ch.id, () => chapterEnd(stage, ch, onDone)); p.append(mb); }
+  const pending = hasMission(ch.id) && !missionDone(ch.id);
+  if (hasMission(ch.id)) { const mb = el('button', 'btn ' + (pending ? 'gold big' : ''), tx(UI.startMission) + (missionDone(ch.id) ? ' ✓' : '')); mb.onclick = () => startMission(stage, ch.id, () => chapterEnd(stage, ch, onDone)); p.append(mb); if (pending) p.append(el('div', 'reward', tx(UI.reward))); }
   if (ch.lessons.length) {
     p.append(el('h4', '', tx(UI.lessons)));
     const row = el('div', 'row');
@@ -176,7 +182,7 @@ function chapterEnd(stage: HTMLElement, ch: Chapter, onDone: () => void) {
   s.append(p);
   const row = el('div', 'row');
   const idx = CHAPTERS.indexOf(ch);
-  if (idx + 1 < CHAPTERS.length) { const nb = el('button', 'btn gold', tx(UI.next)); nb.onclick = () => reader(stage, CHAPTERS[idx + 1], onDone); row.append(nb); }
+  if (idx + 1 < CHAPTERS.length) { const nb = el('button', pending ? 'btn small' : 'btn gold', tx(pending ? UI.skip : UI.next)); nb.onclick = () => reader(stage, CHAPTERS[idx + 1], onDone); row.append(nb); }
   const back = el('button', 'btn', tx(UI.back)); back.onclick = onDone; row.append(back);
   s.append(row);
 }

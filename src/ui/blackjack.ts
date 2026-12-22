@@ -9,7 +9,7 @@ import { basicStrategyDecider } from '../games/blackjackDecider';
 import { el, sleep } from './dom';
 import { lang, money, t, Key } from './i18n';
 import { sfx } from './sound';
-import { cutin } from './tablekit';
+import { coachMode, cutin, logSession } from './tablekit';
 import { payoff } from './juice';
 
 export interface BjVenue {
@@ -266,13 +266,13 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     if (round.phase === 'insurance') {
       const r = el('div', 'row');
       const cost = round.hands[0].bet / 2;
-      r.append(btn(t('yes'), '', () => void insure(true), undefined, rail >= cost), btn(t('no'), 'gold' + (coachOn ? ' hint' : ''), () => void insure(false)));
+      r.append(btn(t('yes'), '', () => void insure(true), undefined, rail >= cost), btn(t('no'), 'gold' + (coachOn && !coachMode.after ? ' hint' : ''), () => void insure(false)));
       actions.append(r);
       return;
     }
     if (round.phase !== 'player') return;
     const legal = round.legal();
-    const best = coachOn ? coachPick(round.context()) : null;
+    const best = coachOn && !coachMode.after ? coachPick(round.context()) : null;
     const extra = round.current.unit;
     const can = (a: Action) => legal.includes(a) && (a === 'double' || a === 'split' ? round!.isFree(a) || rail >= extra : true);
     const ko = lang === 'ko';
@@ -289,7 +289,8 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     if (!coachOn) return;
     coachBox.innerHTML = '';
     coachBox.append(el('h4', '', t('coach')));
-    if (round?.phase === 'insurance') coachBox.append(el('div', '', t('coachInsurance')));
+    if (coachMode.after && (round?.phase === 'insurance' || round?.phase === 'player')) coachBox.append(el('div', '', lang === 'ko' ? '판단은 내 몫. 코치는 고른 뒤에 돌아본다.' : 'Your call. The coach reviews it after you choose.'));
+    else if (round?.phase === 'insurance') coachBox.append(el('div', '', t('coachInsurance')));
     else if (round?.phase === 'player') {
       const ctx = round.context();
       const evs = actionEvs(S, ctx);
@@ -522,7 +523,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     if (tipped) L(lang === 'ko' ? '팁 (딜러·서버)' : 'Tips (dealers and server)', money(round2(tipped)));
     p.append(el('hr'));
     const row = el('div', 'row');
-    row.append(btn(t('cashOut'), 'gold', () => { wallet.cash += rail; rail = 0; sfx('bill_count'); m.remove(); onExit(); }));
+    row.append(btn(t('cashOut'), 'gold', () => { wallet.cash += rail; rail = 0; sfx('bill_count'); m.remove(); logSession({ theo, comp: theo * COMP_RATE, minutes: hours * 60, result: stats.result, handle: stats.handle }); onExit(); }));
     row.append(btn(t('again'), '', () => { m.remove(); draw(); }));
     p.append(row); m.append(p); ui.append(m);
   }

@@ -5,7 +5,7 @@ export const P1C7: Chapter = {
   id: 'p1c7', part: 1, no: 7,
   title: { en: 'Players Card', ko: '플레이어스 카드' },
   lessons: ['intro_players_card'],
-  mission: { en: 'Earn a buffet comp at the Silver Lantern, then compare it with what you expected to lose.', ko: '실버 랜턴에서 뷔페 콤프를 받고, 그동안의 기대 손실과 비교하기.' },
+  mission: { en: 'Play 30 hands at the Silver Lantern, then work out the comp your play earned and how long a buffet would take.', ko: '실버 랜턴에서 30판 치고, 내 플레이가 번 콤프와 뷔페까지 걸리는 시간 계산하기.' },
   lines: [
     { who: 'narr', bg: 'lantern_slots',
       en: 'Mrs. Albright plays the same machine every morning. Today she waves Lottie over and shows her a plastic card on a coiled cord.',
@@ -70,7 +70,7 @@ export const P1C8: Chapter = {
   id: 'p1c8', part: 1, no: 8,
   title: { en: 'Thirty Days', ko: '30일' },
   lessons: ['intro_budget'],
-  mission: { en: 'Set a budget and a time limit before you sit. Play two hours without breaking either.', ko: '앉기 전에 예산과 시간을 정하고, 둘 다 지키며 두 시간 치기.' },
+  mission: { en: 'Set a loss limit before you sit. Play 40 hands without breaking it.', ko: '앉기 전에 손실 한도를 정하고, 그걸 지키며 40판 치기.' },
   lines: [
     { who: 'narr', bg: 'lottie_apartment',
       en: 'Day nineteen. A weekly-rental apartment off Fremont with a window unit that sounds like a motorboat. Lottie’s spreadsheet has two numbers on it.',

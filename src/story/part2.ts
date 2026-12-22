@@ -194,7 +194,7 @@ export const P2C4: Chapter = {
   id: 'p2c4', part: 2, no: 4,
   title: { en: 'Hands High', ko: '손을 보여라' },
   lessons: ['craps_come_place'],
-  mission: { en: 'Pay 20 craps bets in the base dealer drill without a mistake.', ko: '베이스 딜러 연습에서 크랩스 베팅 20개를 실수 없이 지급하기.' },
+  mission: { en: 'Pay 20 craps bets in the base dealer drill with at most one mistake.', ko: '베이스 딜러 연습에서 크랩스 베팅 20개를 실수 1개 이하로 지급하기.' },
   lines: [
     { who: 'narr', bg: 'lantern_school',
       en: 'Week two. The base dealer drill: chips go down, dice are called, and Lottie has three seconds to pay each bet.',
@@ -244,7 +244,7 @@ export const P2C5: Chapter = {
   id: 'p2c5', part: 2, no: 5,
   title: { en: 'Thirty-Five to One', ko: '35 대 1' },
   lessons: ['roulette_bets'],
-  mission: { en: 'Pay 20 roulette bets in a row without a mistake.', ko: '룰렛 배당 20번 연속 틀리지 않기.' },
+  mission: { en: 'Pay 20 roulette bets with at most one mistake.', ko: '룰렛 배당 20번, 실수 1개 이하.' },
   lines: [
     { who: 'nina', face: 'smile', bg: 'lantern_school',
       en: 'Roulette week. I teach this one. I dealt it for six years in Atlantic City.',
@@ -355,7 +355,7 @@ export const P2C7: Chapter = {
   id: 'p2c7', part: 2, no: 7,
   title: { en: 'The Golden Spur', ko: '골든 스퍼' },
   lessons: ['craps_dont', 'craps_center', 'roulette_bigsix'],
-  mission: { en: 'Play 60 rolls at the Golden Spur without a single center bet.', ko: '골든 스퍼에서 가운데 베팅 없이 60번 굴리기.' },
+  mission: { en: 'Play 30 rolls at the Golden Spur without a single center bet.', ko: '골든 스퍼에서 가운데 베팅 없이 30번 굴리기.' },
   lines: [
     { who: 'narr', bg: 'golden_spur_pit',
       en: 'Two blocks down Fremont: the Golden Spur. Brass, cowhide, a money wheel by the door, and a craps sign that says 10X ODDS in letters as tall as Lottie.',

@@ -9,7 +9,7 @@ import type { BjVenue } from './blackjack';
 import { el, fast, sleep } from './dom';
 import { lang, money } from './i18n';
 import { sfx } from './sound';
-import { button, buyin, chipPile, L, makeSay, railSelector, receipt, tr } from './tablekit';
+import { button, buyin, chipPile, coachMode, L, makeSay, railSelector, receipt, tr } from './tablekit';
 import { payoff } from './juice';
 
 const T = (en: string, ko: string): L => ({ en, ko });
@@ -41,6 +41,7 @@ export function cardImg(c: Card | null, cls = 'ccard') {
   i.src = c === null ? 'assets/cards/back_default.svg' : `assets/cards/card_${isJoker(c) ? 'JK' : cardStr(c)}.svg`;
   return i;
 }
+const AFTER: L = { en: 'Your call. The coach reviews it after you choose.', ko: '판단은 내 몫. 코치는 고른 뒤에 돌아본다.' };
 export interface Shell { root: HTMLElement; felt: HTMLElement; dealerRow: HTMLElement; boardRow: HTMLElement; playerRow: HTMLElement; circles: HTMLElement; actions: HTMLElement; coach: HTMLElement; hud: HTMLElement; railBox: HTMLElement; missionBox: HTMLElement; say: (s: string, ms?: number) => void; }
 export function shell(stage: HTMLElement, cls: string, title: string, sign: string[]): Shell {
   stage.innerHTML = '';
@@ -117,27 +118,28 @@ export async function threeCardScreen(stage: HTMLElement, wallet: { cash: number
     if (phase === 'done' && dealer.length) S.dealerRow.append(el('div', 'chand', hn(score3(dealer))));
     if (player.length) S.playerRow.append(el('div', 'chand', hn(score3(player))));
     S.circles.innerHTML = '';
-    const add = (k: 'ante' | 'pp') => () => { if (phase !== 'bet' || busy || rail < sel.value) return; if (k === 'ante' && ante + sel.value > V.max) return; rail -= sel.value; if (k === 'ante') ante += sel.value; else pp += sel.value; sfx('chip_bet', 0.4); draw(); };
-    S.circles.append(circle(tr(TC.pp), pp, phase === 'bet' ? add('pp') : null, `${pct(ppEdge)}`), circle(tr(TC.ante), ante, phase === 'bet' ? add('ante') : null, `MIN $${V.min}`), circle(tr(TC.play), played ? ante : 0, null));
-    railSelector(S.railBox, sel, () => rail, () => phase === 'bet' && !busy, draw);
+    const add = (k: 'ante' | 'pp') => () => { if (phase === 'done' && !busy) reset(); if (phase !== 'bet' || busy || rail < sel.value) return; if (k === 'ante' && ante + sel.value > V.max) return; rail -= sel.value; if (k === 'ante') ante += sel.value; else pp += sel.value; sfx('chip_bet', 0.4); draw(); };
+    S.circles.append(circle(tr(TC.pp), pp, phase !== 'decide' ? add('pp') : null, `${pct(ppEdge)}`), circle(tr(TC.ante), ante, phase !== 'decide' ? add('ante') : null, `MIN $${V.min}`), circle(tr(TC.play), played ? ante : 0, null));
+    railSelector(S.railBox, sel, () => rail, () => phase !== 'decide' && !busy, draw);
     S.hud.innerHTML = ''; hudLine(S.hud, tr(W.rail), money(rail)); hudLine(S.hud, tr(W.hands), String(stats.rounds));
     S.actions.innerHTML = '';
     if (phase === 'bet' || phase === 'done') {
       S.actions.append(button(tr(W.clear), '', () => { rail += ante + pp; ante = pp = 0; draw(); }, phase === 'bet' && ante + pp > 0),
         button(tr(W.rebet), '', () => { const need = last.ante + last.pp - ante - pp; if (rail < need) return; rail -= need; ante = last.ante; pp = last.pp; if (phase === 'done') reset(); draw(); }, !busy && last.ante > 0 && rail + ante + pp >= last.ante + last.pp),
-        button(tr(W.deal), 'gold', () => void deal(), !busy && phase === 'bet' && ante >= V.min),
+        button(tr(W.deal), 'gold', () => void deal(), !busy && (phase === 'bet' ? ante >= V.min : ante >= V.min || (last.ante >= V.min && rail >= last.ante))),
         button(tr(W.leave), 'red', leave, !busy));
     } else if (phase === 'decide') {
-      const good = shouldPlay(score3(player));
-      S.actions.append(button(tr(TC.doPlay), good ? 'gold hint' : 'gold', () => void decide(true), !busy && rail >= ante), button(tr(TC.fold), good ? '' : 'hint', () => void decide(false), !busy));
+      const good = shouldPlay(score3(player)); const hp = !coachMode.after;
+      S.actions.append(button(tr(TC.doPlay), good && hp ? 'gold hint' : 'gold', () => void decide(true), !busy && rail >= ante), button(tr(TC.fold), good || !hp ? '' : 'hint', () => void decide(false), !busy));
     }
-    S.coach.innerHTML = ''; S.coach.append(el('h4', '', tr(W.coach)), el('div', '', tr(TC.rule)));
-    if (phase === 'decide') S.coach.append(el('div', 'note', f(TC.ev, { p: (tcPlayEv(player) >= 0 ? '+' : '') + tcPlayEv(player).toFixed(2) })));
+    S.coach.innerHTML = ''; S.coach.append(el('h4', '', tr(W.coach)), el('div', '', coachMode.after ? tr(AFTER) : tr(TC.rule)));
+    if (phase === 'decide' && !coachMode.after) S.coach.append(el('div', 'note', f(TC.ev, { p: (tcPlayEv(player) >= 0 ? '+' : '') + tcPlayEv(player).toFixed(2) })));
     if (note) S.coach.append(el('div', 'note', note));
     if (H.status) { S.missionBox.style.display = ''; S.missionBox.textContent = H.status(); }
   }
   function reset() { player = []; dealer = []; played = false; phase = 'bet'; }
   async function deal() {
+    if (phase === 'done') { reset(); if (ante < V.min && last.ante <= rail) { rail -= last.ante; ante = last.ante; } }
     busy = true; note = ''; last = { ante, pp };
     const deck: Card[] = []; for (let c = 0; c < 52; c++) deck.push(c); shuffle(deck, rng);
     player = []; dealer = [];
@@ -165,7 +167,7 @@ export async function threeCardScreen(stage: HTMLElement, wallet: { cash: number
     payoff(S.root, net);
     H.onHand?.({ played: play, correct, pp, net });
     ante = pp = 0; busy = false; draw();
-    await sleep(fast ? 0 : 900); if (phase === 'done') { reset(); if (last.ante <= rail) { rail -= last.ante; ante = last.ante; } draw(); }
+    // 카드는 다음 딜까지 그대로 둔다: 딜러 패를 볼 시간
   }
   function leave() {
     rail += ante + pp; ante = pp = 0;
@@ -217,17 +219,19 @@ export async function uthScreen(stage: HTMLElement, wallet: { cash: number }, on
     railSelector(S.railBox, sel, () => rail, () => phase === 'bet' && !busy, draw);
     S.hud.innerHTML = ''; hudLine(S.hud, tr(W.rail), money(rail)); hudLine(S.hud, tr(W.hands), String(stats.rounds));
     S.actions.innerHTML = '';
-    const bet = (x: 1 | 2 | 3 | 4, hint: boolean) => button(f(U.bet, { x }), 'gold' + (hint ? ' hint' : ''), () => void doRaise(x), !busy && rail >= x * ante);
+    const hp = !coachMode.after;
+    const bet = (x: 1 | 2 | 3 | 4, hint: boolean) => button(f(U.bet, { x }), 'gold' + (hint && hp ? ' hint' : ''), () => void doRaise(x), !busy && rail >= x * ante);
     if (phase === 'bet' || phase === 'done') {
       S.actions.append(button(tr(W.clear), '', () => { rail += 2 * ante; ante = 0; draw(); }, phase === 'bet' && ante > 0),
         button(tr(W.deal), 'gold', () => void deal(), !busy && phase === 'bet' && ante >= V.min), button(tr(W.leave), 'red', leave, !busy));
-    } else if (phase === 'pre') { const g = preflopRaise(hole()); S.actions.append(bet(4, g), bet(3, false), button(tr(U.check), g ? '' : 'hint', () => void next(), !busy)); }
-    else if (phase === 'flop') { const g = flopRaise(hole(), board().slice(0, 3)); S.actions.append(bet(2, g), button(tr(U.check), g ? '' : 'hint', () => void next(), !busy)); }
-    else if (phase === 'river') { const g = riverEv(hole(), board()) > -2; S.actions.append(bet(1, g), button(tr(U.fold), g ? 'red' : 'red hint', () => void finish(true), !busy)); }
+    } else if (phase === 'pre') { const g = preflopRaise(hole()); S.actions.append(bet(4, g), bet(3, false), button(tr(U.check), g || !hp ? '' : 'hint', () => void next(), !busy)); }
+    else if (phase === 'flop') { const g = flopRaise(hole(), board().slice(0, 3)); S.actions.append(bet(2, g), button(tr(U.check), g || !hp ? '' : 'hint', () => void next(), !busy)); }
+    else if (phase === 'river') { const g = riverEv(hole(), board()) > -2; S.actions.append(bet(1, g), button(tr(U.fold), g || !hp ? 'red' : 'red hint', () => void finish(true), !busy)); }
     S.coach.innerHTML = ''; S.coach.append(el('h4', '', tr(W.coach)));
-    if (phase === 'pre' || phase === 'bet') S.coach.append(el('div', '', tr(U.pre)));
-    if (phase === 'flop') S.coach.append(el('div', '', tr(U.flop)));
-    if (phase === 'river') { const e = riverEv(hole(), board()); S.coach.append(el('div', '', f(U.river, { e: (e >= 0 ? '+' : '') + e.toFixed(2) }))); }
+    if (coachMode.after && phase !== 'bet' && phase !== 'done') S.coach.append(el('div', '', tr(AFTER)));
+    else if (phase === 'pre' || phase === 'bet') S.coach.append(el('div', '', tr(U.pre)));
+    if (coachMode.after) { /* 판단 뒤 note만 */ } else if (phase === 'flop') S.coach.append(el('div', '', tr(U.flop)));
+    if (phase === 'river' && !coachMode.after) { const e = riverEv(hole(), board()); S.coach.append(el('div', '', f(U.river, { e: (e >= 0 ? '+' : '') + e.toFixed(2) }))); }
     if (note) S.coach.append(el('div', 'note', note));
     if (H.status) { S.missionBox.style.display = ''; S.missionBox.textContent = H.status(); }
   }

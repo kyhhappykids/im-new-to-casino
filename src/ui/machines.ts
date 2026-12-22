@@ -8,8 +8,8 @@ import ART from '../story/art_manifest.json';
 import { el, sleep } from './dom';
 import { money } from './i18n';
 import { sfx } from './sound';
-import { button, cutin, L, receipt, tr } from './tablekit';
-import { payoff, reelStops } from './juice';
+import { button, coachMode, cutin, L, receipt, tr } from './tablekit';
+import { burst, payoff, reelStops } from './juice';
 
 const MANIFEST = ART as Record<string, string>;
 /** 그림 파일이 실제로 있는지 한 번만 확인한다. 없으면 글자 자리표시를 쓴다 (매 스핀 404를 내지 않게) */
@@ -165,6 +165,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
       button(tr(S.cashOut), 'red', () => cashOut(), phase === 'bet'),
     );
   }
+  let holdBestText = '';
   async function deal() {
     if (credits < coins) { say(tr(S.notEnough)); return; }
     credits -= coins; win = 0; stats.handle += coins * DENOM; stats.rounds++;
@@ -172,7 +173,9 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
     phase = 'held'; sfx('card_deal'); drawCards(); draw();
     const best = OPT.best(hand);
     ui.coach.innerHTML = '';
-    ui.coach.append(el('div', '', f(S.best, { h: holdText(best.mask), ev: best.ev.toFixed(3) })));
+    if (coachMode.after) ui.coach.append(el('div', '', tr({ en: 'Pick your holds. The coach reviews them after the draw.', ko: '홀드는 내가 고른다. 코치는 드로 뒤에 돌아본다.' })));
+    else ui.coach.append(el('div', '', f(S.best, { h: holdText(best.mask), ev: best.ev.toFixed(3) })));
+    holdBestText = holdText(best.mask);
   }
   function holdText(mask: number) {
     const parts = hand.filter((_, i) => mask >> i & 1).map(c => cardStr(c).replace('T', '10'));
@@ -193,6 +196,7 @@ export async function videoPokerScreen(stage: HTMLElement, wallet: { cash: numbe
     phase = 'bet'; held.fill(false); drawCards(); draw();
     pt.querySelectorAll('tr').forEach(r => r.classList.toggle('hit', (r as HTMLElement).dataset.h === h));
     payoff(ui.root, (pay - coins) * DENOM, { bet: coins * DENOM, quiet: true, noChips: true, x: 0.42, y: 0.45 });
+    if (coachMode.after) { ui.coach.innerHTML = ''; ui.coach.append(el('div', '', f(S.best, { h: holdBestText, ev: best.toFixed(3) }))); }
     ui.coach.append(el('div', cost > 1e-9 ? 'bad' : 'good', cost > 1e-9 ? f(S.yourHold, { ev: evs[mask].toFixed(3), c: cost.toFixed(3) }) : '✓'));
     if (pay) say(`${tr(G.names[h])}: ${pay}`, 1600);
     if (h === G.royal) void cutin(stage, 'royal');
@@ -281,7 +285,11 @@ function lanternSymbol(s: LanternSym): HTMLElement {
   return d;
 }
 
-export interface SlotHooks { status?(): string; onSpin?(info: { win: number; bet: number }): void; }
+export interface SlotHooks { status?(): string; onSpin?(info: { win: number; bet: number }): void;
+  /** 미션용 추가 버튼 (예: “가짜 당첨!”) */
+  extra?: { label: L; on: () => string | void };
+  /** 진짜 기계처럼 손실 위장 당첨도 축하한다 (미션: 직접 알아보기) */
+  honestOff?: boolean; }
 export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, H: SlotHooks = {}) {
   const { rtp } = videoRtp(LUCKY_LANTERN);
   await Promise.all(Object.values(LANTERN_ART).map(n => probe(MANIFEST[`SL-lucky_lantern-${n}`])));
@@ -305,6 +313,7 @@ export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: numb
       button(tr(S.spin), 'gold', () => void spin(), !busy),
       button(tr(S.cashOut), 'red', () => cashOut(), !busy),
     );
+    if (H.extra) ui.controls.append(button(tr(H.extra.label), 'hint', () => { const m = H.extra!.on(); if (m) say(m, 1600); if (H.status) { ui.coach.querySelector('.mission')?.remove(); ui.coach.append(el('div', 'mission', H.status())); } }, !busy && stats.rounds > 0));
   }
   async function spin() {
     if (cents < total()) { say(tr(S.notEnough)); return; }
@@ -319,10 +328,13 @@ export async function lanternSlotScreen(stage: HTMLElement, wallet: { cash: numb
     if (win >= total() * 50) void cutin(stage, 'jackpot');
     reelStops(grid, '.cell', 5);
     if (win > 0) stats.hits++;
-    payoff(ui.root, (win - total()) / 100, { bet: total() / 100, quiet: true, noChips: true, x: 0.42, y: 0.45 });
+    const fake = win > 0 && win < total();
+    if (fake && H.honestOff) { sfx('win_small'); burst(ui.root, 10, 0.42, 0.45); }
+    else payoff(ui.root, (win - total()) / 100, { bet: total() / 100, quiet: true, noChips: true, x: 0.42, y: 0.45 });
     H.onSpin?.({ win, bet: total() });
     if (H.status) { ui.coach.querySelector('.mission')?.remove(); ui.coach.append(el('div', 'mission', H.status())); }
-    if (win > 0 && win < total()) { stats.ldw++; say(f(S.lossDisguised, { w: money(win / 100), b: money(total() / 100) }), 2000); }
+    if (fake && H.honestOff) { stats.ldw++; say(`${tr(S.win)} ${money(win / 100)}!`, 1600); }
+    else if (fake) { stats.ldw++; say(f(S.lossDisguised, { w: money(win / 100), b: money(total() / 100) }), 2000); }
     else if (win > 0) say(`${tr(S.win)} ${money(win / 100)}`, 1600);
     busy = false; draw();
   }

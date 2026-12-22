@@ -6,6 +6,12 @@ import { sfx } from './sound';
 import { burst, flash, shake } from './juice';
 
 export type L = { en: string; ko: string };
+/** 미션 중에는 코치가 답을 미리 보여 주지 않고, 판단한 뒤에 돌아본다 (missions.ts가 켜고 끈다) */
+export const coachMode = { after: false };
+/** 테이블에서 일어설 때 세션 기록을 받는 곳 (자유 모드의 플레이어스 카드) */
+export interface SessionLog { theo: number; comp: number; minutes: number; result: number; handle: number; }
+export const sessionSink: { fn: ((s: SessionLog) => void) | null } = { fn: null };
+export function logSession(s: SessionLog) { try { sessionSink.fn?.(s); } catch { /* ignore */ } }
 export const tr = (x: L) => (lang === 'ko' ? x.ko : x.en);
 
 const DENOMS = [1000, 500, 100, 25, 5, 1, 0.5];
@@ -108,7 +114,7 @@ export function receipt(ui: HTMLElement, d: ReceiptData, onCashOut: () => void) 
   L(t('comp'), money(r2(theo * d.compRate)), t('compNote'));
   p.append(el('hr'));
   const row = el('div', 'row');
-  row.append(button(t('cashOut'), 'gold', () => { m.remove(); onCashOut(); }), button(t('again'), '', () => m.remove()));
+  row.append(button(t('cashOut'), 'gold', () => { m.remove(); logSession({ theo, comp: theo * d.compRate, minutes: (d.rounds / d.perHour) * 60, result: d.result, handle: d.handle }); onCashOut(); }), button(t('again'), '', () => m.remove()));
   p.append(row); m.append(p); ui.append(m);
 }
 

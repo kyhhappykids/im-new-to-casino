@@ -49,7 +49,7 @@ export function rakeFor(pot: number, sawFlop: boolean): { rake: number; drop: nu
   return { rake: Math.min(RAKE_CAP, Math.floor(pot * RAKE_PCT)), drop: pot >= JACKPOT_AT ? JACKPOT_DROP : 0 };
 }
 
-export interface PokerOpts { logo?: string; header?: string; status?(): string; onHand?(i: { rounds: number; stack: number; buy: number }): void; }
+export interface PokerOpts { logo?: string; header?: string; status?(): string; onHand?(i: { rounds: number; stack: number; buy: number; played: number; pots: number }): void; }
 export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, onExit: () => void, o: PokerOpts = {}) {
   stage.innerHTML = '';
   const root = el('div', 'screen pokerroom'); stage.append(root);
@@ -76,6 +76,7 @@ export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, 
     p.append(row); m.append(p); root.append(m);
   });
   const table = new Table([...Array(9)].map((_, i) => ({ seat: i + 1, id: i + 1 === HERO ? 'hero' : `bot${i + 1}`, stack: i + 1 === HERO ? buy : BUYIN_MIN + rng.nextInt(5) * 50 })), [{ smallBlind: SB, bigBlind: BB, hands: 1e9 }], rng);
+  let vol = 0, potsWon = 0; // 미션: 자발적으로 참여한 판, 이긴 팟
   const stats = { rounds: 0, handle: 0, result: 0, rakePaid: 0 };
   let tipOn = true; let tipped = 0;
   const tipBtn = el('button', 'btn small gold') as HTMLButtonElement;
@@ -202,9 +203,10 @@ export async function pokerScreen(stage: HTMLElement, wallet: { cash: number }, 
     draw();
     table.finishHand();
     stats.rounds++; stats.result += hero.stack - start;
+    { const paid = hand.result!.payouts.get(HERO) ?? 0; const put = start - hero.stack + paid; if (put > BB + 0.01) vol++; if (topSeat === HERO) potsWon++; }
     between = true; await sleep(fast ? 5 : 600); draw();
     hand = null;
-    o.onHand?.({ rounds: stats.rounds, stack: hero.stack, buy });
+    o.onHand?.({ rounds: stats.rounds, stack: hero.stack, buy, played: vol, pots: potsWon });
     if (o.status) { missionBox.style.display = ''; missionBox.textContent = o.status(); }
   }
 
