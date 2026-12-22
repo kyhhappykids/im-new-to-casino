@@ -57,4 +57,16 @@ describe('generated questions', () => {
       for (let i = 0; i < 150; i++) { const q = l.generate(() => r.next()); const ss = q.choices.map(c => c.en); expect(new Set(ss).size, `${l.id}: ${ss.join(' | ')}`).toBe(ss.length); }
     }
   });
+  it('the right answer is rarely the giveaway longest one, and wrong answers are not padded copies of each other', () => {
+    let tells = 0; const dups: string[] = [];
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+    for (const l of LESSONS) l.bank.forEach((q, k) => {
+      const len = q.choices.map(c => c.en.length);
+      if (len[q.answer] > 1.3 * Math.max(...len.filter((_, i) => i !== q.answer))) tells++;
+      const w = q.choices.filter((_, i) => i !== q.answer).map(c => norm(c.en)).filter(x => /[a-z]{3}/.test(x));
+      for (const a of w) for (const b of w) if (a !== b && b.startsWith(a + ' ') && b.length > a.length + 12) dups.push(`${l.id}#${k}: ${a} / ${b}`);
+    });
+    expect(tells).toBeLessThanOrEqual(8);
+    expect(dups).toEqual([]);
+  });
 });

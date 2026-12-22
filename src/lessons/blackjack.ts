@@ -72,9 +72,9 @@ export const BJ_RULES: Lesson = {
     Q(T('You bust, then the dealer busts. Result?', '당신이 버스트하고, 딜러도 버스트했다. 결과는?'), [T('You lose', '당신이 진다'), T('Push', '푸시'), T('You win', '당신이 이긴다'), T('Replay the hand', '다시 친다')], 0, T('The player busts first and loses immediately.', '플레이어가 먼저 버스트하면 그 자리에서 진다.')),
     Q(T('The dealer has 16. What must she do?', '딜러가 16이다. 반드시 해야 하는 것은?'), [T('Hit', '히트'), T('Stand', '스탠드'), T('Whatever she likes', '마음대로'), T('Ask the players', '손님에게 묻는다')], 0, T('Dealers follow fixed rules: hit 16 or less.', '딜러는 정해진 규칙대로: 16 이하는 히트.')),
     Q(T('How do you signal “hit” in a shoe game?', '슈 게임에서 “히트” 신호는?'), [T('Tap the felt', '펠트를 톡톡'), T('Wave over the cards', '카드 위로 손을 흔든다'), T('Pick up your cards', '카드를 집는다'), T('Say nothing', '아무것도 안 한다')], 0, T('Hand signals are required so the cameras can see your choice.', '카메라가 선택을 볼 수 있도록 손 신호가 필요하다.')),
-    Q(T('How do you signal “stand”?', '“스탠드” 신호는?'), [T('Wave a flat hand over your cards', '카드 위로 손바닥을 흔든다'), T('Tap the felt', '펠트를 톡톡'), T('Slide chips forward', '칩을 앞으로 민다'), T('Stand up', '자리에서 일어난다')], 0, T('A horizontal wave means “no more cards.”', '수평으로 흔들면 “더 안 받겠다”는 뜻이다.')),
+    Q(T('How do you signal “stand”?', '“스탠드” 신호는?'), [T('Wave a flat hand over your cards', '카드 위로 손바닥을 흔든다'), T('Tap the felt', '펠트를 톡톡'), T('Slide chips forward', '칩을 앞으로 민다'), T('Push your chips toward the dealer', '칩을 딜러 쪽으로 민다')], 0, T('A horizontal wave means “no more cards.”', '수평으로 흔들면 “더 안 받겠다”는 뜻이다.')),
     Q(T('At this table, a $10 blackjack pays…', '이 테이블에서 $10 블랙잭은 얼마를 받나?'), [T('$15', '$15'), T('$12', '$12'), T('$10', '$10'), T('$20', '$20')], 0, T('3 to 2: $10 × 1.5 = $15.', '3 대 2: $10 × 1.5 = $15.')),
-    Q(T('You and the dealer both have 19. Result?', '당신과 딜러 모두 19. 결과는?'), [T('Push; your bet is returned', '푸시. 베팅을 돌려받는다'), T('You win', '당신이 이긴다'), T('You lose', '당신이 진다'), T('Replay', '다시 친다')], 0, T('Equal totals push.', '합이 같으면 푸시다.')),
+    Q(T('You and the dealer both have 19. Result?', '당신과 딜러 모두 19. 결과는?'), [T('Push; your bet is returned', '푸시. 베팅을 돌려받는다'), T('You win', '당신이 이긴다'), T('You lose', '당신이 진다'), T('The dealer wins all ties', '비기면 딜러가 이긴다')], 0, T('Equal totals push.', '합이 같으면 푸시다.')),
     Q(T('Should you take insurance with basic strategy?', '기본 전략에서 인슈어런스를 받아야 하나?'), [T('Never', '절대 안 받는다'), T('Always', '항상 받는다'), T('Only with 20', '20일 때만'), T('Only with blackjack', '블랙잭일 때만')], 0, T('Insurance loses about 7.7% of what you put on it.', '인슈어런스는 건 돈의 약 7.7%를 잃는 베팅이다.')),
     Q(T('A-6 is…', 'A-6은?'), [T('Soft 17', '소프트 17'), T('Hard 17', '하드 17'), T('7 only', '7뿐'), T('Blackjack', '블랙잭')], 0, T('The ace counts 11 without busting, so it is soft: it can become 7 if needed.', '에이스를 11로 세도 버스트하지 않으니 소프트다. 필요하면 7이 될 수 있다.')),
     Q(T('Can you touch the cards in a face-up shoe game?', '카드를 앞면으로 나누는 슈 게임에서 카드를 만져도 되나?'), [T('No', '안 된다'), T('Yes', '된다'), T('Only to look', '보기만 한다면'), T('Only after winning', '이긴 뒤에만')], 0, T('In shoe games cards stay on the felt; use hand signals.', '슈 게임에서 카드는 펠트 위에 둔다. 손 신호를 쓴다.')),
@@ -90,7 +90,7 @@ export const BJ_HARD: Lesson = {
     T('9: double against 3–6. 10: double against 2–9. 11: double against 2–10; against an ace, hit (at this S17 table).', '9: 3~6 상대로 더블. 10: 2~9 상대로 더블. 11: 2~10 상대로 더블, 에이스 상대로는 히트(이 S17 테이블에서).'),
   ],
   bank: [
-    Q(T('Why stand on 13 against a dealer 6?', '딜러 6 상대로 13에서 스탠드하는 이유는?'), [T('The dealer busts often with a 6 showing', '딜러가 6을 보이면 자주 버스트해서'), T('13 is a strong hand', '13은 강한 패라서'), T('It is the rule', '규칙이라서'), T('To save time', '시간을 아끼려고')], 0, T('Let the weak dealer card do the work.', '약한 딜러 카드가 일하게 둔다.')),
+    Q(T('Why stand on 13 against a dealer 6?', '딜러 6 상대로 13에서 스탠드하는 이유는?'), [T('The dealer busts often with a 6 showing', '딜러가 6을 보이면 자주 버스트해서'), T('13 is a strong hand', '13은 강한 패라서'), T('It is the rule', '규칙이라서'), T('A 6 makes the dealer stand right away', '6이면 딜러가 바로 멈춘다')], 0, T('Let the weak dealer card do the work.', '약한 딜러 카드가 일하게 둔다.')),
   ],
   generate: r => strategyQuestion(hardHand(r, 8, 17), upcard(r), r),
 };
@@ -121,7 +121,7 @@ export const BJ_SPLIT_DOUBLE: Lesson = {
     T('Here you may double after splitting and split up to four hands. Split aces get one card each, and A-10 after a split is 21, not blackjack.', '여기서는 스플릿 뒤 더블이 되고 네 손까지 나눌 수 있다. 나눈 에이스는 한 장씩만 받고, 스플릿 뒤의 A-10은 블랙잭이 아니라 21이다.'),
   ],
   bank: [
-    Q(T('Why split 8-8 even against a 10?', '10 상대로도 8-8을 나누는 이유는?'), [T('16 is the worst hand; two hands from 8 lose less', '16은 최악의 패이고, 8로 시작하는 두 손이 덜 잃는다'), T('It wins most of the time', '대부분 이긴다'), T('It is required', '의무다'), T('For luck', '운을 위해')], 0, T('Splitting 8s turns one bad hand into two mediocre ones, which loses less on average.', '8을 나누면 나쁜 패 하나가 그저 그런 패 둘이 되고, 평균적으로 덜 잃는다.')),
+    Q(T('Why split 8-8 even against a 10?', '10 상대로도 8-8을 나누는 이유는?'), [T('16 is the worst hand; two hands from 8 lose less', '16은 최악의 패이고, 8로 시작하는 두 손이 덜 잃는다'), T('It wins most of the time', '대부분 이긴다'), T('Splitting gets more money out when the dealer has a 10', '딜러가 10일 때 돈을 더 걸 수 있어서'), T('Two 8s win more often than they lose', '8 두 장은 지는 것보다 이기는 게 많다')], 0, T('Splitting 8s turns one bad hand into two mediocre ones, which loses less on average.', '8을 나누면 나쁜 패 하나가 그저 그런 패 둘이 되고, 평균적으로 덜 잃는다.')),
     Q(T('You split aces and get a ten on one. That hand is…', '에이스를 나눴더니 한쪽에 10이 왔다. 그 손은?'), [T('21, paid even money', '21, 1 대 1 지급'), T('Blackjack, paid 3 to 2', '블랙잭, 3 대 2 지급'), T('A bust', '버스트'), T('A push', '푸시')], 0, T('After a split, A-10 is just 21.', '스플릿 뒤의 A-10은 그냥 21이다.')),
   ],
   generate: r => {

@@ -560,6 +560,7 @@ img.chip, .coin { will-change: transform; }
 .mresult.ok h2 { color: #9ff0b8; }
 .mresult.fail h2 { color: #ffb0a8; }
 .mresult .mtext { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; padding: 22px 30px 18px; font-size: 20px; line-height: 1.55; }
+.mresult .coda { margin-top: 10px; font-style: italic; font-size: 18px; border-left: 3px solid var(--gold, #d4a648); }
 .mresult .mtext .name { color: var(--gold); font-weight: 800; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
 /* 읽기 도구, 지난 대사, 아카데미 묶음 */
 .reader .rtools { position: absolute; top: 14px; right: 18px; display: flex; gap: 8px; z-index: 6; }
