@@ -23,7 +23,7 @@ export const PARADISE_POOL_BJ: BjVenue = {
   edge: 0.0199, ratedEdge: 0.02, compRate: 0.25, buyins: [1000, 1500, 2000], house: PARADISE,
 };
 export const PARADISE_S21: BjVenue = {
-  svg: 'blackjack_paradise_spanish21', header: 'PARADISE · SPANISH 21 $15–$1,000 · 6 SPANISH DECKS H17 · LATE SURRENDER', rules: SPANISH21_RULES, min: 15, max: 1000,
+  svg: 'blackjack_paradise_spanish21', header: 'PARADISE · SPANISH 21 $15–$1,000 · 6 SPANISH DECKS H17 · LATE SURRENDER · REDOUBLE · DOUBLE DOWN RESCUE', rules: SPANISH21_RULES, min: 15, max: 1000,
   edge: 0.0091, ratedEdge: 0.02, compRate: 0.25, buyins: [600, 800, 1000], house: PARADISE,
 };
 export const PARADISE_FREEBET: BjVenue = {

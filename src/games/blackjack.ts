@@ -16,6 +16,10 @@ export interface BjRules {
   variant?: 'spanish21' | 'freebet';
   /** 연속 셔플 기계: 판마다 카드가 돌아가서 슈가 줄지 않는다 */
   csm?: boolean;
+  /** 스패니시 21: 더블한 뒤 더블한 만큼 돌려받고 원래 베팅을 포기하는 “더블 다운 레스큐” */
+  rescue?: boolean;
+  /** 스패니시 21: 더블한 손에 한 번 더 (리더블). 최대 더블 횟수 */
+  maxDoubles?: number;
 }
 /** 실버 랜턴 기본 규칙 */
 export const LANTERN_RULES: BjRules = { decks: 6, penetration: 0.75, hitSoft17: false, blackjackPays: 1.5, das: true, maxHands: 4, resplitAces: false, hitSplitAces: false, surrender: 'none', peek: true };
@@ -24,7 +28,7 @@ export const SIX_FIVE_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, blac
 /** 파라다이스 풀사이드: 6덱 6:5 H17, 연속 셔플 기계 */
 export const POOL_RULES: BjRules = { ...SIX_FIVE_RULES, csm: true };
 /** 파라다이스 스패니시 21: 6덱(48장) H17, 3:2, 늦은 항복, 에이스 재스플릿·스플릿 에이스 히트, 리더블 없음 */
-export const SPANISH21_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, resplitAces: true, hitSplitAces: true, surrender: 'late', variant: 'spanish21' };
+export const SPANISH21_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, resplitAces: true, hitSplitAces: true, surrender: 'late', variant: 'spanish21', rescue: true, maxDoubles: 3 };
 /** 파라다이스 프리 벳: 6덱 H17, 3:2, 하드 9~11 공짜 더블, 10 빼고 공짜 스플릿, 딜러 22 푸시 */
 export const FREEBET_RULES: BjRules = { ...LANTERN_RULES, hitSoft17: true, variant: 'freebet' };
 export const makeShoe = (r: BjRules, rng: import('../core/rng').Rng) => new Shoe(r.decks, r.csm ? 1 : r.penetration, rng, r.variant === 'spanish21');
@@ -129,7 +133,7 @@ export function buildStrategy(rules: BjRules): StrategyTables {
   };
 }
 
-export interface DecisionContext { cards: Card[]; up: Card; canDouble: boolean; canSplit: boolean; canSurrender: boolean; }
+export interface DecisionContext { cards: Card[]; up: Card; canDouble: boolean; canSplit: boolean; canSurrender: boolean; /** 이미 더블한 손 (리더블·레스큐 차례) */ doubled?: boolean; }
 /** 기대값이 가장 큰 행동 */
 export function bestAction(S: StrategyTables, ctx: DecisionContext): Action {
   const u = bjValue(ctx.up);
@@ -170,6 +174,8 @@ export type Decider = (ctx: DecisionContext) => Action;
 export type HandResult = 'blackjack' | 'win' | 'push' | 'lose' | 'bust' | 'surrender';
 export interface BjHand {
   cards: Card[]; bet: number; done: boolean; fromSplit: boolean; surrendered: boolean; doubled: boolean; result?: HandResult; net?: number;
+  /** 더블 횟수 (리더블) */
+  doubles?: number;
   /** 처음 건 한 단위. 더블·스플릿은 이만큼 더 건다 */
   unit: number;
   /** 프리 벳: 하우스가 대신 걸어 준 금액(노란 래머). 이기면 받고, 져도 잃지 않는다 */
@@ -238,6 +244,10 @@ export class BlackjackRound {
     const isPair = two && bjValue(h.cards[0]) === bjValue(h.cards[1]);
     const sa = this.splitAces(h);
     const anyCards = r.variant === 'spanish21' && h.cards.length >= 2 && !h.doubled; // 스패니시 21: 카드 수 상관없이 더블
+    if (h.doubled) {
+      // 더블한 손: 히트는 없다. 리더블(규칙이 허용하면)과 레스큐(규칙이 허용하면)만
+      return { cards: h.cards, up: this.up, canDouble: (h.doubles ?? 1) < (r.maxDoubles ?? 1), canSplit: false, canSurrender: !!r.rescue, doubled: true };
+    }
     return {
       cards: h.cards, up: this.up,
       canDouble: (two || anyCards) && (!h.fromSplit || r.das) && !sa,
@@ -247,7 +257,7 @@ export class BlackjackRound {
   }
   legal(): Action[] {
     if (this.phase !== 'player') return [];
-    const c = this.context(); const a: Action[] = ['hit', 'stand'];
+    const c = this.context(); const a: Action[] = c.doubled ? ['stand'] : ['hit', 'stand'];
     if (c.canDouble) a.push('double'); if (c.canSplit) a.push('split'); if (c.canSurrender) a.push('surrender');
     return a;
   }
@@ -268,7 +278,13 @@ export class BlackjackRound {
     const free = this.isFree(a);
     if (a === 'stand') h.done = true;
     else if (a === 'hit') h.cards.push(this.shoe.draw());
-    else if (a === 'double') { if (free) h.free += h.unit; else h.bet += h.unit; h.doubled = true; h.cards.push(this.shoe.draw()); h.done = true; }
+    else if (a === 'double') {
+      const again = h.doubled; // 리더블은 지금까지 건 만큼 더 건다
+      if (free) h.free += h.unit; else h.bet += again ? h.bet : h.unit;
+      h.doubled = true; h.doubles = (h.doubles ?? 0) + 1; h.cards.push(this.shoe.draw());
+      // 리더블·레스큐가 있는 규칙이면 21 미만일 때 한 번 더 고른다
+      h.done = !(this.rules.rescue || (this.rules.maxDoubles ?? 1) > h.doubles) || handTotal(h.cards).total >= 21;
+    }
     else if (a === 'surrender') { h.surrendered = true; h.done = true; }
     else if (a === 'split') {
       const second = h.cards.pop()!;

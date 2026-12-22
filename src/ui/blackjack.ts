@@ -290,7 +290,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     const r1 = el('div', 'row'); r1.append(mk('hit', 'hit', 'sigHit'), mk('stand', 'stand', 'sigStand'));
     const r2 = el('div', 'row'); r2.append(mk('double', 'double', 'sigDouble'), mk('split', 'split', 'sigSplit'));
     actions.append(r1, r2);
-    if (legal.includes('surrender')) { const r3 = el('div', 'row'); r3.append(btn(ko ? '항복 (절반 돌려받기)' : 'Surrender (half back)', best === 'surrender' ? 'hint' : '', () => void act('surrender'), ko ? '말로: “서렌더”' : 'say “surrender”', true)); actions.append(r3); }
+    if (legal.includes('surrender')) { const resc = round.current.doubled; const r3 = el('div', 'row'); r3.append(btn(resc ? (ko ? '레스큐 (더블한 만큼 돌려받기)' : 'Rescue (take the double back)') : ko ? '항복 (절반 돌려받기)' : 'Surrender (half back)', best === 'surrender' ? 'hint' : '', () => void act('surrender'), ko ? '말로: “서렌더”' : 'say “surrender”', true)); actions.append(r3); }
   }
 
   function drawCoach() {
@@ -382,7 +382,7 @@ export async function blackjackScreen(stage: HTMLElement, wallet: { cash: number
     const ctx = round.context();
     const best = coachPick(ctx);
     { const ht = handTotal(ctx.cards); H.onDecision?.({ soft: ht.soft, pair: ctx.canSplit, total: ht.total, best, chosen: a }); }
-    if (a !== best) {
+    if (a !== best && !ctx.doubled) {
       const evs = actionEvs(S, ctx);
       const loss = Math.max(0, (evs[best] ?? 0) - (evs[a] ?? 0)) * round.current.bet;
       stats.mistakes++; stats.missCost += loss;
