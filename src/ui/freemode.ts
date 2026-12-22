@@ -506,7 +506,7 @@ function saturdayOpen(stage: HTMLElement, wallet: { cash: number }, back: () => 
   const names = [...RIVAL_NAMES].sort(() => Math.random() - 0.5).slice(0, 5);
   tourneyScreen(stage, {
     rules: QUALIFIER, title: tr(T('The Aurelian · Saturday Open', '아우렐리안 · 토요일 오픈')),
-    sign: ['SATURDAY OPEN · $50 ENTRY', 'START 1,000 · BET 25–500 · 15 HANDS', '1ST $160 · 2ND $80 · HOUSE FEE $10 A SEAT', 'ALL-IN ALLOWED ON THE LAST HAND · TIES: LOWER SEAT FIRST'],
+    sign: ['SATURDAY OPEN · $50 ENTRY', 'START 1,000 · BET 25–500 · 15 HANDS', '1ST $160 · 2ND $80 · HOUSE FEE $10 A SEAT', 'ALL-IN ALLOWED ON THE LAST HAND · TIES: HIGH CARD AT SEATING'],
     rivals: names.map((n, i) => ({ name: n, style: styles[i] })), humanSeat: Math.floor(Math.random() * 6),
     goal: T('Finish first or second to cash.', '1등이나 2등이면 상금.'),
     onLeave: back,

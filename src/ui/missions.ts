@@ -1201,7 +1201,7 @@ function tourneyMission(stage: HTMLElement, back: () => void, id: string, final:
   tourneyScreen(stage, {
     rules: circuit ? { ...FINAL_TABLE, advance: 3 } : final ? FINAL_TABLE : QUALIFIER,
     title: circuit ? tr(T('Circuit Final · Belle Riviera', '서킷 파이널 · 벨 리비에라')) : final ? tr(T('Gilded Invitational · Final Table', '길디드 인비테이셔널 · 결승 테이블')) : tr(T('Saturday Open Qualifier · Table 14', '토요일 오픈 예선 · 14번 테이블')),
-    sign: final ? ['FINAL TABLE · 15 HANDS', 'START 10,000 · BET 100–5,000', 'ALL-IN ALLOWED ON THE LAST HAND', 'TIES: LOWER SEAT NUMBER RANKS FIRST', '6D H17 3:2 · NO INSURANCE'] : ['QUALIFIER · 15 HANDS', 'START 1,000 · BET 25–500', 'ALL-IN ALLOWED ON THE LAST HAND', 'TIES: LOWER SEAT NUMBER RANKS FIRST', '6D H17 3:2 · NO INSURANCE'],
+    sign: final ? ['FINAL TABLE · 15 HANDS', 'START 10,000 · BET 100–5,000', 'ALL-IN ALLOWED ON THE LAST HAND', 'TIES: HIGH CARD DRAWN AT SEATING', '6D H17 3:2 · NO INSURANCE'] : ['QUALIFIER · 15 HANDS', 'START 1,000 · BET 25–500', 'ALL-IN ALLOWED ON THE LAST HAND', 'TIES: HIGH CARD DRAWN AT SEATING', '6D H17 3:2 · NO INSURANCE'],
     rivals, humanSeat: final ? 2 : 4,
     goal: circuit ? T('Mission: finish in the top three after 15 hands.', '미션: 15판 뒤 3등 안에 들기.') : T('Mission: finish in the top two after 15 hands.', '미션: 15판 뒤 2등 안에 들기.'),
     onLeave: () => result(stage, false, T('You left the table before the last hand.', '마지막 판 전에 일어섰다.'), back, retry),

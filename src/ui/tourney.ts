@@ -132,6 +132,7 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
       const go = el('button', 'btn gold', tr(T('Bet', '베팅'))); go.onclick = () => { sfx('chip_bet'); if (t.lastHand) { const i = t.bettor!; lastGood = lastBetOk(t, i, pending); const a = lastBetAdvice(t, i); review = { bet: pending, coach: a.bet, pMine: lastHandOdds(t, i, [pending])[0], pCoach: a.p, k: t.R.advance }; } t.placeBet(pending); void flow(); }; ctrl.append(go);
       const already = t.order().slice(0, t.betTurn).map(i => `${t.players[i].name} ${n0(t.bets[i])}`);
       info.append(el('div', '', already.length ? tr(T('Already bet: ', '먼저 건 사람: ')) + already.join(' · ') : tr(T('You bet first this hand.', '이번 판은 내가 먼저 건다.'))));
+      if (t.lastHand) { const RK = '23456789TJQKA'; const SU = '♣♦♥♠'; info.append(el('div', 'freenote', tr(T('Ties go to the higher seating card: ', '동점이면 자리에서 뽑은 카드가 높은 쪽: ')) + t.players.map((p, k) => `${p.name} ${RK[Math.floor(t.tieDraw[k] / 4)]}${SU[t.tieDraw[k] % 4]}`).join(' · '))); }
       if (coach) { info.append(el('div', 'coach', threatText())); const tip = coachMode.after ? '' : lastHandTip(); if (tip) info.append(el('div', 'coach', tip)); }
     } else if (t.phase === 'play' && t.seat === me) {
       const legal = t.legal(); const adv = t.advice();
@@ -139,6 +140,19 @@ export function tourneyScreen(stage: HTMLElement, o: TourneyOpts) {
         const b = el('button', 'btn' + (coach && a === adv ? ' hint' : ''), tr(A[a])); b.onclick = () => { sfx('card_deal'); t.act(a); void flow(); }; ctrl.append(b);
       }
       if (coach) info.append(el('div', 'coach', f(T('Basic strategy: {a}', '기본 전략: {a}'), { a: tr(A[adv]) })));
+      // 마지막 판: 기본 전략은 기대값이고, 대회는 자리다. 이 판의 결과별로 내가 끝나는 칩과, 넘어야(지켜야) 할 선을 숫자로 보여 준다
+      if (coach && t.lastHand && !coachMode.after) {
+        const mine = t.players[me].chips, bet = t.bets[me];
+        const st = t.standings(); const k = t.R.advance; const myRank = st.indexOf(me) + 1;
+        const rv = myRank <= k ? st[k] : st[k - 1];
+        if (rv !== undefined) {
+          const line = t.players[rv].chips + (t.bets[rv] || 0);
+          const parts = [f(T('Win: {w}. Lose: {l}.', '이기면 {w}, 지면 {l}.'), { w: n0(mine + bet), l: n0(mine - bet) })];
+          if (legal.includes('double')) parts.push(f(T('Double and win: {d}; double and lose: {dl}.', '더블해서 이기면 {d}, 지면 {dl}.'), { d: n0(mine + 2 * bet), dl: n0(mine - 2 * bet) }));
+          parts.push(f(T('{n} ends on {x} if they win. Pick the play that keeps you on the right side of that number, not just the one with the best average.', '{n}은(는) 이기면 {x}. 평균이 가장 좋은 수가 아니라 그 숫자의 맞는 쪽에 남는 수를 고르자.'), { n: t.players[rv].name, x: n0(line) }));
+          info.append(el('div', 'coach', parts.join(' ')));
+        }
+      }
     } else if (t.phase === 'settled' && t.players[me].out) {
       info.append(el('div', '', tr(T('Out of chips. The round plays on without you.', '칩이 다 떨어졌다. 라운드는 나 없이 계속된다.'))));
       const b = el('button', 'btn gold', tr(T('See the result', '결과 보기'))); b.onclick = () => { while (t.phase !== 'over') t.next(); void flow(); }; ctrl.append(b);

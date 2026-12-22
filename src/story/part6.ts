@@ -132,6 +132,23 @@ export const P6C3: Chapter = {
     { who: 'priya', face: 'serious',
       en: 'Fair warning: the math part is exact. The part about how people react is a guess. I took it from what downtown players say and from what happened to places that switched. It is a model, not a prophecy.',
       ko: '미리 말해 둘게. 수학 부분은 정확해. 사람들이 어떻게 반응하는지는 추정이야. 다운타운 손님들이 하는 말과 규칙을 바꾼 가게들에서 일어난 일로 잡았어. 모델이지 예언이 아니야.' },
+    { who: 'lottie', face: 'determined',
+      en: 'Six to five, like every place on the street, or three to two and a bet that the locals are reading the felt?',
+      ko: '거리의 모든 곳처럼 6 대 5로 갈까, 아니면 3 대 2로 두고 단골들이 펠트를 읽는다는 데 걸까?',
+      choice: [
+        { text: { en: 'Six to five. Dusty is right about the street', ko: '6 대 5. 거리에 대해선 더스티가 맞다' }, ending: 'closed',
+          then: [
+            { who: 'narr',
+              en: 'The signs are reprinted on a Tuesday. Nobody says anything. That is the problem.',
+              ko: '표지판은 화요일에 다시 찍힌다. 아무도 아무 말 하지 않는다. 그게 문제다.' },
+          ] },
+        { text: { en: 'Run Priya’s model both ways first', ko: '먼저 프리야의 모델을 두 가지로 돌린다' },
+          then: [
+            { who: 'priya',
+              en: '(on video) Good. Never change a price because the street did. Change it because the numbers did.',
+              ko: '(영상으로) 좋아요. 거리가 바꿨다고 가격을 바꾸지 마요. 숫자가 바뀌었을 때 바꿔요.' },
+          ] },
+      ] },
     { who: 'narr', sfx: 'ui_click',
       en: 'Six to five, first month: table win jumps. Second month: the Tuesday regulars start to thin. Month five: the blackjack pit is a third emptier and the slot players they brought with them are gone too.',
       ko: '6 대 5, 첫 달: 테이블 윈이 뛴다. 둘째 달: 화요일 단골이 줄기 시작한다. 다섯째 달: 블랙잭 피트가 3분의 1 비고, 그들이 데려오던 슬롯 손님도 사라졌다.' },
@@ -503,3 +520,12 @@ export const ENDING_ASHFORD_MONEY = {
 };
 
 export const PART6: Chapter[] = [P6C1, P6C2, P6C3, P6C4, P6C5, P6C6, P6C7, P6C8, P6C9];
+
+export const ENDING_CLOSED = {
+  id: 'closed',
+  title: { en: 'Bad Ending — Closed', ko: '배드 엔딩 — 폐업' },
+  text: {
+    en: 'Month one, table win is up. Month three, Mrs. Albright stops coming in the mornings, and her bridge club goes with her. Month five, the blackjack pit is a third empty and the slot players the regulars used to bring are gone too. The covenant misses by a mile. Desert Mutual sells the note to Meridian on a Friday, and on a Monday the silver lantern over Fremont Street is unscrewed and loaded onto a flatbed. Nina keeps one of the bulbs. — You can go back to Chapter 48 and run the model first.',
+    ko: '첫 달, 테이블 윈이 오른다. 셋째 달, 앨브라이트 부인이 아침마다 오지 않고, 브리지 클럽도 함께 끊긴다. 다섯째 달, 블랙잭 피트는 3분의 1이 비고, 단골들이 데려오던 슬롯 손님들도 사라진다. 약정은 한참 못 미친다. 디저트 뮤추얼은 금요일에 채권을 메리디안에 팔고, 월요일 아침 프리몬트 스트리트 위의 은빛 등은 나사가 풀려 트럭에 실린다. 니나는 전구 하나를 간직한다. — 48장으로 돌아가 먼저 모델을 돌려 볼 수 있다.',
+  },
+};

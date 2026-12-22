@@ -51,7 +51,15 @@ export class TourneyTable {
     this.shoe = new Shoe(R.bj.decks, R.bj.penetration, rng);
     this.S = buildStrategy(R.bj);
     this.puck = puck;
+    // 동점 처리: 자리에 앉을 때 한 사람씩 카드 한 장을 뽑아 둔다 (높은 카드가 위). 칩이 같으면 이 순서
+    const deck = Array.from({ length: 52 }, (_, c) => c); for (let k = 51; k > 0; k--) { const j = rng.int(k + 1); [deck[k], deck[j]] = [deck[j], deck[k]]; }
+    const ranks = this.players.map((_, k) => ({ k, c: deck[k] })); ranks.sort((a, b) => b.c - a.c); // c = 숫자×4 + 무늬 (♣<♦<♥<♠)
+    this.tieCard = this.players.map(() => 0); ranks.forEach((r, n) => { this.tieCard[r.k] = 52 - n; this.tieDraw[r.k] = r.c; });
   }
+  /** 동점 순위 (클수록 위) */
+  tieCard: number[] = [];
+  /** 뽑은 카드 (0~51) */
+  tieDraw: number[] = [];
 
   get lastHand() { return this.hand === this.R.hands - 1; }
   get handsLeft() { return this.R.hands - this.hand; }
@@ -198,7 +206,7 @@ export class TourneyTable {
 
   /** 칩 순위 (같으면 자리 번호 순) */
   standings(): number[] {
-    return this.players.map((_, i) => i).sort((a, b) => this.players[b].chips - this.players[a].chips || a - b);
+    return this.players.map((_, i) => i).sort((a, b) => this.players[b].chips - this.players[a].chips || this.tieCard[b] - this.tieCard[a]);
   }
   rankOf(i: number) { return this.standings().indexOf(i) + 1; }
 }
@@ -228,7 +236,14 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
     // 바로 아래 사람
     const below = others.filter(o => o.c <= me.chips)[0];
     if (!below) return clamp(R.min);
-    const threat = below.c + maxOf(below.k) - me.chips;
+    // 마지막 판: 아래 사람이 이미 걸었으면 그 베팅을 본다 (그 사람이 이겼을 때를 덮을 만큼, 덮을 필요가 없으면 최소)
+    const placed = t.order().slice(0, t.betTurn);
+    const belowBet = placed.includes(below.k) ? t.bets[below.k] : null;
+    const threat = below.c + (belowBet ?? maxOf(below.k)) - me.chips;
+    if (t.lastHand && belowBet !== null && me.style !== 'bold') {
+      if (me.chips - t.minBet(i) >= below.c + belowBet) return clamp(R.min); // 내가 져도 그 사람 최선보다 위
+      return clamp(threat + step);
+    }
     if (t.lastHand) return threat <= 0 ? clamp(R.min) : clamp(threat + step);
     // 앞서 있으면 지킨다: 아래 사람이 최대로 걸어도 못 따라오면 최소, 아니면 위협의 3분의 1만
     return threat <= 0 ? clamp(R.min) : clamp(Math.min(me.chips * 0.1, Math.max(R.min, threat / 3)));
@@ -236,6 +251,14 @@ export function aiBet(t: TourneyTable, i: number, rng: Rng): number {
   // 넘어서야 할 사람: 마지막으로 올라가는 자리
   const target = others[R.advance - 1] ?? others[0];
   const need = target.c - me.chips + step;
+  // 마지막 판: 넘어야 할 사람이 이미 걸었으면 그 베팅을 본다 (그 사람이 이겨도 넘을 만큼, 안 되면 그 사람이 질 때 넘을 만큼)
+  const placedT = t.order().slice(0, t.betTurn);
+  if (t.lastHand && placedT.includes(target.k) && me.style !== 'bold') {
+    const tb = t.bets[target.k];
+    const beatWin = target.c + tb - me.chips + step;
+    if (beatWin <= t.maxBet(i)) return clamp(beatWin);
+    return clamp(Math.max(R.min, target.c - tb - me.chips + step));
+  }
   if (t.lastHand) return clamp(Math.max(need, me.chips));
   // 뒤처져 있으면 남은 판에 나눠서 따라잡는다 (한 판에 몰지 않는다)
   return clamp(Math.max(R.min, need / t.handsLeft * (me.style === 'bold' ? 1.3 : 1)));
@@ -270,8 +293,8 @@ export function lastHandOdds(t: TourneyTable, i: number, bets: number[], trials 
     const row = Math.floor(rnd() * NROWS);
     bets.forEach((b, bi) => {
       const fin = t.players.map((p, k) => { if (p.out) return -1; const bet = k === i ? b : after.includes(k) ? theirs[k] : saved[k]; let m = mult(row, k); if (bet * 2 > p.chips && Math.abs(m) >= 2) m = Math.sign(m); return p.chips + bet * m; });
-      // 같으면 자리 번호가 작은 쪽이 위 (standings와 같은 규칙)
-      const above = fin.filter((c, k) => k !== i && (c > fin[i] + 1e-9 || (Math.abs(c - fin[i]) < 1e-9 && k < i))).length;
+      // 같으면 자리에 앉을 때 뽑은 카드가 높은 쪽이 위 (standings와 같은 규칙)
+      const above = fin.filter((c, k) => k !== i && (c > fin[i] + 1e-9 || (Math.abs(c - fin[i]) < 1e-9 && t.tieCard[k] > t.tieCard[i]))).length;
       if (above < R.advance) res[bi]++;
     });
     for (const k of after) t.bets[k] = saved[k];

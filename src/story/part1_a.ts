@@ -153,6 +153,23 @@ export const P1C1: Chapter = {
     { who: 'nina', face: 'smile',
       en: 'Welcome to the industry. Tomorrow you meet Carmen. She runs the cage, and she is the scariest person in this building.',
       ko: '업계에 온 걸 환영해. 내일은 카르멘을 만나. 케이지 책임자고, 이 건물에서 제일 무서운 사람이야.' },
+    { who: 'narr',
+      en: 'That night, a text from Atlantic City. Her father. “Flight at 9 a.m., ticket’s in your email. Come home. I’ll handle the marker. Nobody needs to know.”',
+      ko: '그날 밤, 애틀랜틱시티에서 문자. 아버지. “내일 아침 9시 비행기, 표는 이메일로 보냈다. 집에 와라. 마커는 내가 처리하마. 아무도 알 필요 없다.”',
+      choice: [
+        { text: { en: 'Take the flight home', ko: '집에 가는 비행기를 탄다' }, ending: 'home',
+          then: [
+            { who: 'narr',
+              en: 'She packs in ten minutes. Nina does not argue; she just writes her number on the back of a Silver Lantern matchbook and puts it in Lottie’s pocket.',
+              ko: '10분 만에 짐을 싼다. 니나는 말리지 않는다. 실버 랜턴 성냥갑 뒷면에 번호를 적어 로티 주머니에 넣어 줄 뿐이다.' },
+          ] },
+        { text: { en: 'Text back: “Thanks, Dad. I’m staying. I’ll pay it myself.”', ko: '답장: “고마워요, 아빠. 남을게요. 제가 갚을게요.”' },
+          then: [
+            { who: 'narr',
+              en: 'Three dots appear and disappear four times. Then: “Thirty days, Charlotte.” She puts the phone face down and sets an alarm for the cage.',
+              ko: '점 세 개가 네 번 나타났다 사라진다. 그리고: “30일이다, 샬럿.” 그녀는 전화를 엎어 두고 케이지 출근 알람을 맞춘다.' },
+          ] },
+      ] },
   ],
 };
 
@@ -307,4 +324,13 @@ export const P1C3: Chapter = {
       en: 'Then you’re halfway there. Sit. Two hundred dollars, five-dollar table. Let’s see if you remember anything.',
       ko: '그럼 반은 왔네. 앉아. 200달러, 5달러 테이블. 기억나는 게 있는지 보자.' },
   ],
+};
+
+export const ENDING_HOME = {
+  id: 'home',
+  title: { en: 'Normal Ending — Home', ko: '노멀 엔딩 — 집으로' },
+  text: {
+    en: 'The marker is paid by wire before Lottie’s plane lands. Nobody in Atlantic City ever mentions the Aurelian, which is worse than if they had. She works in the Ashford Grand’s marketing office for a year, writing mailers that offer free play to people she will never meet. On her twenty-second birthday she sits at the family table, and when the trust votes on Meridian’s offer she abstains, because she still does not know what a casino costs. In a drawer at home there is a Silver Lantern matchbook with a phone number on it. — You can go back to Chapter 1 and stay.',
+    ko: '로티의 비행기가 내리기도 전에 마커는 송금으로 갚아진다. 애틀랜틱시티의 누구도 아우렐리안 얘기를 꺼내지 않는다. 그게 꺼내는 것보다 더 나쁘다. 그녀는 1년 동안 애시퍼드 그랜드 마케팅실에서 만날 일 없는 사람들에게 프리 플레이를 주는 우편물을 쓴다. 스물두 번째 생일, 가족의 식탁에 앉는다. 신탁이 메리디안의 제안을 표결할 때 그녀는 기권한다. 카지노가 얼마인지 아직도 모르니까. 집 서랍에는 전화번호가 적힌 실버 랜턴 성냥갑이 있다. — 1장으로 돌아가 남을 수 있다.',
+  },
 };

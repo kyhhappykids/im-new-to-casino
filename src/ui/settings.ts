@@ -20,6 +20,17 @@ export function applySettings() {
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch { /* 저장소가 없으면 이번 실행만 */ } applySettings(); }
 
+/** 저장 칸 세 개: 이야기·표시·자유 모드·랜턴 계획을 통째로 (본 엔딩과 설정은 모든 칸이 함께 쓴다) */
+const SLOT_KEYS = ['story', 'flags', 'free', 'lantern_plan', 'tourney_near', 'reading'];
+interface Slot { at: number; data: Record<string, string | null> }
+function readSlot(n: number): Slot | null { try { return JSON.parse(localStorage.getItem('slot' + n) ?? 'null') as Slot | null; } catch { return null; } }
+function saveSlot(n: number) { const data: Record<string, string | null> = {}; for (const k of SLOT_KEYS) data[k] = localStorage.getItem(k); try { localStorage.setItem('slot' + n, JSON.stringify({ at: Date.now(), data })); } catch { /* 저장소 가득 */ } }
+function loadSlot(n: number) { const sl = readSlot(n); if (!sl) return; for (const k of SLOT_KEYS) { const v = sl.data[k]; if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } location.reload(); }
+function slotSummary(sl: Slot | null, L: (en: string, ko: string) => string): string {
+  if (!sl) return L('empty', '비어 있음');
+  let done = 0; try { done = (JSON.parse(sl.data.story ?? '{}').done ?? []).length; } catch { /* */ }
+  return `${new Date(sl.at).toLocaleString()} · ${L(`${done} chapters`, `${done}장`)}`;
+}
 export function settingsScreen(stage: HTMLElement, back: () => void) {
   const L = (en: string, ko: string) => (lang === 'ko' ? ko : en);
   stage.innerHTML = '';
@@ -44,6 +55,13 @@ export function settingsScreen(stage: HTMLElement, back: () => void) {
       row(L('Motion', '움직임'), [[L('Full', '전부'), false], [L('Reduced', '줄이기'), true]], () => cur.calm, (v: boolean) => (cur.calm = v)),
     );
     box.append(el('p', 'freenote', L('Music is not in this build yet. Progress saves automatically after every line and every hand.', '이번 빌드에는 아직 음악이 없다. 진행은 대사와 판마다 저절로 저장된다.')));
+    box.append(el('h4', '', L('Save slots', '저장 칸')), el('p', 'freenote', L('Keep a copy of your story, choices and free mode, and come back to it later. Endings you have seen and settings are shared by every slot.', '이야기, 선택, 자유 모드의 사본을 남겨 두고 나중에 돌아온다. 본 엔딩과 설정은 모든 칸이 함께 쓴다.')));
+    for (const n of [1, 2, 3]) {
+      const sl = readSlot(n); const r = el('div', 'row setrow'); r.append(el('b', '', `${L('Slot', '칸')} ${n}: ${slotSummary(sl, L)}`));
+      const sv = el('button', 'btn small', L('Save here', '여기에 저장')); sv.onclick = () => { if (sl && !confirm(L('Overwrite this slot?', '이 칸을 덮어쓸까요?'))) return; saveSlot(n); sfx('ui_click'); draw(); };
+      const ld = el('button', 'btn small gold', L('Load', '불러오기')) as HTMLButtonElement; ld.disabled = !sl; ld.onclick = () => { if (confirm(L('Load this slot? Your current progress is replaced unless you saved it.', '이 칸을 불러올까요? 저장하지 않은 지금 진행은 바뀐다.'))) loadSlot(n); };
+      r.append(sv, ld); box.append(r);
+    }
   };
   draw();
   const b = el('button', 'btn gold', L('Back', '뒤로')); b.onclick = back; s.append(b);

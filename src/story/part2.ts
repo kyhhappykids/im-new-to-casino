@@ -512,6 +512,23 @@ export const P2C9: Chapter = {
     { who: 'narr',
       en: 'Lottie’s share is seven dollars, and she has never been prouder of any money in her life.',
       ko: '로티 몫은 7달러이고, 그녀는 살면서 이렇게 자랑스러운 돈을 본 적이 없다.' },
+    { who: 'narr',
+      en: 'The parking lot, after midnight. The man from table one, the one whose brown chip didn’t play, is leaning on her car. “No hard feelings. You’re quick. Five hundred a night, cash, and all you do is wave your hand half a second later than you did tonight.”',
+      ko: '자정 넘은 주차장. 1번 테이블의 그 남자, 갈색 칩이 무효가 된 남자가 그녀 차에 기대 있다. “기분 나쁘게 생각 말아요. 손이 빠르던데. 하룻밤 500, 현금. 오늘보다 0.5초 늦게 손을 흔들기만 하면 돼요.”',
+      choice: [
+        { text: { en: 'Take the envelope. Thirty days, twenty-five thousand', ko: '봉투를 받는다. 30일, 2만 5천' }, ending: 'past_post',
+          then: [
+            { who: 'narr',
+              en: 'It is so easy the first night that she hardly feels it. Half a second. A wave. An envelope under her windshield wiper in the morning.',
+              ko: '첫날 밤은 너무 쉬워서 거의 느끼지도 못한다. 0.5초. 손짓 한 번. 아침이면 와이퍼 밑에 봉투.' },
+          ] },
+        { text: { en: 'Walk back inside and tell Joy', ko: '안으로 돌아가 조이에게 말한다' },
+          then: [
+            { who: 'narr',
+              en: 'Joy writes down the plate number of the car he drives away in and makes one phone call. “That,” she says, “is the second time tonight you didn’t hesitate.”',
+              ko: '조이가 그가 타고 떠난 차의 번호판을 적고 전화를 한 통 건다. “오늘 밤,” 그녀가 말한다, “두 번째로 망설이지 않았네요.”' },
+          ] },
+      ] },
     { who: 'lottie', face: 'smile',
       en: 'Seven dollars. My first seven dollars. What do I do with them?',
       ko: '7달러. 내 첫 7달러. 이걸 어떻게 하지?',
@@ -542,3 +559,12 @@ export const P2C9: Chapter = {
 };
 
 export const PART2 = [P2C1, P2C2, P2C3, P2C4, P2C5, P2C6, P2C7, P2C8, P2C9];
+
+export const ENDING_PAST_POST = {
+  id: 'past_post',
+  title: { en: 'Bad Ending — Past Post', ko: '배드 엔딩 — 패스트 포스트' },
+  text: {
+    en: 'Night eleven. Joy does not need to rewind the tape twice. The Gaming Control Board’s Enforcement agents are waiting at the employee entrance when Lottie’s shift ends, and the man from the parking lot is already in the back of a car. Cheating at gambling is a felony in Nevada, and a dealer who helps is a cheater. Her work card is revoked; no casino in the state can hire her again. The marker is paid, in the end, by her father, along with a lawyer. — You can go back to Chapter 18 and walk back inside.',
+    ko: '열하루째 밤. 조이는 테이프를 두 번 돌려 볼 필요도 없다. 로티의 근무가 끝날 때 게이밍 컨트롤 보드 집행국 요원들이 직원 출입구에서 기다리고, 주차장의 그 남자는 이미 차 뒷좌석에 있다. 네바다에서 도박 사기는 중범죄이고, 돕는 딜러도 사기꾼이다. 근무 카드가 취소된다. 주 안의 어떤 카지노도 그녀를 다시 고용할 수 없다. 마커는 결국 아버지가 변호사와 함께 갚는다. — 18장으로 돌아가 안으로 들어갈 수 있다.',
+  },
+};
