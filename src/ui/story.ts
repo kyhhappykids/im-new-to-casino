@@ -1,5 +1,6 @@
 // 스토리: 장 고르기, 대본 읽기, 장 끝 정리(레슨·미션). 그림이 아직 없으면 무대 이름과 자리표시만 보인다.
 import { settings } from './settings';
+import { loadFlags, setFlag } from './flags';
 import ART from '../story/art_manifest.json';
 import { CHAPTERS, ENDINGS, outfit, NAMES, spriteId } from '../story';
 import type { Chapter, Line, Text } from '../story';
@@ -136,7 +137,10 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
   s.append(card);
 
   // 갈래를 펼친 줄 목록: 선택하면 그 갈래의 줄을 끼워 넣는다
-  let lines: Line[] = [...ch.lines];
+  // 앞에서 고른 것에 따라 나오는 줄 (flags.ts)
+  const fl = loadFlags();
+  const shown = (l: Line) => !l.when || (Array.isArray(l.when[1]) ? l.when[1].includes(fl[l.when[0]] as never) : fl[l.when[0]] === l.when[1]);
+  let lines: Line[] = ch.lines.filter(shown);
   let i = -1;
   if (startAt > 0) { i = Math.min(startAt, lines.length - 1); } let showingNote = false; let bg = ''; let cg = ''; let pendingEnding: string | null = null;
   let cardUp = true;
@@ -181,8 +185,10 @@ export function reader(stage: HTMLElement, ch: Chapter, onDone: () => void, star
         const b = el('button', 'btn', tx(c.text));
         b.onclick = e => {
           e.stopPropagation(); sfx('ui_click');
-          lines = [...lines.slice(0, i + 1), ...c.then, ...lines.slice(i + 1)];
-          if (c.ending) { lines = lines.slice(0, i + 1 + c.then.length); pendingEnding = c.ending; }
+          if (c.flag) setFlag(c.flag[0], c.flag[1]);
+          const br = c.then.filter(shown);
+          lines = [...lines.slice(0, i + 1), ...br, ...lines.slice(i + 1)];
+          if (c.ending) { lines = lines.slice(0, i + 1 + br.length); pendingEnding = c.ending; }
           next(true);
         };
         choices.append(b);

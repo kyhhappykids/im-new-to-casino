@@ -469,11 +469,11 @@ export const P4C9: Chapter = {
       en: 'And why does a dealer from a downtown school want to learn baccarat in a salon?',
       ko: '그런데 다운타운 학교 출신 딜러가 왜 살롱에서 바카라를 배우고 싶어 하죠?',
       choice: [
-        { text: { en: 'Tell him about the seventy-five thousand', ko: '7만 5천 달러 이야기를 한다' }, then: [
+        { text: { en: 'Tell him about the seventy-five thousand', ko: '7만 5천 달러 이야기를 한다' }, flag: ['weiknows', 1], then: [
           { who: 'lottie', face: 'troubled', en: 'Because I lost seventy-five thousand dollars in one night at the Aurelian, half of it at a baccarat table, and I still don’t know how.', ko: '아우렐리안에서 하룻밤에 7만 5천 달러를 잃었거든요. 절반은 바카라 테이블에서. 아직도 어떻게 잃었는지 몰라요.' },
           { who: 'wei', en: 'Then you already know the most important thing about our guests. Most of them cannot tell you how either.', ko: '그럼 저희 손님에 대해 제일 중요한 건 이미 아시는군요. 대부분 그분들도 어떻게 잃었는지 말하지 못하니까요.' },
         ] },
-        { text: { en: 'Keep it to herself', ko: '말하지 않는다' }, then: [
+        { text: { en: 'Keep it to herself', ko: '말하지 않는다' }, flag: ['weiknows', 0], then: [
           { who: 'lottie', en: 'It’s the one game I can’t explain yet.', ko: '아직 설명 못 하는 유일한 게임이라서요.' },
           { who: 'wei', face: 'smile', en: 'A careful answer. Careful is good in the salon.', ko: '신중한 대답이네요. 살롱에서는 신중한 게 좋아요.' },
         ] },

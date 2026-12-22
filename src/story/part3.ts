@@ -437,10 +437,10 @@ export const P3C9: Chapter = {
       en: 'Before I make the cards: what goes on the first page?',
       ko: '카드 만들기 전에: 첫 장에는 뭘 넣을까?',
       choice: [
-        { text: { en: '“What every game costs, per hour.”', ko: '“게임마다 시간당 얼마인지.”' }, then: [
+        { text: { en: '“What every game costs, per hour.”', ko: '“게임마다 시간당 얼마인지.”' }, flag: ['notes', 'cost'], then: [
           { who: 'priya', face: 'smile', en: 'The numbers first. You sound like my advisor, which I mean as an insult and a compliment.', ko: '숫자 먼저. 우리 지도 교수 같은 소리네. 욕이자 칭찬이야.' },
         ] },
-        { text: { en: '“The people. Dave, Teddy, Bernie, Lucia.”', ko: '“사람들. 데이브, 테디, 버니, 루시아.”' }, then: [
+        { text: { en: '“The people. Dave, Teddy, Bernie, Lucia.”', ko: '“사람들. 데이브, 테디, 버니, 루시아.”' }, flag: ['notes', 'people'], then: [
           { who: 'nina', en: 'Good. The numbers tell you what a game costs. The people tell you why they pay it anyway.', ko: '좋아. 숫자는 게임이 얼마인지 알려 주고, 사람들은 그런데도 왜 그 값을 내는지 알려 줘.' },
         ] },
       ] },

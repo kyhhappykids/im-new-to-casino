@@ -128,10 +128,10 @@ export const P1C1: Chapter = {
       en: 'Coffee. Right. How do I take my coffee in Las Vegas?',
       ko: '커피. 그래. 라스베이거스에서는 커피를 어떻게 마시지?',
       choice: [
-        { text: { en: '“Black, like a dealer.”', ko: '“블랙으로요, 딜러처럼.”' }, then: [
+        { text: { en: '“Black, like a dealer.”', ko: '“블랙으로요, 딜러처럼.”' }, flag: ['coffee', 'black'], then: [
           { who: 'marisol', face: 'smile', en: 'Look at you. Three days and you’ll be complaining about the carpet like the rest of us.', ko: '어머. 사흘이면 우리처럼 카펫 불평을 하고 있겠네.' },
         ] },
-        { text: { en: '“Whatever has the most sugar.”', ko: '“설탕 제일 많이 들어간 걸로요.”' }, then: [
+        { text: { en: '“Whatever has the most sugar.”', ko: '“설탕 제일 많이 들어간 걸로요.”' }, flag: ['coffee', 'sugar'], then: [
           { who: 'marisol', face: 'laughing', en: 'A woman after my own heart. I’ll bring the hazelnut nobody else orders.', ko: '나랑 통하네. 아무도 안 시키는 헤이즐넛으로 갖다줄게.' },
         ] },
       ] },

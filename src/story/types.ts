@@ -12,6 +12,8 @@ export interface Choice {
   then: Line[];
   /** 배드 엔딩으로 가는 선택이면 그 엔딩 이름. 추격 베팅은 절대 보상하지 않는다 (기획서 원칙) */
   ending?: string;
+  /** 고르면 남는 표시 (뒤의 장에서 when으로 읽는다) */
+  flag?: [string, string | number];
 }
 
 export interface Line extends Partial<Text> {
@@ -30,6 +32,8 @@ export interface Line extends Partial<Text> {
   choice?: Choice[];
   /** 이 줄 다음에 직접 치는 짧은 판 (src/ui/story.ts의 PLAYS). 끝나면 읽기로 돌아온다 */
   play?: string;
+  /** 이 표시가 있을 때만 나오는 줄: [이름, 값] (값이 배열이면 그중 하나) */
+  when?: [string, string | number | (string | number)[]];
 }
 
 export interface Chapter {

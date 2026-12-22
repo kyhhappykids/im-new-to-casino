@@ -516,13 +516,13 @@ export const P2C9: Chapter = {
       en: 'Seven dollars. My first seven dollars. What do I do with them?',
       ko: '7달러. 내 첫 7달러. 이걸 어떻게 하지?',
       choice: [
-        { text: { en: 'Buy the crew coffee', ko: '크루에게 커피를 산다' }, then: [
+        { text: { en: 'Buy the crew coffee', ko: '크루에게 커피를 산다' }, flag: ['firsttips', 'crew'], then: [
           { who: 'narr', en: 'Seven dollars buys six coffees from the snack bar, if Otis takes his black. He does. He also says “thank you,” which Carmen says she has never heard him say.', ko: '7달러면 스낵바 커피 여섯 잔. 오티스가 블랙으로 마신다면. 그는 블랙으로 마신다. 그리고 “고마워”라고 말한다. 카르멘은 그 말을 처음 들어 본다고 한다.' },
         ] },
-        { text: { en: 'Tape one dollar inside her locker', ko: '1달러를 사물함 안에 붙인다' }, then: [
+        { text: { en: 'Tape one dollar inside her locker', ko: '1달러를 사물함 안에 붙인다' }, flag: ['firsttips', 'locker'], then: [
           { who: 'nina', face: 'smirk', en: 'Every dealer in this town has a dollar taped somewhere. Mine’s from 1998. It’s still the best money I ever made.', ko: '이 동네 딜러는 다들 어딘가에 1달러를 붙여 둬. 내 건 1998년 거야. 아직도 내가 번 돈 중에 제일 좋은 돈이지.' },
         ] },
-        { text: { en: 'Send Dad a photo of it', ko: '아빠에게 사진을 보낸다' }, then: [
+        { text: { en: 'Send Dad a photo of it', ko: '아빠에게 사진을 보낸다' }, flag: ['firsttips', 'dad'], then: [
           { who: 'narr', en: 'The photo goes to Atlantic City at 2:14 a.m. At 2:15 the reply comes back: a thumbs-up. It is the first message from him since the envelope.', ko: '사진은 새벽 2시 14분에 애틀랜틱시티로 간다. 2시 15분에 답이 온다: 엄지 하나. 봉투 이후 아빠가 보낸 첫 메시지다.' },
         ] },
       ] },
