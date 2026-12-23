@@ -35,6 +35,10 @@ for f in files:
     key = rel.replace('art/', '', 1).rsplit('.', 1)[0].replace('/', '__')
     t.save(f'{OUT}/img/{key}.webp', 'WEBP', quality=80, method=4)
     recs.append({'k': key, 'f': rel, 'g': group, 'w': who, 'id': m.get('id', ''), 'd': m.get('desc', ''), 'ch': m.get('ch', ''), 'W': W, 'H': H})
+fixed = json.load(open(f'{ROOT}/tools/handfix/changed.json')) if os.path.exists(f'{ROOT}/tools/handfix/changed.json') else {}
+for r in recs:
+    if r['f'] in fixed:
+        r['fx'] = '손 교체 (A 미소 표정의 손)' if r['f'].endswith('01_lottie/stand_A_crying.webp') else '늘어뜨린 왼손 틈의 누끼 찌꺼기 정리'
 with open(f'{OUT}/data.json', 'w', encoding='utf-8') as fp:
     fp.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in recs) + '\n]\n')
 print(len(recs), '장 →', OUT)
