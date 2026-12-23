@@ -27,6 +27,8 @@
 | `docs/art/step5` | 5차 그림 키트 34장(들어옴): 4부 스탠딩 11(브리짓·그레이스·웨이 린), 배경 8, CG 6, 챕터 카드 9 (`python3 tools/art_kit_phase4.py`) |
 | `docs/art/step6` | 6차 그림 키트 34장(들어옴, CG-037·038 다시 그린 판까지 반영): 5부 라우 시트 1, 스탠딩 11(다니엘·메이·라우), 배경 7, CG 6, 챕터 카드 9 (`python3 tools/art_kit_phase5.py`) |
 | `docs/art/step7` | 7차 그림 키트 33장(들어옴): 6부 로티 D 시트 1·스탠딩 6, 헬렌 4, 리처드 4, 배경 3, CG 6, 챕터 카드 9 (`python3 tools/art_kit_phase6.py`) |
+| `tools/store_capsules.py` | 스팀 캡슐 6종(영어·한국어 로고를 HTML로 그려 얹음), 라이브러리 로고·히어로, 커뮤니티·iOS 아이콘 → `art/store/steam`, `art/store/ios`. 스크린샷 13장씩: `art/store/screenshots/{en,ko}` |
+| `docs/qa_board` | 그림 검수판(사람이 나오는 그림 311장, 통과·오류·확인 필요 표시, 결과는 페이지 데이터베이스 `reviews`): `python3 tools/qa_board.py <폴더>` |
 | `docs/art/step10` | 10차 그림 키트 31장(들어옴, 검수 통과): 엔딩 CG 15(엔딩 화면 뒤에 깔림, 없으면 마지막 배경), 카드 그림 12(J·Q·K를 이번 작품 인물로, `python3 tools/court_cards.py`가 SVG에 끼움), 스토어 4(캡슐·세로·히어로·앱 아이콘, 글자 없이) (`python3 tools/art_kit_step10.py`) |
 | `docs/art/step9` | 9차 그림 키트 29장(들어옴): 8부 알렉스 스탠딩 5, 배경 5, CG 10, 챕터 카드 9 (`python3 tools/art_kit_phase8.py`) |
 | `docs/art/step8` | 8차 그림 키트 41장(들어옴): 7부 로티 E 시트 1·스탠딩 6, 아마라 4, 엘리엇 4, 시드니 2, 아버지 2, 배경 5, CG 8, 챕터 카드 9 (`python3 tools/art_kit_phase7.py`) |
