@@ -16,7 +16,10 @@ for p in sorted(glob.glob(f'{ROOT}/docs/art/*/image_list.csv')):
         meta[fn] = {'id': r['id'], 'desc': r.get('desc_ko', ''), 'ch': r.get('chapter', '')}
 files = (sorted(glob.glob(f'{ROOT}/art/characters/**/*.webp', recursive=True)) + sorted(glob.glob(f'{ROOT}/art/cg/*.webp'))
          + sorted(glob.glob(f'{ROOT}/art/cutin/*.webp')) + sorted(glob.glob(f'{ROOT}/art/cards/*.webp'))
-         + [f'{ROOT}/art/store/{n}.png' for n in ['key_visual', 'capsule_art', 'vertical_art', 'hero_art']])
+         + [f'{ROOT}/art/store/{n}.png' for n in ['key_visual', 'capsule_art', 'vertical_art', 'hero_art']]
+         # 챕터 카드·배경 가운데 사람(또는 손)이 보이는 것: 눈으로 골랐다 (나머지 챕터 카드 61장·배경 63장·슬롯 그림에는 사람이 없다)
+         + [f'{ROOT}/art/chapters/ch{n:02d}.webp' for n in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 18)]
+         + [f'{ROOT}/art/bg/ashford_dining.webp'])
 recs = []
 for f in files:
     rel = os.path.relpath(f, ROOT); m = meta.get(rel, {}); parts = rel.split('/'); base = os.path.basename(rel)
@@ -24,6 +27,8 @@ for f in files:
     elif parts[1] == 'cg': who = ''; group = '엔딩 CG' if base.startswith('end_') else '이벤트 CG'
     elif parts[1] == 'cutin': who = 'lottie'; group = '컷인'
     elif parts[1] == 'cards': who = ''; group = '카드'
+    elif parts[1] == 'chapters': who = ''; group = '챕터 카드'
+    elif parts[1] == 'bg': who = ''; group = '배경'
     else: who = ''; group = '스토어'
     im = Image.open(f); W, H = im.size; im = im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')
     s = min(1, 1400 / max(W, H)); t = im.resize((round(W * s), round(H * s)), Image.LANCZOS) if s < 1 else im
