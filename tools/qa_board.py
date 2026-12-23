@@ -45,6 +45,9 @@ for r in recs:
         r['fx'] = ('손 교체 (A 미소 표정의 손)' if r['f'].endswith('01_lottie/stand_A_crying.webp')
                    else '청자켓 디테일 단순화' + (' + 왼손 누끼 정리' if fixed[r['f']] else '') if '/01_lottie/' in r['f'] and ('stand_B' in r['f'] or 'sheet_B' in r['f'])
                    else '늘어뜨린 왼손 틈의 누끼 찌꺼기 정리')
+import hashlib
+for r in recs:  # 같은 이름으로 바뀐 그림을 브라우저가 예전 것으로 보여주지 않게
+    r['v'] = hashlib.md5(open(f"{OUT}/img/{r['k']}.webp", 'rb').read()).hexdigest()[:8]
 with open(f'{OUT}/data.json', 'w', encoding='utf-8') as fp:
     fp.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in recs) + '\n]\n')
 print(len(recs), '장 →', OUT)
