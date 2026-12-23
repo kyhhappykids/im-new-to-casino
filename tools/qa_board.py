@@ -38,7 +38,9 @@ for f in files:
 fixed = json.load(open(f'{ROOT}/tools/handfix/changed.json')) if os.path.exists(f'{ROOT}/tools/handfix/changed.json') else {}
 kit = json.load(open(f'{ROOT}/tools/handfix/kit11.json')) if os.path.exists(f'{ROOT}/tools/handfix/kit11.json') else {}
 redrawn = set(json.load(open(f'{ROOT}/tools/handfix/redrawn.json'))) if os.path.exists(f'{ROOT}/tools/handfix/redrawn.json') else set()
+fixed12 = json.load(open(f'{ROOT}/tools/handfix/kit12.json')) if os.path.exists(f'{ROOT}/tools/handfix/kit12.json') else {}
 for r in recs:
+    if r['f'] in fixed12: r['fx'] = '12차: ' + fixed12[r['f']]; continue
     if r['f'] in redrawn: r['fx'] = '11차: ChatGPT로 다시 그림'; continue
     if r['f'] in kit: r['kit'] = kit[r['f']]
     if r['f'] in fixed:
