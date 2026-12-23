@@ -37,7 +37,9 @@ for f in files:
     recs.append({'k': key, 'f': rel, 'g': group, 'w': who, 'id': m.get('id', ''), 'd': m.get('desc', ''), 'ch': m.get('ch', ''), 'W': W, 'H': H})
 fixed = json.load(open(f'{ROOT}/tools/handfix/changed.json')) if os.path.exists(f'{ROOT}/tools/handfix/changed.json') else {}
 kit = json.load(open(f'{ROOT}/tools/handfix/kit11.json')) if os.path.exists(f'{ROOT}/tools/handfix/kit11.json') else {}
+redrawn = set(json.load(open(f'{ROOT}/tools/handfix/redrawn.json'))) if os.path.exists(f'{ROOT}/tools/handfix/redrawn.json') else set()
 for r in recs:
+    if r['f'] in redrawn: r['fx'] = '11차: ChatGPT로 다시 그림'; continue
     if r['f'] in kit: r['kit'] = kit[r['f']]
     if r['f'] in fixed:
         r['fx'] = ('손 교체 (A 미소 표정의 손)' if r['f'].endswith('01_lottie/stand_A_crying.webp')
