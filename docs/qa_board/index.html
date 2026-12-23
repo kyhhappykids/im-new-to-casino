@@ -36,7 +36,7 @@ header p{margin:6px 0 0;color:#f2cfa6;font-size:15px;max-width:60ch}
   <div class="in">
     <div>
       <h1>그림 검수판</h1>
-      <p>사람이 나오는 게임 그림 전부. 그림을 눌러 크게 보고, 손가락 수·엄지 방향·목·팔다리·의상을 확인한 뒤 통과·오류·확인 필요로 표시한다. 단축키: ← → 이동, 1 통과, 2 오류, 3 확인 필요, Z 확대.</p>
+      <p>사람이 나오는 게임 그림 전부. 그림을 눌러 크게 보고, 손가락 수·엄지 방향·목·팔다리·의상을 확인한 뒤 통과·오류·확인 필요로 표시한다. 틀린 곳은 그림 위에 점이나 선으로 표시할 수 있다. 단축키: ← → 이동, 1 통과, 2 오류, 3 확인 필요, Z 확대, D 점, L 직선, F 자유선, U 되돌리기.</p>
     </div>
     <div>
       <div class="tally" id="tally"></div>
@@ -97,9 +97,19 @@ main{max-width:1400px;margin:0 auto;padding:16px}
 #view{position:fixed;inset:0;z-index:20;background:rgba(10,4,8,.94);color:#f6e7d0;display:none;grid-template-columns:minmax(0,1fr) 340px}
 #view.open{display:grid}
 .stage{position:relative;overflow:auto;display:grid;place-items:center}
-.stage img{max-width:100%;max-height:100vh;display:block;cursor:zoom-in}
+.pic{position:relative;line-height:0}
+.pic img{max-width:calc(100vw - 340px);max-height:100vh;display:block;user-select:none;-webkit-user-drag:none}
 .stage.zoom{place-items:start}
-.stage.zoom img{max-width:none;max-height:none;width:auto;cursor:zoom-out}
+.stage.zoom .pic img{max-width:none;max-height:none}
+#ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ink.draw{cursor:crosshair;touch-action:none}
+.tools2{display:flex;flex-wrap:wrap;gap:6px}
+.tools2 button{min-height:44px;padding:0 12px;border:1px solid #4d3040;background:#2e1823;color:#f6e7d0;border-radius:8px;font-size:14px}
+.tools2 button[aria-pressed=true]{background:#f6e7d0;color:#2a1016;border-color:#f6e7d0;font-weight:800}
+.tools2 .sw{width:44px;padding:0}
+.tools2 .sw i{display:block;width:20px;height:20px;border-radius:50%;margin:auto;border:2px solid #fff}
+.lbl{font-size:13px;color:#c4a99a;margin:0 0 -6px}
+.pen{font-weight:800;color:var(--bad)}
 .side{background:#22121a;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .side h2{font-size:18px;margin:0;word-break:break-all}
 .side .d{color:#c4a99a;font-size:14px;margin:0}
@@ -110,15 +120,23 @@ textarea{width:100%;min-height:90px;border-radius:8px;border:1px solid #4d3040;b
 .check{font-size:14px;margin:0;padding-left:18px;color:#e3cbb5}
 .check li{margin:2px 0}
 .x{position:absolute;top:10px;right:10px;z-index:2;min-height:44px;min-width:44px;border-radius:50%;border:0;background:#f6e7d0;color:#2a1016;font-size:20px;font-weight:800}
-@media(max-width:800px){#view{grid-template-columns:1fr;grid-template-rows:minmax(0,62vh) auto}.stage img{max-height:62vh}}
+@media(max-width:800px){#view{grid-template-columns:1fr;grid-template-rows:minmax(0,62vh) auto}.pic img{max-width:100vw;max-height:62vh}}
 </style>
 <div id="view" role="dialog" aria-modal="true" aria-label="그림 크게 보기">
-  <div class="stage" id="stage"><button class="x" id="close" aria-label="닫기">×</button><img id="big" alt=""></div>
+  <div class="stage" id="stage"><button class="x" id="close" aria-label="닫기">×</button><div class="pic" id="pic"><img id="big" alt="" draggable="false"><svg id="ink" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg></div></div>
   <div class="side">
     <div class="nav"><button id="prev">← 이전</button><button id="next">다음 →</button></div>
     <h2 id="vt"></h2>
     <p class="d" id="vd"></p>
     <div class="marks" id="vm"></div>
+    <p class="lbl">그림에 표시하기 (틀린 곳에 점을 찍거나 선으로 둘러싼다)</p>
+    <div class="tools2" id="tools2">
+      <button data-t="view" aria-pressed="true">보기 V</button><button data-t="dot">점 D</button><button data-t="line">직선 L</button><button data-t="free">자유선 F</button>
+    </div>
+    <div class="tools2" id="swatch">
+      <button class="sw" data-c="#ff2d55" aria-pressed="true" aria-label="빨강"><i style="background:#ff2d55"></i></button><button class="sw" data-c="#ffd400" aria-pressed="false" aria-label="노랑"><i style="background:#ffd400"></i></button><button class="sw" data-c="#00e5ff" aria-pressed="false" aria-label="하늘색"><i style="background:#00e5ff"></i></button>
+      <button id="undo">되돌리기 U</button><button id="wipe">모두 지우기</button><button id="zoombtn">확대 Z</button>
+    </div>
     <label for="vn" style="font-size:14px">메모 (어디가 어떻게 틀렸는지)</label>
     <textarea id="vn" placeholder="예: 오른손 손가락 6개, 왼발 엄지가 바깥쪽"></textarea>
     <p class="d" id="vs"></p>
@@ -144,7 +162,7 @@ const LABEL={ok:'통과',bad:'오류',ask:'확인 필요'};
 const COLOR={ok:'var(--ok)',bad:'var(--bad)',ask:'var(--ask)'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let items=[],rev={},shown=[],cur=-1,db=null,col=null;
+let items=[],rev={},shown=[],cur=-1,db=null,col=null,tool='view',ink='#ff2d55',stroke=null;
 const F={g:'전체',w:'all',s:'all',q:''};
 
 const LS='qa-reviews-v1';
@@ -177,7 +195,7 @@ function cardHTML(it,i){
   return `<article class="card" data-k="${esc(it.k)}" data-s="${s}">
   <button class="thumb${wide?' wide':''}" data-i="${i}" aria-label="${esc(it.f)} 크게 보기"><img loading="lazy" src="img/${esc(it.k)}.webp" alt="">${s?`<span class="badge" style="background:${COLOR[s]}">${LABEL[s]}</span>`:''}</button>
   <div class="meta"><b>${esc(it.f.replace(/^art\//,''))}</b><span>${esc(it.d||it.g)}${it.ch&&it.ch!=='-'?` · ${esc(it.ch)}장`:''}</span></div>
-  ${r.n?`<div class="note">${esc(r.n)}</div>`:''}
+  ${r.m?.length?`<div class="note pen">그림 표시 ${r.m.length}개</div>`:''}${r.n?`<div class="note">${esc(r.n)}</div>`:''}
   <div class="marks">${['ok','bad','ask'].map(v=>`<button data-v="${v}" data-k="${esc(it.k)}" aria-pressed="${s===v}">${LABEL[v]}</button>`).join('')}</div></article>`;
 }
 function render(){
@@ -192,19 +210,33 @@ function refreshCard(k){
   if(el&&i>=0){const t=document.createElement('div');t.innerHTML=cardHTML(shown[i],i);el.replaceWith(t.firstElementChild)}
   tally();
 }
-async function setMark(k,s,note){
+async function setMark(k,s,note,marks){
   const prev=rev[k]||{};
-  const next={s:s===undefined?prev.s||'':s,n:note===undefined?prev.n||'':note,t:Date.now()};
-  if(!next.s&&!next.n)delete rev[k];else rev[k]=next;
+  const next={s:s===undefined?prev.s||'':s,n:note===undefined?prev.n||'':note,m:marks===undefined?prev.m||[]:marks,t:Date.now()};
+  if(!next.s&&!next.n&&!next.m.length)delete rev[k];else rev[k]=next;
   saveLocal();refreshCard(k);if(cur>=0)viewSide();
   if(col){try{if(rev[k])await col.doc(k).set(rev[k]);else await col.doc(k).delete();$('sync').textContent='저장됨 · Claude도 결과를 읽을 수 있다'}catch(e){$('sync').textContent='서버 저장 실패: 이 브라우저에만 남았다'}}
 }
 
 function open(i){cur=i;$('view').classList.add('open');$('stage').classList.remove('zoom');viewImg();viewSide();$('close').focus()}
 function close(){cur=-1;$('view').classList.remove('open')}
-function viewImg(){const it=shown[cur];$('big').src=`img/${it.k}.webp`;$('big').alt=it.f}
+function viewImg(){const it=shown[cur];$('big').src=`img/${it.k}.webp`;$('big').alt=it.f;$('ink').setAttribute('viewBox',`0 0 ${it.W} ${it.H}`);stroke=null;drawInk()}
+function shapeSVG(sh,W,H){
+  const c=/^#[0-9a-f]{6}$/i.test(sh.c)?sh.c:'#ff2d55',P=(sh.p||[]).map(([x,y])=>[x*W,y*H]);
+  if(!P.length)return'';
+  if(sh.k==='d'){const r=Math.max(W,H)/70;return `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${r}" fill="none" stroke="#000" stroke-width="6" vector-effect="non-scaling-stroke" opacity=".55"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="${r}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="${r/5}" fill="${c}"/>`}
+  const pts=P.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+  return `<polyline points="${pts}" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".5"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+}
+function drawInk(){
+  const it=shown[cur];if(!it)return;const m=(rev[it.k]?.m||[]).concat(stroke?[stroke]:[]);
+  $('ink').innerHTML=m.map(sh=>shapeSVG(sh,it.W,it.H)).join('');
+}
+function setTool(t){tool=t;$('ink').classList.toggle('draw',t!=='view');document.querySelectorAll('#tools2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+function pt(e){const r=$('ink').getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))].map(v=>Math.round(v*10000)/10000)}
+function commit(sh){const it=shown[cur];if(!it)return;setMark(it.k,undefined,undefined,(rev[it.k]?.m||[]).concat([sh]))}
 function viewSide(){
-  const it=shown[cur];if(!it)return;const r=rev[it.k]||{};
+  const it=shown[cur];if(!it)return;const r=rev[it.k]||{};drawInk();
   $('vt').textContent=it.f.replace(/^art\//,'');
   $('vd').textContent=[it.d,it.id,it.ch&&it.ch!=='-'?it.ch+'장':'',`${it.W}×${it.H}`].filter(Boolean).join(' · ');
   $('vm').innerHTML=['ok','bad','ask'].map((v,n)=>`<button data-v="${v}" data-k="${esc(it.k)}" aria-pressed="${r.s===v}">${n+1} ${LABEL[v]}</button>`).join('');
@@ -222,16 +254,38 @@ $('who').onchange=e=>{F.w=e.target.value;render();snap()};
 $('st').onchange=e=>{F.s=e.target.value;render();snap()};
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim();render();snap()},200)};
 $('close').onclick=close;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('big').onclick=()=>$('stage').classList.toggle('zoom');
+$('big').onclick=()=>{if(tool==='view')$('stage').classList.toggle('zoom')};
+$('zoombtn').onclick=()=>$('stage').classList.toggle('zoom');
+$('tools2').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)};
+$('swatch').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;ink=b.dataset.c;document.querySelectorAll('#swatch .sw').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('undo').onclick=()=>{const it=shown[cur];const m=rev[it?.k]?.m;if(m?.length)setMark(it.k,undefined,undefined,m.slice(0,-1))};
+let wipeArm=0;$('wipe').onclick=()=>{const it=shown[cur];if(!rev[it?.k]?.m?.length)return;if(Date.now()-wipeArm<2500){setMark(it.k,undefined,undefined,[]);$('wipe').textContent='모두 지우기'}else{wipeArm=Date.now();$('wipe').textContent='한 번 더 누르면 지움';setTimeout(()=>$('wipe').textContent='모두 지우기',2500)}};
+const inkEl=$('ink');
+inkEl.addEventListener('pointerdown',e=>{
+  if(tool==='view'||cur<0)return;e.preventDefault();const p=pt(e);
+  if(tool==='dot'){commit({k:'d',c:ink,p:[p]});return}
+  stroke={k:'l',c:ink,p:tool==='line'?[p,p]:[p],free:tool==='free'};inkEl.setPointerCapture(e.pointerId);drawInk();
+});
+inkEl.addEventListener('pointermove',e=>{
+  if(!stroke)return;const p=pt(e),it=shown[cur];
+  if(stroke.free){const q=stroke.p[stroke.p.length-1],dx=(p[0]-q[0])*it.W,dy=(p[1]-q[1])*it.H;if(dx*dx+dy*dy<36||stroke.p.length>400)return;stroke.p.push(p)}else stroke.p[1]=p;
+  drawInk();
+});
+const endStroke=()=>{if(!stroke)return;const sh={k:'l',c:stroke.c,p:stroke.p};stroke=null;const it=shown[cur];
+  const a=sh.p[0],b=sh.p[sh.p.length-1];if(sh.p.length<2||(Math.abs(a[0]-b[0])*it.W<3&&Math.abs(a[1]-b[1])*it.H<3&&sh.p.length<3)){commit({k:'d',c:sh.c,p:[a]});return}
+  commit(sh)};
+inkEl.addEventListener('pointerup',endStroke);inkEl.addEventListener('pointercancel',endStroke);
 let nt;$('vn').oninput=e=>{const k=shown[cur]?.k,v=e.target.value;clearTimeout(nt);nt=setTimeout(()=>k&&setMark(k,undefined,v),500)};
 document.addEventListener('keydown',e=>{
   if(cur<0||e.target===$('vn'))return;
   if(e.key==='Escape')close();else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);
   else if(e.key==='z'||e.key==='Z')$('stage').classList.toggle('zoom');
+  else if('vV'.includes(e.key))setTool('view');else if('dD'.includes(e.key))setTool('dot');else if('lL'.includes(e.key))setTool('line');else if('fF'.includes(e.key))setTool('free');
+  else if('uU'.includes(e.key))$('undo').click();
   else if(['1','2','3'].includes(e.key)){const v=['ok','bad','ask'][+e.key-1],k=shown[cur].k;setMark(k,rev[k]?.s===v?'':v)}
 });
 $('copy').onclick=async()=>{
-  const lines=items.filter(i=>rev[i.k]&&(rev[i.k].s||rev[i.k].n)).map(i=>`${i.f} | ${LABEL[rev[i.k].s]||'-'} | ${rev[i.k].n||''}`);
+  const lines=items.filter(i=>rev[i.k]&&(rev[i.k].s||rev[i.k].n||rev[i.k].m?.length)).map(i=>`${i.f} | ${LABEL[rev[i.k].s]||'-'} | ${rev[i.k].n||''}${rev[i.k].m?.length?` | 그림 표시 ${rev[i.k].m.length}개`:''}`);
   const txt=lines.length?lines.join('\n'):'아직 표시한 그림이 없다.';
   try{await navigator.clipboard.writeText(txt);$('copy').textContent='복사했다'}catch{$('copy').textContent='복사 못 함'}
   setTimeout(()=>$('copy').textContent='결과 복사',1600);
@@ -250,7 +304,7 @@ async function start(d){
     let first=true;
     if(db){col=db.collection('reviews');
       col.onSnapshot(qs=>{clearTimeout(timer);
-        const server={};for(const doc of qs.docs){const v=doc.data();server[doc.id]={s:v.s||'',n:v.n||'',t:v.t||0}}
+        const server={};for(const doc of qs.docs){const v=doc.data();server[doc.id]={s:v.s||'',n:v.n||'',m:Array.isArray(v.m)?v.m:[],t:v.t||0}}
         if(!qs.metadata?.fromCache){for(const k in rev){if(!server[k]||rev[k].t>server[k].t){col.doc(k).set(rev[k]).catch(()=>{});server[k]=rev[k]}}}
         const changed=Object.keys({...rev,...server}).filter(k=>JSON.stringify(rev[k]||null)!==JSON.stringify(server[k]||null));
         rev=server;saveLocal();
