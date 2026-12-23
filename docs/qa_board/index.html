@@ -78,6 +78,7 @@ main{max-width:1400px;margin:0 auto;padding:16px}
 .thumb.wide{aspect-ratio:16/10}
 .thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .fx{position:absolute;top:8px;right:8px;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:#1d5fbf;color:#fff}
+.kit{position:absolute;bottom:8px;right:8px;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;background:#6b2fa3;color:#fff}
 .badge{position:absolute;top:8px;left:8px;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;color:#fff}
 .meta{padding:8px 10px 4px;font-size:13px;line-height:1.35}
 .meta b{display:block;font-size:13px;word-break:break-all}
@@ -179,13 +180,14 @@ function tally(){
 }
 function groupsUI(){
   $('groups').innerHTML=GROUPS.map(g=>`<button class="chip" data-g="${g}" aria-pressed="${F.g===g}">${g}<small>${g==='전체'?items.length:items.filter(i=>i.g===g).length}</small></button>`).join('')
-    +`<button class="chip" data-g="__fx" aria-pressed="${F.g==='__fx'}">수정된 그림<small>${items.filter(i=>i.fx).length}</small></button>`;
+    +`<button class="chip" data-g="__fx" aria-pressed="${F.g==='__fx'}">수정된 그림<small>${items.filter(i=>i.fx).length}</small></button>`
+    +`<button class="chip" data-g="__kit" aria-pressed="${F.g==='__kit'}">11차 키트로 보낸 그림<small>${items.filter(i=>i.kit).length}</small></button>`;
   const ws=[...new Set(items.filter(i=>i.w).map(i=>i.w))];
   $('who').innerHTML=`<option value="all">모든 인물</option>`+ws.map(w=>`<option value="${esc(w)}">${esc(NAMES[w]||w)}</option>`).join('');
   $('who').value=F.w;$('st').value=F.s;$('q').value=F.q;
 }
 function match(it){
-  if(F.g==='__fx'){if(!it.fx)return false}else if(F.g!=='전체'&&it.g!==F.g)return false;
+  if(F.g==='__kit'){if(!it.kit)return false}else if(F.g==='__fx'){if(!it.fx)return false}else if(F.g!=='전체'&&it.g!==F.g)return false;
   if(F.w!=='all'&&it.w!==F.w)return false;
   const s=rev[it.k]?.s||'none';if(F.s!=='all'&&s!==F.s)return false;
   if(F.q){const q=F.q.toLowerCase();if(!(it.f+' '+it.d+' '+it.id).toLowerCase().includes(q))return false}
@@ -195,7 +197,7 @@ function cardHTML(it,i){
   const r=rev[it.k]||{},s=r.s||'';
   const wide=it.W>it.H;
   return `<article class="card" data-k="${esc(it.k)}" data-s="${s}">
-  <button class="thumb${wide?' wide':''}" data-i="${i}" aria-label="${esc(it.f)} 크게 보기"><img loading="lazy" src="img/${esc(it.k)}.webp" alt="">${s?`<span class="badge" style="background:${COLOR[s]}">${LABEL[s]}</span>`:''}${it.fx?'<span class="fx">수정됨</span>':''}</button>
+  <button class="thumb${wide?' wide':''}" data-i="${i}" aria-label="${esc(it.f)} 크게 보기"><img loading="lazy" src="img/${esc(it.k)}.webp" alt="">${s?`<span class="badge" style="background:${COLOR[s]}">${LABEL[s]}</span>`:''}${it.fx?'<span class="fx">수정됨</span>':''}${it.kit?`<span class="kit">11차 키트: ${esc(it.kit)}</span>`:''}</button>
   <div class="meta"><b>${esc(it.f.replace(/^art\//,''))}</b><span>${esc(it.d||it.g)}${it.ch&&it.ch!=='-'?` · ${esc(it.ch)}장`:''}</span></div>
   ${r.m?.length?`<div class="note pen">그림 표시 ${r.m.length}개</div>`:''}${r.n?`<div class="note">${esc(r.n)}</div>`:''}
   <div class="marks">${['ok','bad','ask'].map(v=>`<button data-v="${v}" data-k="${esc(it.k)}" aria-pressed="${s===v}">${LABEL[v]}</button>`).join('')}</div></article>`;
@@ -240,7 +242,7 @@ function commit(sh){const it=shown[cur];if(!it)return;setMark(it.k,undefined,und
 function viewSide(){
   const it=shown[cur];if(!it)return;const r=rev[it.k]||{};drawInk();
   $('vt').textContent=it.f.replace(/^art\//,'');
-  $('vd').textContent=[it.fx?'수정됨: '+it.fx:'',it.d,it.id,it.ch&&it.ch!=='-'?it.ch+'장':'',`${it.W}×${it.H}`].filter(Boolean).join(' · ');
+  $('vd').textContent=[it.fx?'수정됨: '+it.fx:'',it.kit?'11차 키트: '+it.kit:'',it.d,it.id,it.ch&&it.ch!=='-'?it.ch+'장':'',`${it.W}×${it.H}`].filter(Boolean).join(' · ');
   $('vm').innerHTML=['ok','bad','ask'].map((v,n)=>`<button data-v="${v}" data-k="${esc(it.k)}" aria-pressed="${r.s===v}">${n+1} ${LABEL[v]}</button>`).join('');
   if(document.activeElement!==$('vn'))$('vn').value=r.n||'';
   $('vs').textContent=`${cur+1} / ${shown.length}`;

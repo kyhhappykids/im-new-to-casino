@@ -36,9 +36,13 @@ for f in files:
     t.save(f'{OUT}/img/{key}.webp', 'WEBP', quality=80, method=4)
     recs.append({'k': key, 'f': rel, 'g': group, 'w': who, 'id': m.get('id', ''), 'd': m.get('desc', ''), 'ch': m.get('ch', ''), 'W': W, 'H': H})
 fixed = json.load(open(f'{ROOT}/tools/handfix/changed.json')) if os.path.exists(f'{ROOT}/tools/handfix/changed.json') else {}
+kit = json.load(open(f'{ROOT}/tools/handfix/kit11.json')) if os.path.exists(f'{ROOT}/tools/handfix/kit11.json') else {}
 for r in recs:
+    if r['f'] in kit: r['kit'] = kit[r['f']]
     if r['f'] in fixed:
-        r['fx'] = '손 교체 (A 미소 표정의 손)' if r['f'].endswith('01_lottie/stand_A_crying.webp') else '늘어뜨린 왼손 틈의 누끼 찌꺼기 정리'
+        r['fx'] = ('손 교체 (A 미소 표정의 손)' if r['f'].endswith('01_lottie/stand_A_crying.webp')
+                   else '청자켓 디테일 단순화' + (' + 왼손 누끼 정리' if fixed[r['f']] else '') if '/01_lottie/' in r['f'] and ('stand_B' in r['f'] or 'sheet_B' in r['f'])
+                   else '늘어뜨린 왼손 틈의 누끼 찌꺼기 정리')
 with open(f'{OUT}/data.json', 'w', encoding='utf-8') as fp:
     fp.write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in recs) + '\n]\n')
 print(len(recs), '장 →', OUT)
