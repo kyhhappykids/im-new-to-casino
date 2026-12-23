@@ -188,6 +188,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cctitle { position: relative; font-family: "Playfair Display", serif; font-size: 64px; font-weight: 900; color: var(--gold); }
 .cctitle.small { font-size: 26px; }
 .ending { background: #0b0608; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 80px; }
+.ending.hasart { justify-content: flex-end; gap: 12px; padding: 40px 80px 36px; }
+.ending.hasart p { font-size: 19px; line-height: 1.55; margin: 0; }
+.ending.hasart .endstamp { text-shadow: 0 1px 3px #000; }
 .ending h2 { font-family: "Playfair Display", serif; color: #e2585e; font-size: 44px; margin: 0; }
 .ending p { font-size: 21px; line-height: 1.6; max-width: 900px; color: var(--ink-dim); }
 

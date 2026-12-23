@@ -291,10 +291,10 @@ function endingScreen(stage: HTMLElement, id: string, ch: Chapter, retry: (() =>
   let bgName = ''; for (const l of ch.lines) if (l.bg) bgName = l.bg;
   const bgSrc = id === ch.finalEnding ? MANIFEST['CG-064'] : MANIFEST['BG-' + bgName];
   // 엔딩 CG가 있으면 그것을 깐다. 파일이 아직 없으면 그 장의 마지막 배경
-  const paint = (u: string, light: boolean) => { s.style.backgroundImage = `linear-gradient(${light ? 'rgba(10,6,12,.3) 0%, rgba(10,6,12,.8) 55%, rgba(10,6,12,.94) 100%' : 'rgba(10,6,12,.72), rgba(10,6,12,.9)'}), url(${u})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; };
+  const paint = (u: string, light: boolean) => { s.classList.toggle('hasart', light); s.style.backgroundImage = `linear-gradient(${light ? 'rgba(10,6,12,.15) 0%, rgba(10,6,12,.25) 30%, rgba(10,6,12,.86) 52%, rgba(10,6,12,.95) 100%' : 'rgba(10,6,12,.72), rgba(10,6,12,.9)'}), url(${u})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; };
   if (bgSrc) paint(bgSrc, false);
   const endSrc = MANIFEST['EN-' + id];
-  if (endSrc) { const im = new Image(); im.onload = () => paint(endSrc, true); im.src = endSrc; }
+  if (endSrc) { const im = new Image(); im.onload = () => paint(endSrc, !cont); // 트루 엔딩은 기록이 길어서 가운데 정렬 그대로 im.src = endSrc; }
   const seen = seenEndings(); if (!seen.includes(id)) { seen.push(id); try { storage.setItem('endings', JSON.stringify(seen)); } catch { /* */ } }
   const all = Object.keys(ENDINGS);
   s.append(el('div', 'endstamp', tx(UI.endingN).replace('{n}', String(all.indexOf(id) + 1)).replace('{t}', String(all.length)).replace('{s}', String(seen.length))));
