@@ -181,7 +181,7 @@ function tally(){
 }
 function groupsUI(){
   $('groups').innerHTML=GROUPS.map(g=>`<button class="chip" data-g="${g}" aria-pressed="${F.g===g}">${g}<small>${g==='전체'?items.length:items.filter(i=>i.g===g).length}</small></button>`).join('')
-    +`<button class="chip" data-g="__r14" aria-pressed="${F.g==='__r14'}">최근 고친 6장 (14·15차)<small>${items.filter(i=>/1[45]차/.test(i.fx||'')).length}</small></button>`
+    +`<button class="chip" data-g="__r14" aria-pressed="${F.g==='__r14'}">최근 고친 그림 (14~16차)<small>${items.filter(i=>/1[456]차/.test(i.fx||'')).length}</small></button>`
     +`<button class="chip" data-g="__new" aria-pressed="${F.g==='__new'}">새로 고친 그림 (12차)<small>${items.filter(i=>(i.fx||'').startsWith('12차')).length}</small></button>`
     +`<button class="chip" data-g="__fx" aria-pressed="${F.g==='__fx'}">수정된 그림<small>${items.filter(i=>i.fx).length}</small></button>`
     +`<button class="chip" data-g="__kit" aria-pressed="${F.g==='__kit'}">아직 안 고친 그림<small>${items.filter(i=>i.kit).length}</small></button>`;
@@ -190,7 +190,7 @@ function groupsUI(){
   $('who').value=F.w;$('st').value=F.s;$('q').value=F.q;
 }
 function match(it){
-  if(F.g==='__r14'){if(!/1[45]차/.test(it.fx||''))return false}else if(F.g==='__new'){if(!(it.fx||'').startsWith('12차'))return false}else if(F.g==='__kit'){if(!it.kit)return false}else if(F.g==='__fx'){if(!it.fx)return false}else if(F.g!=='전체'&&it.g!==F.g)return false;
+  if(F.g==='__r14'){if(!/1[456]차/.test(it.fx||''))return false}else if(F.g==='__new'){if(!(it.fx||'').startsWith('12차'))return false}else if(F.g==='__kit'){if(!it.kit)return false}else if(F.g==='__fx'){if(!it.fx)return false}else if(F.g!=='전체'&&it.g!==F.g)return false;
   if(F.w!=='all'&&it.w!==F.w)return false;
   const s=rev[it.k]?.s||'none';if(F.s!=='all'&&s!==F.s)return false;
   if(F.q){const q=F.q.toLowerCase();if(!(it.f+' '+it.d+' '+it.id).toLowerCase().includes(q))return false}
