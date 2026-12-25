@@ -1,4 +1,5 @@
 // 화면 문구. 원문은 영어, 한국어를 같이 둔다. 다른 언어는 전작처럼 카탈로그를 더해 늘린다.
+import { storage } from '../platform/storage';
 export type Lang = 'en' | 'ko';
 
 const EN = {
@@ -171,7 +172,7 @@ function pick(): Lang {
   try {
     const q = new URLSearchParams(location.search).get('lang');
     if (q === 'en' || q === 'ko') return q;
-    const s = localStorage.getItem('lang');
+    const s = storage.getItem('lang');
     if (s === 'en' || s === 'ko') return s;
   } catch { /* storage can be off */ }
   return typeof navigator !== 'undefined' && navigator.language?.startsWith('ko') ? 'ko' : 'en';
@@ -180,7 +181,7 @@ function pick(): Lang {
 export let lang: Lang = pick();
 export function setLang(l: Lang) {
   lang = l;
-  try { localStorage.setItem('lang', l); } catch { /* ignore */ }
+  try { storage.setItem('lang', l); } catch { /* ignore */ }
   document.documentElement.lang = l;
 }
 

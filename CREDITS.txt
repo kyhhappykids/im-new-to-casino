@@ -1,0 +1,13 @@
+I'm New to the Casino! – Haha… There Goes My Trust Fund
+CREDITS
+
+Fonts
+Playfair Display, Nunito, Cinzel — SIL Open Font License 1.1 (game/assets/fonts/OFL.txt)
+
+Sound effects
+Recordings released under CC0 1.0 on Freesound, edited for the game.
+Casino sounds synthesized for the game (CC0).
+Per-file sources: assets/sfx/_docs/SFX_SOURCES.csv in the source.
+
+All characters are adults and fictional. In-game money has no real-world value.
+This game teaches how casino games work. It does not offer real-money gambling.

@@ -1,5 +1,6 @@
 // 장 끝 미션. 스토리는 미션에 막히지 않는다 (기획서: "니나의 장면 후 다음 장"). 미션마다 니나가 수업료 $200을 준다.
 // 블랙잭 미션은 실버 랜턴 테이블에 갈고리(BjHooks)를 걸어 판정하고, 나머지는 짧은 미니게임이다.
+import { storage } from '../platform/storage';
 import { Xoshiro128, cryptoSeed } from '../core/rng';
 import { BJ_LESSONS } from '../lessons/blackjack';
 import { makeTest } from '../lessons';
@@ -497,7 +498,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
           result(stage, false, broken.length ? f(T('A promise is missing: {x}.', '빠진 약속: {x}.'), { x: broken.join(', ') }) : over ? T('Over budget. The renovation is nice; the ratio is necessary.', '예산 초과. 리노베이션은 좋지만 비율은 필수다.') : f(T('Expected ratio {d}. Look at the promotions, comps and marketing lines.', '예상 비율 {d}. 프로모션, 콤프, 마케팅 줄을 보자.'), { d: e.dscr.toFixed(2) }), back, () => RUNNERS.p6c8(stage, back));
           return;
         }
-        try { localStorage.setItem('lantern_plan', JSON.stringify(s)); } catch { /* 저장 불가 */ }
+        try { storage.setItem('lantern_plan', JSON.stringify(s)); } catch { /* 저장 불가 */ }
         complete('p6c8');
         result(stage, true, f(T('Plan filed. Expected ratio {d}, one-off costs ${o}k. Now the quarter has to happen.', '계획 제출. 예상 비율 {d}, 일회성 비용 ${o}k. 이제 분기가 실제로 지나가야 한다.'), { d: e.dscr.toFixed(2), o: Math.round(oneOffOf(s, true) / 1000) }), back, () => RUNNERS.p6c8(stage, back));
       },
@@ -612,7 +613,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   p8c8: (stage, back) => sceneMission(stage, back, 'p8c8', SCENES.p8c8),
   p8c9: (stage, back) => {
     let saved: MgmtState | null = null;
-    try { saved = JSON.parse(localStorage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
+    try { saved = JSON.parse(storage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
     const start: MgmtState = saved ?? { ...OLD_PLAN, priceTags: true, renovation: false };
     mgmtScreen(stage, {
       title: T('The Rest of the Year', '나머지 한 해'), brief: T('Thirty-nine more weeks of the Silver Lantern: the ledger Lottie carries to the family table. Over a longer stretch, luck matters less and the plan matters more.', '실버 랜턴의 39주 더. 로티가 가족의 식탁에 들고 가는 장부. 기간이 길수록 운은 덜, 계획은 더 중요해진다.'),
@@ -637,7 +638,7 @@ const RUNNERS: Record<string, (stage: HTMLElement, back: () => void) => void> = 
   },
   p6c9: (stage, back) => {
     let saved: MgmtState | null = null;
-    try { saved = JSON.parse(localStorage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
+    try { saved = JSON.parse(storage.getItem('lantern_plan') ?? 'null'); } catch { saved = null; }
     const start: MgmtState = saved ?? { ...OLD_PLAN, priceTags: true, renovation: false };
     mgmtScreen(stage, {
       title: T('Quarter One', '첫 분기'), brief: T('Thirteen weeks of the reopened Silver Lantern. Luck will move the result; a plan with a margin survives a bad week.', '재개장한 실버 랜턴의 13주. 운이 결과를 흔든다. 여유 있는 계획은 나쁜 한 주를 버틴다.'),
@@ -1217,8 +1218,8 @@ function tourneyMission(stage: HTMLElement, back: () => void, id: string, final:
       }
       // 맞는 마지막 베팅을 하고도 딜러 때문에 떨어지면: 두 번째부터는 통과 (배울 것은 베팅이지 카드가 아니다)
       if (rank > need && good === true) {
-        let near: Record<string, number> = {}; try { near = JSON.parse(localStorage.getItem('tourney_near') ?? '{}'); } catch { /* */ }
-        near[id] = (near[id] ?? 0) + 1; try { localStorage.setItem('tourney_near', JSON.stringify(near)); } catch { /* */ }
+        let near: Record<string, number> = {}; try { near = JSON.parse(storage.getItem('tourney_near') ?? '{}'); } catch { /* */ }
+        near[id] = (near[id] ?? 0) + 1; try { storage.setItem('tourney_near', JSON.stringify(near)); } catch { /* */ }
         if (near[id] >= 2) { complete(id); resultR(stage, true, f(T('#{r}, but the last bet was right again. Amara: “That’s the bet I’d make. The dealer doesn’t get a vote on whether you learned it.” Mission complete.', '{r}위. 하지만 마지막 베팅은 또 맞았다. 아마라: “내가 해도 그렇게 걸어. 배웠는지는 딜러가 정하는 게 아니야.” 미션 완료.'), { r: rank }), back, retry); return; }
         resultR(stage, false, f(T('#{r}: the right last bet, and the dealer said no. Amara: “That’s the bet I’d make. Again.” (One more correct last bet clears this mission, whatever the cards do.)', '{r}위: 마지막 베팅은 맞았는데 딜러가 거절했다. 아마라: “내가 해도 그렇게 걸어. 다시.” (한 번 더 마지막 베팅을 맞히면 카드와 상관없이 통과.)'), { r: rank }), back, retry);
         return;

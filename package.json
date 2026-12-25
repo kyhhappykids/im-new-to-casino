@@ -11,11 +11,17 @@
     "build": "node tools/build.mjs",
     "serve": "node tools/build.mjs --serve",
     "vectors": "python3 tools/gen_vectors.py",
-    "script:md": "tsx tools/script_md.ts"
+    "script:md": "tsx tools/script_md.ts",
+    "release": "node tools/release.mjs win",
+    "release:all": "node tools/release.mjs win linux",
+    "desktop": "node tools/release.mjs --stage && electron dist/steam/stage"
   },
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
     "@types/node": "^22.0.0",
+    "electron": "^45.8.2",
     "esbuild": "^0.24.2",
+    "resedit": "^3.1.1",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"

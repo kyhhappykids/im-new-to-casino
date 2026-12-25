@@ -38,6 +38,13 @@ function title() {
   const row2 = el('div', 'row');
   const fm = el('button', 'btn gold', L('Vegas free mode', '베이거스 자유 모드')); fm.onclick = go(() => freeMode(stage, title));
   row2.append(fm);
+  if (TARGET === 'steam') { // 데스크톱 앱(스팀): 전체 화면과 종료. 종료는 두 번 눌러야 한다
+    const fs = el('button', 'btn', L('Fullscreen', '전체 화면'));
+    fs.onclick = go(() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.().catch(() => undefined); });
+    const q = el('button', 'btn', L('Quit', '종료')); let armed = false;
+    q.onclick = () => { sfx('ui_click'); if (armed) { window.close(); return; } armed = true; q.textContent = L('Click again to quit', '한 번 더 누르면 종료'); setTimeout(() => { armed = false; q.textContent = L('Quit', '종료'); }, 3000); };
+    row2.append(fs, q);
+  }
   // 타이틀은 장면 위에: 아우렐리안 입구와 로티
   const A = ART as Record<string, string>;
   if (A['BG-aurelian_entrance']) { s.style.backgroundImage = `linear-gradient(rgba(14,8,18,.55), rgba(14,8,18,.85)), url(${A['BG-aurelian_entrance']})`; s.style.backgroundSize = 'cover'; s.style.backgroundPosition = 'center'; }

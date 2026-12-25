@@ -1,0 +1,8 @@
+{
+  "name": "im-new-to-casino",
+  "productName": "ImNewToCasino",
+  "version": "1.0.0",
+  "description": "I'm New to the Casino! - Haha... There Goes My Trust Fund",
+  "main": "main.cjs",
+  "private": true
+}

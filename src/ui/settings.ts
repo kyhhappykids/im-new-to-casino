@@ -1,4 +1,5 @@
 // 설정: 효과음 크기, 자동 넘김 속도, 글자 크기, 움직임 줄이기. 브라우저 저장소 한 칸
+import { storage } from '../platform/storage';
 import { setMuted, setVolume, sfx } from './sound';
 import { el } from './dom';
 import { lang } from './i18n';
@@ -7,7 +8,7 @@ export interface Settings { volume: number; autoSpeed: number; textScale: number
 const DEF: Settings = { volume: 0.8, autoSpeed: 1, textScale: 1, calm: false };
 const KEY = 'settings';
 export function loadSettings(): Settings {
-  try { return { ...DEF, ...(JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Settings>) }; } catch { return { ...DEF }; }
+  try { return { ...DEF, ...(JSON.parse(storage.getItem(KEY) ?? '{}') as Partial<Settings>) }; } catch { return { ...DEF }; }
 }
 let cur = loadSettings();
 export const settings = () => cur;
@@ -18,14 +19,14 @@ export function applySettings() {
     document.documentElement.classList.toggle('calm', cur.calm);
   }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch { /* 저장소가 없으면 이번 실행만 */ } applySettings(); }
+function save() { try { storage.setItem(KEY, JSON.stringify(cur)); } catch { /* 저장소가 없으면 이번 실행만 */ } applySettings(); }
 
 /** 저장 칸 세 개: 이야기·표시·자유 모드·랜턴 계획을 통째로 (본 엔딩과 설정은 모든 칸이 함께 쓴다) */
 const SLOT_KEYS = ['story', 'flags', 'free', 'lantern_plan', 'tourney_near', 'reading'];
 interface Slot { at: number; data: Record<string, string | null> }
-function readSlot(n: number): Slot | null { try { return JSON.parse(localStorage.getItem('slot' + n) ?? 'null') as Slot | null; } catch { return null; } }
-function saveSlot(n: number) { const data: Record<string, string | null> = {}; for (const k of SLOT_KEYS) data[k] = localStorage.getItem(k); try { localStorage.setItem('slot' + n, JSON.stringify({ at: Date.now(), data })); } catch { /* 저장소 가득 */ } }
-function loadSlot(n: number) { const sl = readSlot(n); if (!sl) return; for (const k of SLOT_KEYS) { const v = sl.data[k]; if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } location.reload(); }
+function readSlot(n: number): Slot | null { try { return JSON.parse(storage.getItem('slot' + n) ?? 'null') as Slot | null; } catch { return null; } }
+function saveSlot(n: number) { const data: Record<string, string | null> = {}; for (const k of SLOT_KEYS) data[k] = storage.getItem(k); try { storage.setItem('slot' + n, JSON.stringify({ at: Date.now(), data })); } catch { /* 저장소 가득 */ } }
+function loadSlot(n: number) { const sl = readSlot(n); if (!sl) return; for (const k of SLOT_KEYS) { const v = sl.data[k]; if (v === null || v === undefined) storage.removeItem(k); else storage.setItem(k, v); } location.reload(); }
 function slotSummary(sl: Slot | null, L: (en: string, ko: string) => string): string {
   if (!sl) return L('empty', '비어 있음');
   let done = 0; try { done = (JSON.parse(sl.data.story ?? '{}').done ?? []).length; } catch { /* */ }
