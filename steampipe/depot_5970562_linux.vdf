@@ -1,0 +1,10 @@
+"DepotBuild"
+{
+	"DepotID" "5970562"
+	"FileMapping"
+	{
+		"LocalPath" "ImNewToCasino-linux-x64/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

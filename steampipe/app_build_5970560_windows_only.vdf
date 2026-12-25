@@ -1,0 +1,13 @@
+"AppBuild"
+{
+	"AppID" "5970560"
+	"Desc" "I'm New to the Casino! build (Windows depot only)"
+	"ContentRoot" "../dist/steam/"
+	"BuildOutput" "./output/"
+	"SetLive" ""
+	"Preview" "0"
+	"Depots"
+	{
+		"5970561" "depot_5970561_windows.vdf"
+	}
+}

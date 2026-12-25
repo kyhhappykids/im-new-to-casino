@@ -6,3 +6,4 @@ www/
 Thumbs.db
 __pycache__/
 tools/vp_exact
+steampipe/output/

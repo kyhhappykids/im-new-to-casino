@@ -19,5 +19,5 @@ npm run desktop        # build dist/steam/stage and run it locally
 - Linux runs with `--no-sandbox` (Steam Linux Runtime has no usable Chromium sandbox). Set Linux Runtime to
   Steam Linux Runtime 3.0 (sniper). `SteamDeck=1` opens fullscreen.
 - Launch options: `ImNewToCasino.exe` (Windows), `ImNewToCasino` (Linux).
-- Not yet: Steam app ID and SteamPipe scripts (copy `steampipe/` from the poker repo once the app exists),
-  Steamworks SDK (achievements, overlay).
+- Steam app 5970560, depots 5970561 (Windows) and 5970562 (Linux + SteamOS). Upload: `steampipe/README.md`.
+- Not yet: Steamworks SDK (achievements, overlay).
