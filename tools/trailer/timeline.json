@@ -1,0 +1,212 @@
+{
+"dur": 65.0,
+"music": [
+{
+"file": "/home/claude/im-new-to-poker/assets/music/vegas.ogg",
+"at": 0,
+"len": 65.0,
+"gain": 0.85,
+"fade_in": 0.3,
+"fade_out": 3.0
+}
+],
+"sfx": [
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_riffle_1.ogg",
+"at": 0.6,
+"gain": 0.6
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/lose_soft.ogg",
+"at": 10.5,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_stack_1.ogg",
+"at": 16.05,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_1.ogg",
+"at": 18.900000000000002,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_2.ogg",
+"at": 19.35,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_1.ogg",
+"at": 20.2,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_2.ogg",
+"at": 20.5,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_3.ogg",
+"at": 20.8,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_4.ogg",
+"at": 21.1,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_flip_1.ogg",
+"at": 23.3,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_5.ogg",
+"at": 23.9,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_1.ogg",
+"at": 24.4,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/win_small.ogg",
+"at": 24.9,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_stack_2.ogg",
+"at": 25.200000000000003,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_1.ogg",
+"at": 26.0,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_2.ogg",
+"at": 26.400000000000002,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_3.ogg",
+"at": 26.8,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_4.ogg",
+"at": 27.2,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_1.ogg",
+"at": 27.6,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/roulette_spin.ogg",
+"at": 28.1,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/win_big.ogg",
+"at": 30.8,
+"gain": 0.9
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/crowd_cheer.ogg",
+"at": 30.9,
+"gain": 0.5
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_2.ogg",
+"at": 33.800000000000004,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/dice_rattle.ogg",
+"at": 34.300000000000004,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/dice_throw.ogg",
+"at": 34.6,
+"gain": 0.9
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/win_small.ogg",
+"at": 35.400000000000006,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/chip_bet_3.ogg",
+"at": 39.099999999999994,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_1.ogg",
+"at": 40.099999999999994,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_2.ogg",
+"at": 40.4,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_3.ogg",
+"at": 40.699999999999996,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/card_deal_4.ogg",
+"at": 41.0,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/win_small.ogg",
+"at": 42.099999999999994,
+"gain": 0.8
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/slot_spin.ogg",
+"at": 44.0,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/reel_stop_1.ogg",
+"at": 44.85,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/reel_stop_2.ogg",
+"at": 45.1,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/reel_stop_3.ogg",
+"at": 45.35,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/reel_stop_1.ogg",
+"at": 46.1,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/reel_stop_2.ogg",
+"at": 46.35,
+"gain": 0.7
+},
+{
+"file": "/home/claude/im-new-to-casino/assets/sfx/slot_win.ogg",
+"at": 46.6,
+"gain": 0.8
+}
+],
+"sfx_gain": 0.6,
+"end_fade": 0.5
+}
