@@ -4,7 +4,7 @@ export type Lang = 'en' | 'ko';
 
 const EN = {
   title: "I'm New to the Casino!",
-  subtitle: 'Haha… There Goes My Trust Fund',
+  subtitle: 'From First Bet to Casino Queen',
   prototype: 'Prototype · Silver Lantern blackjack table',
   play: 'Sit down at blackjack',
   prologue: 'Read the prologue',
@@ -90,7 +90,7 @@ export type Key = keyof typeof EN;
 
 const KO: Record<Key, string> = {
   title: '카지노 처음인데요!',
-  subtitle: '하하… 신탁 기금이 날아갔네',
+  subtitle: '첫 베팅에서 카지노 퀸까지',
   prototype: '시제품 · 실버 랜턴 블랙잭 테이블',
   play: '블랙잭 테이블에 앉기',
   prologue: '프롤로그 읽기',
