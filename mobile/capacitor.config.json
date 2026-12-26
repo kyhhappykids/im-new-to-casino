@@ -1,0 +1,7 @@
+{
+  "appId": "org.lilistudio.imnewtocasino",
+  "appName": "I'm New to the Casino!",
+  "webDir": "../dist/mobile/www",
+  "backgroundColor": "#14070f",
+  "android": { "allowMixedContent": false }
+}
