@@ -230,6 +230,12 @@ def join():
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{SEG}/list.txt', '-c', 'copy', f'{ROOT}/video_only.mp4'], check=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{ROOT}/video_only.mp4', '-i', f'{ROOT}/mix.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k',
                     '-shortest', '-movflags', '+faststart', f'{ROOT}/trailer_1080p.mp4'], check=True)
+    # Steam: one continuous encode (the stream-copied concat of separately encoded segments failed Steam's
+    # transcoder) at a high bitrate (Steam asks for 5000+ kbps; CRF 14 gives about 9.5 Mbps here).
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{ROOT}/video_only.mp4', '-i', f'{ROOT}/mix.wav', '-map', '0:v', '-map', '1:a',
+                    '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p',
+                    '-r', str(FPS), '-g', '60', '-bf', '2', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-ac', '2',
+                    '-shortest', '-movflags', '+faststart', f'{ROOT}/trailer_steam_1080p.mp4'], check=True)
     print('joined', total)
 
 
